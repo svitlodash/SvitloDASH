@@ -979,10 +979,11 @@ if (!gotLock) {
     startWatchdog();
     // Тиха перевірка оновлень на GitHub: без діалогів і без завантаження —
     // лише ретро-банер у дашборді (і тост, якщо вікно сховане в трей).
-    // Застосунок живе в треї годинами — перевіряємо й далі періодично.
+    // Перша — через хвилину після готовності сервера, щоб не відволікати
+    // зі старту; далі застосунок живе в треї годинами — перевіряємо періодично.
     const updateTimer = setTimeout(() => {
       checkForGitHubUpdate({ interactive: false }).catch(() => {});
-    }, 20000);
+    }, 60000);
     updateTimer.unref?.();
     const updateRepeat = setInterval(() => {
       checkForGitHubUpdate({ interactive: false }).catch(() => {});

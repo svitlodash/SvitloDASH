@@ -262,5 +262,5 @@ if (dryRun) {
 } else if (skipPublish) {
   console.log(`\nГотово локально для ${target}: збірка/маніфести${useGit ? ' і git (коміт, push, тег)' : ''} зроблено, але GitHub-реліз НЕ опубліковано (--skip-publish). Щоб викласти: повторіть без --skip-publish із GH_TOKEN.`);
 } else {
-  console.log(`\nГотово. Версія ${target} опублікована: https://github.com/zasadiuk95alex-ui/SvitloDASH/releases/tag/v${target}\nВстановлені Windows-застосунки побачать оновлення при наступній перевірці GitHub (через ~20 с після старту або за таймером кожні 4 год) і запропонують встановити його в дашборді/треї.`);
+  console.log(`\nГотово. Версія ${target} опублікована: https://github.com/zasadiuk95alex-ui/SvitloDASH/releases/tag/v${target}\nВстановлені Windows-застосунки побачать оновлення при наступній перевірці GitHub (через ~1 хвилину після старту або за таймером кожні 4 год) і запропонують встановити його в дашборді/треї.`);
 }
