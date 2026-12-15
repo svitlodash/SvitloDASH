@@ -1,0 +1,118 @@
+{
+  "name": "svitlo-win",
+  "version": "2.0.0",
+  "description": "SVITLO DASHA для Windows 11 — дашборд графіків відключень із віджетом у треї",
+  "main": "main.js",
+  "author": "SvitloDash",
+  "license": "UNLICENSED",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zasadiuk95alex-ui/SvitloDASH.git"
+  },
+  "scripts": {
+    "start": "electron .",
+    "live": "powershell -ExecutionPolicy Bypass -File scripts/apply-live.ps1 -Restart",
+    "patch:builder": "powershell -ExecutionPolicy Bypass -File scripts/patch-builder-nsis.ps1",
+    "release:publish": "node scripts/publish-release.mjs",
+    "release:all": "node scripts/release-all.mjs",
+    "dist": "electron-builder --win --x64",
+    "dist:mac": "electron-builder --mac",
+    "mac:export": "node scripts/export-mac-update.mjs",
+    "mac:icon": "node scripts/make-icns.mjs"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "ua.svitlo.dashboard",
+    "productName": "SVITLO DASHA",
+    "files": [
+      "main.js",
+      "preload.js",
+      "loading.html",
+      "build/icon.png",
+      "build/icon.icns",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "extraResources": [
+        {
+          "from": "../update",
+          "to": "server"
+        },
+        {
+          "from": "resources/python",
+          "to": "python"
+        }
+      ]
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.icns",
+      "category": "public.app-category.utilities",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "extraResources": [
+        {
+          "from": "../update",
+          "to": "server"
+        },
+        {
+          "from": "resources/python",
+          "to": "python",
+          "filter": [
+            "**/*",
+            "!**/__pycache__/**",
+            "!**/*.pyc"
+          ]
+        }
+      ]
+    },
+    "dmg": {
+      "artifactName": "${productName}-${version}-${arch}.dmg"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "SVITLO DASHA",
+      "runAfterFinish": true
+    },
+    "directories": {
+      "output": "dist"
+    }
+  }
+}
