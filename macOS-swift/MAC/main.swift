@@ -1559,7 +1559,7 @@ struct WebView: NSViewRepresentable {
                 }
                 copyTree("static")
                 copyTree("app")
-                for name in ["bezsvitla_api.py", "emergency_api.py", "telegram_gpv.py", "telegram_bot.py", "requirements.txt", "dashboard.html"] {
+                for name in ["serve.py", "bezsvitla_api.py", "emergency_api.py", "telegram_gpv.py", "telegram_bot.py", "requirements.txt", "dashboard.html"] {
                     let src = name == "dashboard.html"
                         ? srcServer.appendingPathComponent("static/dashboard.html")
                         : srcServer.appendingPathComponent(name)

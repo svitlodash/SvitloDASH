@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Без світла — дашборд</title>
-<!-- git-update-e2e-test-5 -->
+<!-- git-update-e2e-test-6 -->
 <meta name="description" content="Графіки відключень електроенергії за областями України: сьогодні, завтра, аварійні відключення та статус моєї черги.">
 <meta name="theme-color" content="#0b1220">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15017,6 +15017,8 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
   var updateBtnEarly = document.getElementById('updateBtn');
   if (!api) {
     // Без Electron-містка (браузер / Swift WKWebView): слідкуємо за комітoм main на GitHub.
+    // (Windows-Electron робить те саме в головному процесі: перевірка HEAD main
+    // у main.js, стан source:'git' їде сюди через window.svitloUpdate.)
     // Є новіший коміт → банер/модалка; «Встановити» → нативний застосунок міняє файли
     // у своїй теці даних (Swift-міст apply-git-update) або браузер качає zipball;
     // після встановлення кнопка стає «Оновити» (перезавантаження сторінки).
@@ -15148,7 +15150,9 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
   function setText(el, text) { if (el && el.textContent !== text) el.textContent = text; }
 
   function showBanner(nextMode, s, cfg) {
-    mode = nextMode; modeLatest = s.latest || null;
+    mode = nextMode;
+    // Для git-оновлення ідентифікатор «Пізніше» — git:<sha>, не версія.
+    modeLatest = (s.source === 'git' && s.gitSha) ? ('git:' + s.gitSha) : (s.latest || null);
     setText(kicker, cfg.kicker);
     setText(title, cfg.title);
     setText(sub, cfg.sub);
@@ -15197,9 +15201,10 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
     var downloading = s.status === 'downloading';
     var pct = (typeof s.progress === 'number' && s.progress >= 0) ? s.progress : -1;
     var step = s.status === 'installing' ? 'install' : (pct >= 100 ? 'verify' : 'download');
+    var updLabel = s.source === 'git' ? 'оновлення з GitHub' : ('v' + s.latest);
     var heading = downloading
-      ? (pct >= 100 ? 'Перевіряю завантажений файл…' : 'Завантажую v' + s.latest + '…')
-      : 'Встановлюю v' + s.latest + '…';
+      ? (pct >= 100 ? 'Перевіряю завантажений файл…' : 'Завантажую ' + updLabel + '…')
+      : 'Встановлюю ' + updLabel + '…';
     setText(ovSub, heading);
     setSteps(step);
     if (pct >= 0) {
@@ -15226,7 +15231,7 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
       updateBtn.classList.toggle('is-available', (s.status === 'available' && !s.suppressed) || s.status === 'ready');
       updateBtn.classList.toggle('is-busy', s.status === 'checking' || s.status === 'downloading' || s.status === 'installing');
       if (s.status === 'ready' && s.latest) updateBtn.title = 'Версію v' + s.latest + ' завантажено — натисніть, щоб перезавантажити додаток';
-      else if (s.status === 'available' && s.latest && !s.suppressed) updateBtn.title = 'Доступна версія v' + s.latest + ' — натисніть, щоб встановити';
+      else if (s.status === 'available' && s.latest && !s.suppressed) updateBtn.title = s.source === 'git' ? 'Доступне оновлення з GitHub (новий коміт main) — натисніть, щоб встановити' : 'Доступна версія v' + s.latest + ' — натисніть, щоб встановити';
       else if (s.status === 'uptodate') updateBtn.title = 'Встановлено останню версію (v' + s.current + ')';
       else updateBtn.title = 'Оновлення застосунку з GitHub';
     }
@@ -15245,8 +15250,10 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
         } catch(e) {}
         showBanner('available', s, {
           kicker: 'SVITLO DASH · ОНОВЛЕННЯ З GITHUB',
-          title: 'Доступна версія v' + s.latest,
-          sub: 'Зараз встановлено v' + s.current + fmtMb(s.sizeMb) + '. Дані, черги та налаштування збережуться. Після кліку оновлення завантажиться у застосунок, файли заміняться, і лишиться натиснути «Перезавантажити додаток».' + notesPreview,
+          title: s.source === 'git' ? 'Доступне оновлення з GitHub' : 'Доступна версія v' + s.latest,
+          sub: s.source === 'git'
+            ? 'Код застосунку на GitHub (гілка main) новіший за встановлений. Дані, черги та налаштування збережуться. Після кліку оновлення завантажиться у застосунок, файли заміняться, і лишиться натиснути «Перезавантажити додаток».' + notesPreview
+            : 'Зараз встановлено v' + s.current + fmtMb(s.sizeMb) + '. Дані, черги та налаштування збережуться. Після кліку оновлення завантажиться у застосунок, файли заміняться, і лишиться натиснути «Перезавантажити додаток».' + notesPreview,
           primary: '⬇ Оновити',
           secondary: 'Пізніше'
         });
@@ -15255,7 +15262,7 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
         hideOverlay();
         showBanner('ready', s, {
           kicker: 'SVITLO DASH · ОНОВЛЕННЯ ГОТОВЕ',
-          title: 'Версію v' + s.latest + ' завантажено',
+          title: s.source === 'git' ? 'Оновлення з GitHub завантажено' : 'Версію v' + s.latest + ' завантажено',
           sub: 'Файли оновлення готові прямо в застосунку. Натисніть «Перезавантажити додаток» — файли заміняться і застосунок відкриється вже новим. Дані, черги та налаштування збережуться.',
           primary: '↻ Перезавантажити додаток',
           secondary: 'Пізніше'
@@ -15299,7 +15306,7 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
 
   function openChangelog(s) {
     if (!clModal || !s) return;
-    setText(clTitle, 'Що нового у v' + (s.latest || ''));
+    setText(clTitle, s.source === 'git' ? 'Що нового (оновлення з GitHub, коміт main)' : 'Що нового у v' + (s.latest || ''));
     if (clBody) clBody.textContent = String(s.notes || '').trim() || 'Опис змін для цієї версії відсутній на GitHub.';
     clModal.hidden = false;
   }

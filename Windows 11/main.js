@@ -552,7 +552,7 @@ function buildTrayMenu() {
     : st.status === 'downloading'
     ? { label: `Завантажую оновлення ${st.latest}… ${Math.max(0, st.progress)}%`, click: () => showMain() }
     : (st.status === 'available' && st.latest && !st.suppressed)
-      ? { label: `Оновити до ${st.latest}…`, click: () => { showMain(); installGitHubUpdate().catch(() => {}); } }
+      ? { label: st.source === 'git' ? 'Оновити файли з GitHub (новий коміт main)…' : `Оновити до ${st.latest}…`, click: () => { showMain(); installGitHubUpdate().catch(() => {}); } }
       : { label: 'Оновлення з GitHub…', click: () => { showMain(); checkForGitHubUpdate({ interactive: true }).catch(() => {}); } };
   const menu = Menu.buildFromTemplate([
     { label: 'Відкрити дашборд', click: () => showMain() },
@@ -684,6 +684,11 @@ const GITHUB_REPO = 'zasadiuk95alex-ui/SvitloDASH';
 // SVITLO_UPDATE_URL — необов'язкове перевизначення для локального тестування.
 const GITHUB_LATEST_URL = process.env.SVITLO_UPDATE_URL || `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
 const GITHUB_RELEASES_URL = `https://github.com/${GITHUB_REPO}/releases/latest`;
+// Живе git-оновлення (як на Mac/Swift): слідкуємо за HEAD гілки main —
+// новий коміт (передусім правки спільної папки update/) приходить банером,
+// файли замінюються в застосунку без перевстановлення exe.
+const GITHUB_COMMITS_URL = `https://api.github.com/repos/${GITHUB_REPO}/commits/main`;
+const gitMarkerPath = () => path.join(userData, '.git-update-marker');
 const TRAY_TOOLTIP = 'SVITLO DASHA — Без світла';
 const UPDATES_DIR = () => path.join(userData, 'updates');
 // Єдине джерело правди про оновлення для рендерера, трея і тостів:
@@ -695,8 +700,10 @@ let updateState = {
   status: 'idle', current: VERSION, latest: null, name: null, notes: null, sizeMb: 0,
   progress: -1, downloaded: 0, total: 0, error: null,
   manual: false, suppressed: false,
+  source: 'release', gitSha: null, // source: 'release' (тег) | 'git' (HEAD main)
 };
 let pendingRelease = null; // { latest, asset } останньої перевірки з новою версією
+let pendingGit = null; // { sha, message } доступного живого git-оновлення
 let updateCheckInFlight = false;
 let updateInstallInFlight = false;
 let trayUpdateLabel = '';
@@ -721,7 +728,7 @@ function setUpdateState(patch) {
     try { buildTrayMenu(); } catch {}
   }
   if (updateState.status === 'available' && updateState.latest && !updateState.suppressed) {
-    try { tray && tray.setToolTip(`SVITLO DASHA — доступне оновлення ${updateState.latest}`); } catch {}
+    try { tray && tray.setToolTip(updateState.source === 'git' ? 'SVITLO DASHA — доступне оновлення з GitHub (коміт main)' : `SVITLO DASHA — доступне оновлення ${updateState.latest}`); } catch {}
   }
 }
 
@@ -795,16 +802,38 @@ async function fetchLatestRelease() {
   if (!res.ok) throw new Error(`GitHub -> HTTP ${res.status}`);
   return res.json();
 }
+async function fetchMainCommit() {
+  const res = await fetch(GITHUB_COMMITS_URL, {
+    headers: { 'User-Agent': 'SvitloDash-Updater', Accept: 'application/vnd.github+json' },
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!res.ok) throw new Error(`GitHub -> HTTP ${res.status}`);
+  const head = await res.json();
+  return {
+    sha: String((head && head.sha) || ''),
+    message: head && head.commit && head.commit.message ? String(head.commit.message).trim() : '',
+  };
+}
+// Маркер застосованого git-коміту (як .git-update-marker на Mac): sha|версія.
+// Відсутній маркер = перша перевірка після появи механізму: тихо фіксуємо
+// поточний HEAD як базовий (як Swift-дашборд із localStorage), щоб не
+// показувати банер про вже актуальні файли.
+function readAppliedGitSha() {
+  try { return fs.readFileSync(gitMarkerPath(), 'utf8').trim().split('|')[0].trim(); } catch { return ''; }
+}
+function storeAppliedGitSha(sha) {
+  try { fs.writeFileSync(gitMarkerPath(), `${sha}|${VERSION}`); } catch {}
+}
 // Системний тост — лише коли вікно сховане в трей: користувач перед екраном
 // бачить ретро-банер у самому дашборді (broadcastUpdateState), дублювати
 // двома сповіщеннями не треба.
-function notifyUpdateAvailable(latest) {
+function notifyUpdateAvailable(label) {
   try {
     if (mainWin && !mainWin.isDestroyed() && mainWin.isVisible()) return;
     if (!Notification.isSupported()) return;
     const n = new Notification({
       title: 'Доступне оновлення Svitlo',
-      body: `Версія ${latest}. Натисніть, щоб відкрити застосунок і встановити оновлення.`,
+      body: `${label}. Натисніть, щоб відкрити застосунок і встановити оновлення.`,
     });
     n.on('click', () => { showMain(); broadcastUpdateState(); });
     n.show();
@@ -820,6 +849,7 @@ function notifyUpdateAvailable(latest) {
 // гине разом із виходом головного процесу (перевірено).
 let readyExtractDir = null; // папка застосунку з розпакованого пакета оновлення
 let readyVersion = null;
+let readyGitSha = null; // sha коміту, якщо готове живе git-оновлення (source === 'git')
 function appendInstallLog(m) {
   try { fs.appendFileSync(path.join(UPDATES_DIR(), 'install-launch.log'), `${new Date().toISOString()} ${m}\n`); } catch {}
 }
@@ -893,7 +923,19 @@ async function spawnWorkerViaWmi(workerPath) {
 async function applyUpdateAndRestart() {
   if (!readyExtractDir) return updateState;
   const srcApp = readyExtractDir;
-  const newVersion = String(updateState.latest || readyVersion || '').replace(/'/g, "''");
+  const isGit = updateState.source === 'git' && !!(updateState.gitSha || readyGitSha);
+  const gitSha = String(updateState.gitSha || readyGitSha || '').replace(/'/g, "''");
+  const newVersion = isGit ? VERSION : String(updateState.latest || readyVersion || '').replace(/'/g, "''");
+  // Сервер у пакеті оновлення: сучасна розкладка репозиторію — спільна папка
+  // update/ поруч із Windows 11; стара — Windows 11/server. Шукаємо обидві.
+  const srcServerCandidates = [
+    path.join(srcApp, 'server'),
+    path.join(path.dirname(srcApp), 'update'),
+    path.join(srcApp, '..', 'update'),
+  ];
+  const srcServer = srcServerCandidates.find((c) => {
+    try { return fs.existsSync(path.join(c, 'app')) || fs.existsSync(path.join(c, 'static')); } catch { return false; }
+  }) || srcServerCandidates[0];
   setUpdateState({ status: 'installing', progress: 100 });
   const installDir = path.dirname(process.execPath);
   const resourcesDir = path.join(installDir, 'resources');
@@ -938,17 +980,20 @@ async function applyUpdateAndRestart() {
     `Copy-Item (Join-Path $srcApp 'build\\icon.png') (Join-Path $liveApp 'icon.png') -Force`,
     `$asar = Join-Path $resDir 'app.asar'`,
     `if (Test-Path $asar) { $bak = Join-Path $resDir ('app.asar.bak-' + (Get-Date -Format 'yyyyMMdd-HHmmss')); Move-Item $asar $bak -Force; Log ('app.asar backed up: ' + $bak) }`,
-    `Log 'replacing resources/server...'`,
-    `& robocopy.exe (Join-Path $srcApp 'server') (Join-Path $resDir 'server') /E /XD __pycache__ /XF *.pyc /NFL /NDL /NJH /NJS /R:2 /W:1 | Out-Null`,
+    `Log ('replacing resources/server from ' + '${esc(srcServer)}')`,
+    `& robocopy.exe '${esc(srcServer)}' (Join-Path $resDir 'server') /E /XD __pycache__ /XF *.pyc /NFL /NDL /NJH /NJS /R:2 /W:1 | Out-Null`,
     `if ($LASTEXITCODE -gt 7) { Log ('robocopy resources/server exit=' + $LASTEXITCODE) }`,
     `Log 'replacing user server (keeping vendor/data/cache)...'`,
-    `& robocopy.exe (Join-Path $srcApp 'server') '${esc(userServerDir)}' /E /XD vendor data cache __pycache__ /XF *.pyc /NFL /NDL /NJH /NJS /R:2 /W:1 | Out-Null`,
+    `& robocopy.exe '${esc(srcServer)}' '${esc(userServerDir)}' /E /XD vendor data cache __pycache__ /XF *.pyc /NFL /NDL /NJH /NJS /R:2 /W:1 | Out-Null`,
     `if ($LASTEXITCODE -gt 7) { Log ('robocopy userServer exit=' + $LASTEXITCODE) }`,
     `$appContent = '${esc(appContentDir)}'`,
     `New-Item -ItemType Directory -Force $appContent | Out-Null`,
     `foreach ($f in @('main.js','preload.js','loading.html')) { Copy-Item (Join-Path $srcApp $f) (Join-Path $appContent $f) -Force }`,
     `Copy-Item (Join-Path $srcApp 'build\\icon.png') (Join-Path $appContent 'icon.png') -Force`,
     `[IO.File]::WriteAllText((Join-Path $appContent '.version'), '${newVersion}')`,
+    // Живе git-оновлення: маркер прийнятого коміту, щоб наступна перевірка
+    // не показала той самий банер знову (версія бандла при цьому незмінна).
+    `if ('${gitSha}') { try { [IO.File]::WriteAllText('${esc(gitMarkerPath())}', '${gitSha}|${newVersion}'); Log 'git marker written' } catch { Log 'git marker write FAILED' } }`,
     `Log 'files replaced, relaunching app...'`,
     `try { Start-Process -FilePath '${esc(process.execPath)}'; Log 'app relaunched' } catch { Log ('relaunch FAILED: ' + $_.Exception.Message) }`,
   ];
@@ -975,7 +1020,29 @@ async function checkForGitHubUpdate({ interactive = false } = {}) {
     const latest = String(release.tag_name || '').replace(/^v/i, '').trim();
     if (!latest || !isNewerVersion(latest, VERSION)) {
       pendingRelease = null;
-      setUpdateState({ status: 'uptodate', latest: null, name: null, notes: null, error: null, manual, suppressed: false });
+      // Реліз не новіший — перевіряємо живе git-оновлення: HEAD гілки main
+      // проти прийнятого коміту в маркері (той самий механізм, що на Mac).
+      // Помилка цієї перевірки не перетворює «актуально» на error.
+      try {
+        const head = await fetchMainCommit();
+        if (head.sha) {
+          const applied = readAppliedGitSha();
+          if (!applied) {
+            storeAppliedGitSha(head.sha); // базова лінія першої перевірки — без банера
+          } else if (head.sha !== applied) {
+            pendingGit = { sha: head.sha, message: head.message };
+            const gitSuppressed = !manual && prefs.dismissedGitSha === head.sha;
+            setUpdateState({
+              status: 'available', source: 'git', gitSha: head.sha, latest: VERSION,
+              name: `git-${head.sha.slice(0, 12)}`, notes: head.message || null,
+              sizeMb: 0, progress: -1, error: null, manual, suppressed: gitSuppressed,
+            });
+            if (!gitSuppressed) notifyUpdateAvailable('Доступне оновлення з GitHub (новий коміт main)');
+            return updateState;
+          }
+        }
+      } catch {}
+      setUpdateState({ status: 'uptodate', source: 'release', gitSha: null, latest: null, name: null, notes: null, error: null, manual, suppressed: false });
       if (manual && !dashboardReady()) {
         await dialog.showMessageBox((mainWin && !mainWin.isDestroyed()) ? mainWin : undefined, {
           type: 'info', title: 'Оновлення з GitHub',
@@ -991,12 +1058,12 @@ async function checkForGitHubUpdate({ interactive = false } = {}) {
     // користувач сам не перевірить оновлення вручну.
     const suppressed = !manual && prefs.dismissedUpdateVersion === latest;
     setUpdateState({
-      status: 'available', latest, notes,
+      status: 'available', source: 'release', gitSha: null, latest, notes,
       name: asset ? asset.name : null,
       sizeMb: asset && asset.size ? asset.size / 1048576 : 0,
       progress: -1, error: null, manual, suppressed,
     });
-    if (!suppressed) notifyUpdateAvailable(latest);
+    if (!suppressed) notifyUpdateAvailable(`Версія ${latest}`);
     return updateState;
   } catch (e) {
     const message = `Не вдалося перевірити оновлення: ${e && e.message || e}`;
@@ -1022,51 +1089,77 @@ async function installGitHubUpdate() {
   if (updateInstallInFlight) return updateState;
   updateInstallInFlight = true;
   try {
-    if (!pendingRelease) await checkForGitHubUpdate({ interactive: false });
+    if (!pendingRelease && !pendingGit) await checkForGitHubUpdate({ interactive: false });
     const pending = pendingRelease || {};
-    const { latest } = pending;
-    if (!latest || !isNewerVersion(latest, VERSION)) {
+    const releaseLatest = pending.latest;
+    const hasRelease = !!(releaseLatest && isNewerVersion(releaseLatest, VERSION));
+    // Живе git-оновлення доступне, лише якщо немає новішої релізної версії
+    // (реліз несе повний exe; коміт main — файли застосунку без перевстановлення).
+    const gitPending = !hasRelease
+      ? (pendingGit || (updateState.source === 'git' && updateState.gitSha
+          ? { sha: updateState.gitSha, message: updateState.notes || '' } : null))
+      : null;
+    const isGit = !!gitPending;
+    const latest = hasRelease ? releaseLatest : VERSION;
+    if (!hasRelease && !isGit) {
       setUpdateState({
-        status: 'error', latest: latest || null,
-        error: latest
+        status: 'error', latest: releaseLatest || null,
+        error: releaseLatest
           ? `Вже встановлено останню версію (${VERSION}).`
           : 'Немає доступної версії для встановлення.',
         manual: true,
       });
       return updateState;
     }
-    if (prefs.dismissedUpdateVersion === latest) {
+    if (hasRelease && prefs.dismissedUpdateVersion === latest) {
       delete prefs.dismissedUpdateVersion;
       savePrefs(prefs);
     }
+    if (isGit && prefs.dismissedGitSha === gitPending.sha) {
+      delete prefs.dismissedGitSha;
+      savePrefs(prefs);
+    }
+    const srcFields = { source: isGit ? 'git' : 'release', gitSha: isGit ? gitPending.sha : null, latest };
+    const tag = isGit ? `git-${gitPending.sha.slice(0, 12)}` : latest;
+    const readyKey = isGit ? `git:${gitPending.sha}` : latest;
     const updatesDir = UPDATES_DIR();
     await fsp.mkdir(updatesDir, { recursive: true });
-    const zipDest = path.join(updatesDir, `update-${latest}.zip`);
-    const extractDir = path.join(updatesDir, `extracted-${latest}`);
-    if (readyVersion === latest && readyExtractDir && fs.existsSync(path.join(readyExtractDir, 'package.json'))) {
-      setUpdateState({ status: 'ready', latest, name: path.basename(zipDest), progress: 100, error: null, suppressed: false });
+    const zipDest = path.join(updatesDir, `update-${tag}.zip`);
+    const extractDir = path.join(updatesDir, `extracted-${tag}`);
+    if (readyVersion === readyKey && readyExtractDir && fs.existsSync(path.join(readyExtractDir, 'package.json'))) {
+      setUpdateState({ status: 'ready', ...srcFields, name: path.basename(zipDest), progress: 100, error: null, suppressed: false });
       return updateState;
     }
-    // Встановлення — у самому застосунку: качаємо zip релізу з GitHub,
-    // розпаковуємо, звіряємо версію і показуємо кнопку перезавантаження.
-    const zipUrl = `https://codeload.github.com/${GITHUB_REPO}/zip/refs/tags/v${latest}`;
-    setUpdateState({ status: 'downloading', latest, name: path.basename(zipDest), progress: 0, downloaded: 0, total: 0, error: null, suppressed: false });
-    try { tray && tray.setToolTip(`SVITLO DASHA — завантажую оновлення ${latest}…`); } catch {}
+    // Встановлення — у самому застосунку: качаємо zip релізу (тег) або
+    // zipball коміту main (git) з GitHub, розпаковуємо, звіряємо пакет
+    // і показуємо кнопку перезавантаження.
+    const zipUrl = isGit
+      ? `https://codeload.github.com/${GITHUB_REPO}/zip/${gitPending.sha}`
+      : `https://codeload.github.com/${GITHUB_REPO}/zip/refs/tags/v${latest}`;
+    const dlLabel = isGit ? 'оновлення з GitHub' : latest;
+    setUpdateState({ status: 'downloading', ...srcFields, name: path.basename(zipDest), progress: 0, downloaded: 0, total: 0, error: null, suppressed: false });
+    try { tray && tray.setToolTip(`SVITLO DASHA — завантажую ${dlLabel}…`); } catch {}
     await downloadToFile(zipUrl, zipDest, (pct, received, total) => {
-      setUpdateState({ status: 'downloading', latest, progress: pct, downloaded: received || 0, total: total || 0 });
-      if (pct >= 0) { try { tray && tray.setToolTip(`SVITLO DASHA — завантажую оновлення ${latest}: ${pct}%`); } catch {} }
-      if (!dashboardReady()) setLoadingStatus(`Завантажую оновлення ${latest}${pct >= 0 ? `: ${pct}%` : '…'}`);
+      setUpdateState({ status: 'downloading', ...srcFields, progress: pct, downloaded: received || 0, total: total || 0 });
+      if (pct >= 0) { try { tray && tray.setToolTip(`SVITLO DASHA — завантажую ${dlLabel}: ${pct}%`); } catch {} }
+      if (!dashboardReady()) setLoadingStatus(`Завантажую ${dlLabel}${pct >= 0 ? `: ${pct}%` : '…'}`);
     });
     try { tray && tray.setToolTip(TRAY_TOOLTIP); } catch {}
-    setUpdateState({ status: 'installing', latest, name: path.basename(zipDest), progress: 100 });
+    setUpdateState({ status: 'installing', ...srcFields, name: path.basename(zipDest), progress: 100 });
     const appDir = await extractUpdateZip(zipDest, extractDir);
     if (!appDir) throw new Error('не вдалося розпакувати пакет оновлення');
     let pkgVer = '';
     try { pkgVer = String((JSON.parse(fs.readFileSync(path.join(appDir, 'package.json'), 'utf8')) || {}).version || ''); } catch {}
-    if (pkgVer !== latest) throw new Error(`у пакеті версія ${pkgVer || '?'} замість ${latest}`);
+    if (!isGit && pkgVer !== latest) throw new Error(`у пакеті версія ${pkgVer || '?'} замість ${latest}`);
+    if (isGit) {
+      const hasServer = [path.join(appDir, 'server'), path.join(path.dirname(appDir), 'update')]
+        .some((c) => { try { return fs.existsSync(path.join(c, 'app')) || fs.existsSync(path.join(c, 'static')); } catch { return false; } });
+      if (!hasServer) throw new Error('у пакеті немає папки сервера (update/)');
+    }
     readyExtractDir = appDir;
-    readyVersion = latest;
-    setUpdateState({ status: 'ready', latest, progress: 100, error: null, suppressed: false });
+    readyVersion = readyKey;
+    readyGitSha = isGit ? gitPending.sha : null;
+    setUpdateState({ status: 'ready', ...srcFields, progress: 100, error: null, suppressed: false });
     return updateState;
   } catch (e) {
     try { tray && tray.setToolTip(TRAY_TOOLTIP); } catch {}
@@ -1083,7 +1176,13 @@ ipcMain.handle('update:check', () => checkForGitHubUpdate({ interactive: true })
 ipcMain.handle('update:install', () => installGitHubUpdate());
 ipcMain.handle('update:restart', () => applyUpdateAndRestart());
 ipcMain.handle('update:dismiss', (_event, version) => {
-  if (version) { prefs.dismissedUpdateVersion = String(version); savePrefs(prefs); }
+  // Рендерер надсилає 'git:<sha>' для живого git-оновлення і версію — для релізу.
+  if (version) {
+    const v = String(version);
+    if (v.startsWith('git:')) prefs.dismissedGitSha = v.slice(4);
+    else prefs.dismissedUpdateVersion = v;
+    savePrefs(prefs);
+  }
   setUpdateState({ suppressed: true, manual: false });
   return updateState;
 });
