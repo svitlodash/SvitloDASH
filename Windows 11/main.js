@@ -815,9 +815,9 @@ async function fetchMainCommit() {
   };
 }
 // Маркер застосованого git-коміту (як .git-update-marker на Mac): sha|версія.
-// Відсутній маркер = перша перевірка після появи механізму: тихо фіксуємо
-// поточний HEAD як базовий (як Swift-дашборд із localStorage), щоб не
-// показувати банер про вже актуальні файли.
+// Відсутній маркер означає, що живе оновлення ще жодного разу не
+// застосовувалося: файли пристрою можуть відставати від HEAD, тож першу
+// перевірку не «приймаємо» мовчки, а пропонуємо оновлення банером.
 function readAppliedGitSha() {
   try { return fs.readFileSync(gitMarkerPath(), 'utf8').trim().split('|')[0].trim(); } catch { return ''; }
 }
@@ -1027,9 +1027,11 @@ async function checkForGitHubUpdate({ interactive = false } = {}) {
         const head = await fetchMainCommit();
         if (head.sha) {
           const applied = readAppliedGitSha();
-          if (!applied) {
-            storeAppliedGitSha(head.sha); // базова лінія першої перевірки — без банера
-          } else if (head.sha !== applied) {
+          // Маркера ще немає: файли пристрою можуть відставати від HEAD
+          // (наприклад, щойно оновилися релізом, чий сервер старіший за main) —
+          // не «приймаємо» HEAD мовчки, а пропонуємо оновлення; після
+          // встановлення воркер запише маркер прийнятим комітом.
+          if (head.sha !== applied) {
             pendingGit = { sha: head.sha, message: head.message };
             const gitSuppressed = !manual && prefs.dismissedGitSha === head.sha;
             setUpdateState({

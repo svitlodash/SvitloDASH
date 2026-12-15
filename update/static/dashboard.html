@@ -4478,7 +4478,9 @@ function openHistoryEntry(el){
     ));
     if(entry && !entry.read){
       entry.read = true;
+      entry.readTs = Date.now();
       saveUpdateLog(log);
+      try { rsPushLocalState(); } catch(e){}
       el.classList.add('is-read');
     }
   } catch(e){}
@@ -8571,6 +8573,7 @@ function markTodayViewed(slug){
   if(viewed.has(slug)) return;
   viewed.add(slug);
   try { localStorage.setItem(TODAY_VIEWED_KEY, JSON.stringify({date:_todayViewedDate, slugs:[...viewed]})); } catch(e){}
+  try { rsPushLocalState(); } catch(e){}
 }
 function unmarkTodayViewed(slug){
   if(!slug) return;
@@ -8686,7 +8689,107 @@ function markTomorrowViewed(slug){
     localStorage.setItem('bz_tomorrow_viewed',
       JSON.stringify({date: _tomorrowViewedDate, slugs: [...viewed]}));
   } catch(e){}
+  try { rsPushLocalState(); } catch(e){}
 }
+
+/* ===== Синхронізація прочитаності між пристроями (Windows <-> Mac по LAN) =====
+   Сервер тримає спільні позначки (/api/readstate, app/readstate.py):
+   журнал змін (log), переглянуті області сьогодні/завтра (viewed_*).
+   Локальна дія одразу штовхається локальному серверу, який віддає її піру;
+   раз на хвилину (і за SSE-подєю readstate) pull зливається назад у
+   localStorage. Без налаштованого піра все лишається локальним. */
+let _rsApplying = false, _rsPushTimer = null;
+function rsApi(path, opts){
+  return fetch(path, Object.assign({cache:'no-store'}, opts || {})).then(function(r){
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  });
+}
+function rsLogKeyOfEntry(e){
+  return ((e && e.day === 'tomorrow') ? 'tomorrow' : 'today') + '|' + logRegionKey(e || {});
+}
+function rsCollectLocalMarks(){
+  const marks = [];
+  const today = kyivTodayISO();
+  const now = Date.now();
+  try { for(const slug of loadTodayViewed()) marks.push({kind:'viewed_today', key:slug, date:today, ts:now}); } catch(e){}
+  try { for(const slug of loadTomorrowViewed()) marks.push({kind:'viewed_tomorrow', key:slug, date:today, ts:now}); } catch(e){}
+  try {
+    for(const e of loadUpdateLog()){
+      if(e && e.read) marks.push({kind:'log', key:rsLogKeyOfEntry(e), date:'', ts:(+e.readTs || +e.ts || now)});
+    }
+  } catch(e){}
+  return marks;
+}
+function rsPushLocalState(){
+  if(_rsApplying) return;
+  clearTimeout(_rsPushTimer);
+  _rsPushTimer = setTimeout(function(){
+    const marks = rsCollectLocalMarks();
+    if(!marks.length) return;
+    rsApi('/api/readstate', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({marks: marks})}).catch(function(){});
+  }, 250);
+}
+function rsApplyMarks(marks){
+  if(!marks || !marks.length) return;
+  const today = kyivTodayISO();
+  let changed = false;
+  _rsApplying = true;
+  try {
+    for(const m of marks){
+      try {
+        if(m.kind === 'viewed_today' && m.date === today && m.key){
+          const v = loadTodayViewed();
+          if(!v.has(m.key)){
+            v.add(m.key);
+            try { localStorage.setItem(TODAY_VIEWED_KEY, JSON.stringify({date:_todayViewedDate, slugs:[...v]})); } catch(e){}
+            changed = true;
+          }
+          const dots = loadTodayDots();
+          if(dots.delete(m.key)){ saveTodayDots(); changed = true; }
+          if(clearNewMark('today', m.key)) changed = true;
+          if(clearUpdatedMark('today', m.key)) changed = true;
+        } else if(m.kind === 'viewed_tomorrow' && m.date === today && m.key){
+          const v = loadTomorrowViewed();
+          if(!v.has(m.key)){
+            v.add(m.key);
+            try { localStorage.setItem('bz_tomorrow_viewed', JSON.stringify({date:_tomorrowViewedDate, slugs:[...v]})); } catch(e){}
+            changed = true;
+          }
+          if(clearNewMark('tomorrow', m.key)) changed = true;
+          if(clearUpdatedMark('tomorrow', m.key)) changed = true;
+        } else if(m.kind === 'log' && m.key){
+          const grace = 15 * 60 * 1000;
+          const log = loadUpdateLog();
+          let lch = false;
+          for(const e of log){
+            if(e && !e.read && rsLogKeyOfEntry(e) === m.key && (+e.ts || 0) <= (+m.ts || 0) + grace){
+              e.read = true; e.readTs = +m.ts || 0; lch = true;
+            }
+          }
+          if(lch){ saveUpdateLog(log); changed = true; }
+        }
+      } catch(e){}
+    }
+  } catch(e){}
+  _rsApplying = false;
+  if(changed){
+    try { renderChangeHistory(); } catch(e){}
+    try { renderChartOnly(); } catch(e){}
+    try {
+      const ov = $('overlay');
+      if(ov && ov.classList.contains('show') && $('modalBody') && $('modalBody').querySelector('[data-hist], .upd-log-item')) showUpdateLog();
+    } catch(e){}
+  }
+}
+function rsPull(){
+  return rsApi('/api/readstate?peer=1').then(function(r){
+    if(r && r.marks) rsApplyMarks(r.marks);
+    rsPushLocalState();
+  }).catch(function(){});
+}
+try { rsPull(); setInterval(rsPull, 60000); } catch(e){}
 
 
 function updateBadge(n){
@@ -8730,7 +8833,7 @@ function showUpdateLog(){
     ? '<div style="display:flex;justify-content:flex-end;margin-bottom:10px;">' +
       '<button class="clear-log-btn" id="markAllReadBtn" type="button" title="Позначити всі прочитаними" ' +
       'aria-label="Позначити всі прочитаними" ' +
-      'onclick="(() => { const l=loadUpdateLog(); l.forEach(e=>e.read=true); saveUpdateLog(l); showUpdateLog(); })();">' +
+      'onclick="(() => { const l=loadUpdateLog(); l.forEach(e=>{e.read=true; e.readTs=Date.now();}); saveUpdateLog(l); try{rsPushLocalState();}catch(e){} showUpdateLog(); })();">' +
       '<span class="material-symbols-rounded" aria-hidden="true" style="font-size:16px;">done_all</span> Прочитано</button></div>'
     : '';
   if(!log.length){
@@ -8775,8 +8878,9 @@ function showUpdateLog(){
     if(!slug) return;
     const log = loadUpdateLog();
     const e = log.find(x=>x.slug===slug && x.day===el.dataset.day);
-    if(e) e.read = true;
+    if(e){ e.read = true; e.readTs = Date.now(); }
     saveUpdateLog(log);
+    try { rsPushLocalState(); } catch(e){}
     $('overlay').classList.remove('show');
     openRegionDay(slug, 'today');
   };
@@ -13871,6 +13975,11 @@ function onServerEvent(raw){
 
 function deliverServerEvent(data){
   if (data.kind === 'emergency') return; // сповіщення про аварійні відключення прибрано
+  if (data.kind === 'readstate') {
+    // Позначки прочитаного з іншого пристрою: злити тихо, без тосту/звуку.
+    try { if(window.rsApplyMarks) window.rsApplyMarks(data.data && data.data.marks); } catch(e){}
+    return;
+  }
   const icon = EVENT_ICON[data.kind] || 'ℹ️';
   const title = data.title || '';
   showToast(((icon + ' ' + title).trim()));
@@ -15104,8 +15213,11 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
         pendingMsg = head.commit && head.commit.message ? String(head.commit.message).trim() : '';
         var stored = storedSha();
         if (!stored) {
-          storeSha(sha);
-          if (manual) fbToast('Встановлено останню версію');
+          // Маркера ще немає: файли пристрою можуть відставати від HEAD
+          // (наприклад, бандл старіший за коміт), тож не «приймаємо» мовчки —
+          // пропонуємо оновлення; після встановлення sha запише onInstallDone.
+          pendingSha = sha;
+          if (manual) openReleaseModal(); else showUpdateBanner();
           return;
         }
         if (sha !== stored) {

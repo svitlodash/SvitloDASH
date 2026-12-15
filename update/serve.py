@@ -110,7 +110,10 @@ def main() -> int:
         return 1
 
     port = int(sys.argv[1]) if len(sys.argv) > 1 else int(os.getenv("PORT", "5678"))
-    host = os.getenv("HOST", "0.0.0.0")
+    # SVITLO_HOST із svitlo.local.env має пріоритет над HOST оболонки:
+    # застосунки ставлять HOST=127.0.0.1, а для LAN-хаба синхронізації
+    # прочитаності (0.0.0.0 + SVITLO_SYNC_TOKEN) перевизначити треба саме тут.
+    host = os.getenv("SVITLO_HOST") or os.getenv("HOST", "0.0.0.0")
     # reload вимикаємо: у продакшені він не потрібен і дублює фонові задачі
     if os.getenv("SVITLO_WATCH_PARENT") == "1":
         threading.Thread(target=watch_parent, daemon=True).start()

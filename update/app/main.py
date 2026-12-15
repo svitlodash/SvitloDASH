@@ -11,6 +11,7 @@ import asyncio
 import json
 import logging
 import os
+import secrets
 import socket
 import time
 import urllib.error
@@ -28,7 +29,7 @@ from fastapi.staticfiles import StaticFiles
 
 import bezsvitla_api as api
 
-from . import events, firebase_sync, services
+from . import events, firebase_sync, readstate, services
 from .config import (
     CORE_REFRESH_MINUTES,
     CORE_STALE_SECONDS,
@@ -150,6 +151,26 @@ app.add_middleware(
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def _sync_token_guard(request: Request, call_next):
+    """LAN-доступ укріплено спільним токеном синхронізації.
+
+    Сервер зазвичай слухає тільки loopback (локальний застосунок працює
+    без змін). Коли на хабі ввімкнено SVITLO_HOST=0.0.0.0 +
+    SVITLO_SYNC_TOKEN, нелокальні запити без правильного
+    X-Svitlo-Sync-Token отримують 401 — інакше вся локальна API
+    була б відкритою домашній мережі.
+    """
+    token = readstate.sync_token()
+    if token:
+        client = request.client.host if request.client else ""
+        if client not in ("127.0.0.1", "::1", "localhost"):
+            given = request.headers.get("x-svitlo-sync-token") or ""
+            if not secrets.compare_digest(given, token):
+                return JSONResponse({"detail": "sync token required"}, status_code=401)
+    return await call_next(request)
 
 # Локальні шрифти e-Ukraine. У MAC-додатку вони лежать у ROOT/fonts,
 # у вебверсії — у static/fonts.
@@ -688,6 +709,35 @@ async def telegram_queues(refresh: int = Query(0, ge=0, le=1)) -> dict[str, Any]
         "regions": regions,
         "total_queues": sum(len(r["queues"]) for r in regions),
     }
+
+
+# --------------------------------------------------------------------------
+# Синхронізація прочитаності між пристроями (Windows ↔ Mac по LAN)
+# --------------------------------------------------------------------------
+@app.get("/api/readstate")
+async def readstate_get(peer: int = Query(0, ge=0, le=1)) -> dict[str, Any]:
+    """Позначки прочитаного цього пристрою; з peer=1 — перш підтягнути піра."""
+    if peer:
+        await asyncio.to_thread(readstate.pull_peer)
+    return {
+        "ok": True,
+        "marks": readstate.load_marks(),
+        "sync": {"peer": bool(readstate.peer_url()), "token": bool(readstate.sync_token())},
+    }
+
+
+@app.post("/api/readstate")
+async def readstate_post(payload: dict = Body(...)) -> dict[str, Any]:
+    """Злити отримані позначки, розіслати подію локальним вкладкам і піру."""
+    changed = await asyncio.to_thread(readstate.merge, payload.get("marks") or [])
+    if changed:
+        events.publish("readstate", "Прочитаність синхронізовано", data={"marks": changed})
+
+        async def _push() -> None:
+            await asyncio.to_thread(readstate.push_peer)
+
+        asyncio.create_task(_push())
+    return {"ok": True, "marks": readstate.load_marks()}
 
 
 # --------------------------------------------------------------------------

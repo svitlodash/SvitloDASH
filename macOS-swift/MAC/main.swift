@@ -557,7 +557,7 @@ final class ViewModel: ObservableObject {
         var env = ProcessInfo.processInfo.environment
         env["SVITLO_WATCH_PARENT"] = "1"
         env["HOST"] = "127.0.0.1"
-        env["SVITLO_VERSION"] = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.0.13"
+        env["SVITLO_VERSION"] = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.0.14"
         process.environment = env
         do {
             try process.run()
