@@ -5,7 +5,7 @@
 <h1 align="center">SVITLO DASHA</h1>
 
 <p align="center">
-  <strong>Дашборд графіків відключень світла для Windows 11</strong><br>
+  <strong>Дашборд графіків відключень світла для Windows 11 і macOS</strong><br>
   Графіки на сьогодні й завтра по областях України — просто у вікні застосунку,
   який живе в треї та сам оновлюється з GitHub.
 </p>
@@ -14,6 +14,7 @@
   <a href="https://github.com/zasadiuk95alex-ui/SvitloDASH/releases/latest"><img src="https://img.shields.io/github/v/release/zasadiuk95alex-ui/SvitloDASH?color=e91e63&amp;style=for-the-badge" alt="Остання версія"></a>
   <a href="https://github.com/zasadiuk95alex-ui/SvitloDASH/releases"><img src="https://img.shields.io/github/downloads/zasadiuk95alex-ui/SvitloDASH/total?color=00bcd4&amp;style=for-the-badge" alt="Завантаження"></a>
   <img src="https://img.shields.io/badge/Windows-11-0078D6?style=for-the-badge&amp;logo=windows11" alt="Windows 11">
+  <img src="https://img.shields.io/badge/macOS-Apple-555555?style=for-the-badge&amp;logo=apple" alt="macOS">
   <img src="https://img.shields.io/badge/Electron-33-47848F?style=for-the-badge&amp;logo=electron" alt="Electron">
 </p>
 
@@ -41,6 +42,17 @@
 3. Застосунок встановиться й одразу запуститься. Перший старт може вимагати інтернету для встановлення залежностей сервера — процес видно у вікні завантаження.
 
 > Також у кожному релізі є portable-версія — один exe без встановлення.
+
+### 🍎 macOS
+
+Той самий код і версія, що й на Windows (Mac-пакет синхронізується автоматично при кожному релізі):
+
+1. Завантажте **`SVITLO-DASHA-mac-v<версія>.zip`** зі сторінки [останнього релізу](https://github.com/zasadiuk95alex-ui/SvitloDASH/releases/latest) і розпакуйте.
+2. У розпакованій папці запустіть `./scripts/build-mac.sh` — скрипт підготує Python, залежності сервера саме під macOS, збере `.app` і `.dmg` (arm64 + x64) та підпише застосунок ad-hoc.
+3. Застосунок не нотарізовано: перший запуск — правий клік по застосунку → «Відкрити» (або `xattr -dr com.apple.quarantine "/Applications/SVITLO DASHA.app"`).
+4. Дані користувача живуть окремо — у `~/Library/Application Support/svitlo-win/`.
+
+Детальна інструкція: [`macOS/README.md`](macOS/README.md).
 
 ## Оновлення
 
@@ -80,6 +92,17 @@ npm start          # запуск у режимі розробки (Electron, ф
 npm run dist       # зібрати інсталятор і portable для Windows x64
 ```
 
+Збірка для macOS (на самому Mac, потрібен Xcode Command Line Tools):
+
+```bash
+git clone https://github.com/zasadiuk95alex-ui/SvitloDASH.git
+cd SvitloDASH/macOS
+./scripts/build-mac.sh   # Python + залежності під macOS, .app/.dmg (arm64 + x64)
+```
+
+> Залежності сервера (`server/vendor/`) у git не тримаються: ставляться
+> автоматично при збірці Mac-версії або при першому запуску застосунку.
+
 **Публікація нової версії одним викликом** (bump версії → збірка → winget-маніфести → git commit/push/тег → реліз на GitHub):
 
 ```powershell
@@ -102,7 +125,12 @@ SvitloDASH/
 │   ├── scripts/               ← збірка, live-застосування правок, реліз (release-all.mjs)
 │   ├── winget/                ← маніфести winget і нотатки до релізів
 │   └── README.md              ← детальна інструкція користувача й розробника
-└── macOS/                     ← Mac-проєкт: той самий код і версія (синхронізується при кожному Windows-релізі)
+├── macOS/                     ← Mac-проєкт: той самий код і версія (синхронізується при кожному Windows-релізі)
+│   ├── main.js / preload.js   ← та сама Electron-оболонка, Mac-конфіг у package.json
+│   ├── server/                ← той самий сервер і дашборд (без Windows-vendor)
+│   ├── scripts/               ← build-mac.sh (збірка), apply-mac-update.sh (оновлення)
+│   └── MAC-UPDATE.json        ← версія + SHA256 файлів Mac-пакета
+└── docs/                      ← HTML-сторінка історії версій (GitHub Pages)
 ```
 
 ## Детальна документація
@@ -114,5 +142,5 @@ SvitloDASH/
 ---
 
 <p align="center">
-  SVITLO DASHA для Windows 11 · дашборд графіків відключень · <a href="https://github.com/zasadiuk95alex-ui/SvitloDASH/releases/latest">завантажити останню версію</a>
+  SVITLO DASHA для Windows 11 і macOS · дашборд графіків відключень · <a href="https://github.com/zasadiuk95alex-ui/SvitloDASH/releases/latest">завантажити останню версію</a>
 </p>
