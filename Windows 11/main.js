@@ -111,7 +111,7 @@ const VERSION = (() => {
     const v = app.getVersion();
     if (v && v !== '0.0.0') return v;
   } catch {}
-  return '1.0.9'; // fallback, якщо package.json поруч не знайдено
+  return '1.0.8'; // fallback, якщо package.json поруч не знайдено
 })();
 // SVITLO_PORT — необов'язкове перевизначення для паралельного dev-запуску/тестів.
 const PORT = (() => { const p = parseInt(process.env.SVITLO_PORT || '', 10); return Number.isInteger(p) && p > 0 ? p : 5678; })();
@@ -671,9 +671,10 @@ function startEventNotify() {
 // «Доступна нова версія» з кнопкою «Оновити» (стан їде в рендерер через
 // preload-міст window.svitloUpdate); завантаження інсталятора в
 // %APPDATA%\svitlo-win\updates\ і прогрес — на повноекранному ретро-екрані
-// встановлення в самому застосунку, без системних діалогів. Після
-// завантаження головний процес запускає інсталятор і виходить; NSIS
-// (runAfterFinish у package.json) сам відкриває вже нову версію застосунку.
+// встановлення в самому застосунку, без системних діалогів. Оновлення
+// НЕ встановлюється автоматично: після завантаження застосунок лишається
+// відкритим, показує банер «завантажено» і відкриває папку updates —
+// інсталятор запускає сам користувач, коли йому зручно.
 // Тиха перевірка при старті й далі кожні 4 год: лише стан/сповіщення,
 // завантаження — тільки після натискання «Оновити».
 const GITHUB_REPO = 'zasadiuk95alex-ui/SvitloDASH';
@@ -684,7 +685,7 @@ const TRAY_TOOLTIP = 'Svitlo 2.3 — Без світла';
 const UPDATES_DIR = () => path.join(userData, 'updates');
 // Єдине джерело правди про оновлення для рендерера, трея і тостів:
 // status: idle | checking | available | downloading | installing |
-//         manual (завантажено, встановити вручну — не-Windows) |
+//         manual (завантажено, встановити вручну з папки updates) |
 //         uptodate | error. progress: 0..100, -1 — розмір невідомий.
 let updateState = {
   status: 'idle', current: VERSION, latest: null, name: null, sizeMb: 0,
@@ -805,41 +806,9 @@ function notifyUpdateAvailable(latest) {
     n.show();
   } catch {}
 }
-// Інсталятор не може перезаписати запущений exe: стартуємо його окремим
-// процесом уже після того, як застосунок повністю вийде. Фіксовані 2 с
-// були ненадійні: зупинка Python-сервера й вихід Electron могли тривати
-// довше, і NSIS помирав на заблокованих файлах ("закрилось — і все").
-// Тепер detached-PowerShell чекає, доки жодного процесу застосунку
-// не лишиться (до 30 с), і лише тоді запускає інсталятор із --updated
-// (режим оновлення electron-builder). Хід і помилки пишемо в
-// %APPDATA%\svitlo-win\updates\install-launch.log для діагностики.
-// Відкрившись, NSIS по фініші сам запускає встановлену копію
-// (runAfterFinish у package.json) — так користувач одразу бачить
-// уже нову версію застосунку.
-function installDownloadedUpdate(exePath) {
-  if (process.platform === 'win32' && /\.exe$/i.test(exePath)) {
-    const psPath = exePath.replace(/'/g, "''");
-    const procName = path.basename(process.execPath).replace(/\.exe$/i, '').replace(/'/g, "''");
-    const logPath = path.join(UPDATES_DIR(), 'install-launch.log').replace(/'/g, "''");
-    const script = [
-      `$log = '${logPath}'`,
-      `function Log($m) { try { Add-Content -Path $log -Value "$(Get-Date -Format o) $m" } catch {} }`,
-      `Log 'waiting for app exit...'`,
-      `$deadline = (Get-Date).AddSeconds(30)`,
-      `while ((Get-Process -Name '${procName}' -ErrorAction SilentlyContinue) -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 300 }`,
-      `Log 'app exited (or timeout), launching installer'`,
-      `try { Start-Process -FilePath '${psPath}' -ArgumentList '--updated'; Log 'installer started' } catch { Log ('FAILED: ' + $_.Exception.Message) }`,
-    ].join('; ');
-    try {
-      spawn('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', script],
-        { detached: true, stdio: 'ignore', windowsHide: true }).unref();
-    } catch {}
-    quitting = true;
-    app.quit();
-    return;
-  }
-  shell.openPath(path.dirname(exePath)).catch(() => {});
-}
+// Встановлення оновлення запускає сам користувач: після завантаження
+// інсталятора installGitHubUpdate() лише показує стан manual і відкриває
+// папку updates (без автозапуску інсталятора та закриття застосунку).
 // Перевірка: лише оновлює стан (і, відповідно, ретро-банер у дашборді).
 // Системні діалоги лишилися тільки як запасний шлях, коли дашборд іще не
 // готовий показати банер (вікно на екрані завантаження) і перевірку
@@ -894,10 +863,10 @@ async function checkForGitHubUpdate({ interactive = false } = {}) {
   }
 }
 
-// Встановлення за кнопкою «Оновити» на ретро-банері: завантажує інсталятор
-// (стан downloading живить ретро-екран прогресу), перевіряє розмір і
-// в хвилину 'installing' запускає інсталятор та виходить — нова версія
-// відкриється сама (runAfterFinish у NSIS).
+// За кнопкою «Оновити»: завантажує інсталятор (стан downloading живить
+// ретро-екран прогресу), перевіряє розмір і переходить у стан manual —
+// далі встановлення запускає сам користувач із папки updates вручну
+// (автоматично не встановлюємо і застосунок не закриваємо).
 async function installGitHubUpdate() {
   if (updateInstallInFlight) return updateState;
   updateInstallInFlight = true;
@@ -939,16 +908,11 @@ async function installGitHubUpdate() {
       }
     }
     try { tray && tray.setToolTip(TRAY_TOOLTIP); } catch {}
-    if (process.platform !== 'win32' || !/\.exe$/i.test(dest)) {
-      setUpdateState({ status: 'manual', latest, progress: 100 });
-      shell.openPath(updatesDir).catch(() => {});
-      return updateState;
-    }
-    setUpdateState({ status: 'installing', latest, progress: 100 });
-    // Коротка пауза, щоб ретро-екран «Запускаю встановлення…» встиг
-    // намалюватись, перш ніж застосунок закриється.
-    await new Promise((r) => setTimeout(r, 700));
-    installDownloadedUpdate(dest);
+    // Автовстановлення вимкнено: інсталятор НЕ запускаємо і застосунок
+    // не закриваємо. Показуємо банер «завантажено» й відкриваємо папку
+    // updates — встановлення запускає сам користувач вручну.
+    setUpdateState({ status: 'manual', latest, progress: 100 });
+    shell.openPath(updatesDir).catch(() => {});
     return updateState;
   } catch (e) {
     try { tray && tray.setToolTip(TRAY_TOOLTIP); } catch {}

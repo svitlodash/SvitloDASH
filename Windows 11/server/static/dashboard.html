@@ -15054,7 +15054,7 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
     </ol>
     <div class="upd-bar" id="updBar" aria-hidden="true"><i id="updBarFill"></i></div>
     <div class="upd-pct" id="updPct" aria-live="polite"></div>
-    <p class="upd-note">Застосунок закриється сам: інсталятор відкриється автоматично, а після встановлення вже нова версія запуститься сама. Дані, черги та налаштування збережуться.</p>
+    <p class="upd-note">Після завантаження відкриється папка з інсталятором — запустіть його вручну, коли буде зручно (застосунок при цьому сам не закриватиметься). Дані, черги та налаштування збережуться.</p>
   </div>
 </div>
 <div class="upd-toast" id="updToast" hidden role="status"></div>
@@ -15188,7 +15188,7 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
         showBanner('available', s, {
           kicker: 'SVITLO DASH · ОНОВЛЕННЯ З GITHUB',
           title: 'Доступна версія v' + s.latest,
-          sub: 'Зараз встановлено v' + s.current + fmtMb(s.sizeMb) + '. Дані, черги та налаштування збережуться: застосунок сам закриється, встановить оновлення і відкриється вже новим.',
+          sub: 'Зараз встановлено v' + s.current + fmtMb(s.sizeMb) + '. Дані, черги та налаштування збережуться. Оновлення не встановиться саме: після завантаження відкриється папка з інсталятором — запустіть його вручну, коли буде зручно.',
           primary: '⬇ Оновити',
           secondary: 'Пізніше'
         });
