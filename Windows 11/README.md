@@ -153,7 +153,7 @@ unzip Svitlo-2.3-mac-v<версія>.zip && cd Svitlo-2.3-mac-v<версія>
 Потрібен Node.js 20+:
 
 ```powershell
-cd windows
+cd "Windows 11"
 npm install
 npm run dist        # → dist\Svitlo 2.3 Setup 1.0.5.exe та portable .exe
 ```
