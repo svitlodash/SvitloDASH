@@ -806,34 +806,51 @@ function notifyUpdateAvailable(latest) {
     n.show();
   } catch {}
 }
-// Тиха установка після кліку користувача «Оновити»: detached-PowerShell
-// чекає повного виходу застосунку (до 30 с), запускає інсталятор тихо
-// (/S --updated; для інсталяції в Program Files — з підвищенням UAC),
-// чекає завершення інсталятора і за потреби сам запускає нову версію
-// (якщо runAfterFinish у тихому режимі цього не зробив). Хід і помилки —
-// у %APPDATA%\svitlo-win\updates\install-launch.log. Без кліку
-// користувача нічого не встановлюється.
-function installDownloadedUpdate(exePath) {
+// Тиха установка після кліку користувача «Оновити»: окремий worker-
+// PowerShell чекає повного виходу застосунку (до 30 с), запускає
+// інсталятор тихо (/S --updated; для інсталяції в Program Files —
+// з підвищенням UAC), чекає завершення і за потреби сам запускає
+// нову версію. Хід і помилки — у %APPDATA%\svitlo-win\updates\
+// install-launch.log. Без кліку користувача нічого не встановлюється.
+// ВАЖЛИВО: worker створюємо через WMI (Win32_Process.Create), а не
+// spawn із застосунку: дочірній PowerShell, заспавнений із Electron,
+// гине разом із виходом головного процесу (перевірено) — саме через
+// це після завантаження «нічого не відбувалось».
+async function installDownloadedUpdate(exePath) {
   if (process.platform === 'win32' && /\.exe$/i.test(exePath)) {
     const psPath = exePath.replace(/'/g, "''");
     const exeBase = path.basename(process.execPath);
-    const procName = exeBase.replace(/\.exe$/i, '').replace(/'/g, "''");
+    const procNames = [...new Set([exeBase.replace(/\.exe$/i, ''), 'Svitlo 2.3', 'SVITLO DASHA'])]
+      .map((n) => `'${n.replace(/'/g, "''")}'`).join(',');
     const logPath = path.join(UPDATES_DIR(), 'install-launch.log').replace(/'/g, "''");
     const perMachine = /Program Files|\\Windows\\/i.test(process.execPath);
-    const localAppExe = path.join(process.env.LOCALAPPDATA || '', 'Programs', 'SVITLO DASHA', exeBase);
-    const pfExe = path.join('C:\\Program Files\\SVITLO DASHA', exeBase);
-    const inInstallDir = /Program Files|\\Programs\\/.test(process.execPath);
-    const rawCandidates = inInstallDir
-      ? [process.execPath, localAppExe, pfExe]
-      : [localAppExe, pfExe, process.execPath];
-    const candidates = [...new Set(rawCandidates)].map((p) => `'${p.replace(/'/g, "''")}'`).join(',');
+    const dirs = [
+      path.dirname(process.execPath),
+      path.join(process.env.LOCALAPPDATA || '', 'Programs', 'SVITLO DASHA'),
+      path.join(process.env.LOCALAPPDATA || '', 'Programs', 'Svitlo 2.3'),
+      'C:\\Program Files\\SVITLO DASHA',
+      'C:\\Program Files\\Svitlo 2.3',
+    ];
+    const candSet = [];
+    for (const d of dirs) for (const n of ['SVITLO DASHA.exe', exeBase]) {
+      const p = path.join(d, n);
+      if (!candSet.includes(p)) candSet.push(p);
+    }
+    const candidates = candSet.map((p) => `'${p.replace(/'/g, "''")}'`).join(',');
     const verb = perMachine ? ' -Verb RunAs' : '';
-    const lines = [
+    const workerLines = [
       `$log = '${logPath}'`,
       `function Log($m) { try { Add-Content -Path $log -Value "$(Get-Date -Format o) $m" } catch {} }`,
       `Log 'waiting for app exit...'`,
       `$deadline = (Get-Date).AddSeconds(30)`,
-      `while ((Get-Process -Name '${procName}' -ErrorAction SilentlyContinue) -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 300 }`,
+      `$procNames = @(${procNames})`,
+      `while ($true) {`,
+      `  $running = $false`,
+      `  foreach ($n in $procNames) { if (Get-Process -Name $n -ErrorAction SilentlyContinue) { $running = $true } }`,
+      `  if (-not $running) { break }`,
+      `  if ((Get-Date) -ge $deadline) { break }`,
+      `  Start-Sleep -Milliseconds 300`,
+      `}`,
       `Log 'app exited (or timeout), launching installer silently (elevated=${perMachine})'`,
       `$silent = $false`,
       `try {`,
@@ -849,7 +866,9 @@ function installDownloadedUpdate(exePath) {
       `}`,
       `if ($silent) {`,
       `  Start-Sleep -Seconds 1`,
-      `  if (Get-Process -Name '${procName}' -ErrorAction SilentlyContinue) { Log 'app already relaunched by installer' }`,
+      `  $already = $false`,
+      `  foreach ($n in $procNames) { if (Get-Process -Name $n -ErrorAction SilentlyContinue) { $already = $true } }`,
+      `  if ($already) { Log 'app already relaunched by installer' }`,
       `  else {`,
       `    $target = @(${candidates}) | Where-Object { Test-Path $_ } | Select-Object -First 1`,
       `    if ($target) { try { Start-Process -FilePath $target; Log ('relaunched app: ' + $target) } catch { Log ('relaunch FAILED: ' + $_.Exception.Message) } }`,
@@ -857,10 +876,38 @@ function installDownloadedUpdate(exePath) {
       `  }`,
       `}`,
     ];
+    const workerPath = path.join(UPDATES_DIR(), 'install-worker.ps1');
+    const appendLog = (m) => { try { fs.appendFileSync(logPath.replace(/''/g, "'"), `${new Date().toISOString()} ${m}\n`); } catch {} };
+    let spawned = false;
     try {
-      spawn('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', lines.join('; ')],
-        { detached: true, stdio: 'ignore', windowsHide: true }).unref();
-    } catch {}
+      fs.writeFileSync(workerPath, workerLines.join('\n') + '\n');
+      const workerPs = workerPath.replace(/'/g, "''");
+      const createScript = `$r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = 'powershell -NoProfile -ExecutionPolicy Bypass -File "${workerPs}"' }; Write-Output $r.ReturnValue`;
+      const encoded = Buffer.from(createScript, 'utf16le').toString('base64');
+      spawned = await new Promise((resolve) => {
+        let done = false;
+        const finish = (ok) => { if (!done) { done = true; resolve(ok); } };
+        const timer = setTimeout(() => finish(false), 8000);
+        try {
+          const child = spawn('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encoded],
+            { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+          let out = '';
+          child.stdout.on('data', (d) => { out += d; });
+          child.on('error', () => { clearTimeout(timer); finish(false); });
+          child.on('close', () => { clearTimeout(timer); finish(/(^|\D)0(\D|$)/.test(out.trim())); });
+        } catch { clearTimeout(timer); finish(false); }
+      });
+      appendLog(`worker spawn via WMI: ${spawned ? 'OK' : 'FAILED'}`);
+    } catch (e) {
+      appendLog(`worker spawn FAILED: ${e && e.message || e}`);
+    }
+    if (!spawned) {
+      try {
+        spawn('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', workerPath],
+          { stdio: 'ignore', windowsHide: true }).unref();
+        appendLog('worker fallback: direct powershell -File spawn');
+      } catch {}
+    }
     quitting = true;
     app.quit();
     return;
@@ -975,7 +1022,7 @@ async function installGitHubUpdate() {
     // версія запускається автоматично.
     setUpdateState({ status: 'installing', latest, progress: 100 });
     await new Promise((r) => setTimeout(r, 700));
-    installDownloadedUpdate(dest);
+    await installDownloadedUpdate(dest);
     return updateState;
   } catch (e) {
     try { tray && tray.setToolTip(TRAY_TOOLTIP); } catch {}
