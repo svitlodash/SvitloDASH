@@ -1,0 +1,688 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		07D076062D38D4AA27E3A172 /* schedules.json in Resources */ = {isa = PBXBuildFile; fileRef = 47F6D2554329C3374D4000CB /* schedules.json */; };
+		184E7A003A8D21B4581C1594 /* DiagnosticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B2AF07696FF9D4813ED2E73 /* DiagnosticsView.swift */; };
+		196BF779430B9B47D53B61FA /* schedules.cek.json in Resources */ = {isa = PBXBuildFile; fileRef = 3882496B195BCFB628E7B93D /* schedules.cek.json */; };
+		1A32A050EE12FEBCCB578042 /* schedules.yasno.json in Resources */ = {isa = PBXBuildFile; fileRef = 14FD949ABA7F9E471558B577 /* schedules.yasno.json */; };
+		1A6B7BA702F486480B666995 /* DatasetModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A89D1A9274FD28657E87A39 /* DatasetModels.swift */; };
+		247D02B277942EF5E658F710 /* BootCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 694BB814B004A5FC68BC1805 /* BootCoordinator.swift */; };
+		29BEC518883E172D9564106F /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D87E755A49A6A8D4C06877E /* HomeView.swift */; };
+		2A3955C3F1CECA5EFD2BC732 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 04CD5BC1F3157CEC96EB74E2 /* Assets.xcassets */; };
+		2B4B25A09F86EF069D131764 /* DataView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B75CF832CB367071C9FEBD3 /* DataView.swift */; };
+		361CE99A6B812709DCF6B468 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36C18C45CA987F3150D649FD /* RootView.swift */; };
+		3919B0337B87D0E3AFCC358C /* ScheduleRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFBE595EBE1CA8636A458F3E /* ScheduleRepository.swift */; };
+		50117DBF179D9D9FD4C69C42 /* Common.swift in Sources */ = {isa = PBXBuildFile; fileRef = E044CB6FB68F2FF66A133F40 /* Common.swift */; };
+		52433951AF7F69A365842433 /* LocalDataTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55EBFDFC891C731B8A237354 /* LocalDataTests.swift */; };
+		577CBAAF07DA6B504E05D705 /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17D2B6AF1B268A182947EE8 /* NotificationService.swift */; };
+		5DDDF34A5481891BF5E1154D /* LocalHTTPServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD2A4846D9702A6C7EB6D326 /* LocalHTTPServer.swift */; };
+		5FBAC05C2615B4E29442DBFD /* SvitloDashUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F4DE220CBDBBE8958BD6D71 /* SvitloDashUITests.swift */; };
+		614290EDEE1E6BB6CECC39C8 /* APIRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6EBD9BE774FF91E45160754 /* APIRouter.swift */; };
+		62340DC77A73DC24DAC73186 /* schedules.alertsq.json in Resources */ = {isa = PBXBuildFile; fileRef = CAA8174E086E01DE692EEC38 /* schedules.alertsq.json */; };
+		63F550ABAA61129378A83956 /* ImportExportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76A9C75C72B92B0CF1ED41DA /* ImportExportService.swift */; };
+		6655F64F90DCEFE08B1F0421 /* LocalServerManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33460F6E44B8932D4DABFC24 /* LocalServerManager.swift */; };
+		66A254CEC656F55BA26B51D3 /* DigestHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A598317BFF7D0326075B715 /* DigestHelper.swift */; };
+		6DF6CF10030D84C75E2E0C19 /* SystemMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35DD7B83176753ADA832964A /* SystemMetrics.swift */; };
+		6F0460CCF4113A3CB4FDFA59 /* LocalServerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C871D967207809D7729C2D92 /* LocalServerTests.swift */; };
+		709305AD12DB27EC74A038CE /* schedules.tomorrow.json in Resources */ = {isa = PBXBuildFile; fileRef = BF39DB12E48FDE60DBA4EA35 /* schedules.tomorrow.json */; };
+		8261080D47C79C79B491D2DA /* LocalStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC6BE631DEF41E0DD7623119 /* LocalStore.swift */; };
+		87BA260DF15EA0B4A3C06D31 /* HealthModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72FE75F32BEC78A86C7E184B /* HealthModels.swift */; };
+		8F267C74FB2A919C4A336CBF /* kyiv_region_custom.json in Resources */ = {isa = PBXBuildFile; fileRef = C4A055FCF05466863AC506D2 /* kyiv_region_custom.json */; };
+		9548B72F2B18230EED29D431 /* SvitloDashApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04811BACA05F460F4449B7E4 /* SvitloDashApp.swift */; };
+		964D26893C96815D0267AC29 /* ScheduleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D46BB1A9E7D197787BB7838 /* ScheduleView.swift */; };
+		BAB61981D3EF299E231FC03D /* ScheduleEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1BCBE856CB92DED65152660 /* ScheduleEngineTests.swift */; };
+		C2B0D9EBD6A0FC703A403CA3 /* ScheduleModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FCDCB4011F0AA78F074B048 /* ScheduleModels.swift */; };
+		CC51A6528FFF5124215AE10C /* HealthMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EB3244624B607A98FD7B2C4 /* HealthMonitor.swift */; };
+		D1C17D0EEBA70F43F2C7858A /* ScheduleEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = D741BDA661D6B93822C1A344 /* ScheduleEngine.swift */; };
+		D603792572317E08DE41E5E6 /* schedules.alerts.json in Resources */ = {isa = PBXBuildFile; fileRef = 52B17471FDC715E5CA18E599 /* schedules.alerts.json */; };
+		E441464C70AE3A4CEF9CAB07 /* LoopbackClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5B64DBB9393D5CA8BD1EF09 /* LoopbackClient.swift */; };
+		EB5AF3EBB625069B7154A3EB /* ReachabilityMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8D1EEEF1635A87C8AABD767 /* ReachabilityMonitor.swift */; };
+		F49CF3BD8B600B8CAA5E92D5 /* LogStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B32FE08C194BF5E264A8908 /* LogStore.swift */; };
+		FE323563ADF9D4D6EF132187 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54AA7F88AB6544ADAB650F6A /* SettingsView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		AC8D3DB634003ECC7908AA46 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = ADEFBDAE452D30353EB8D946 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B29BC2543095A579CB662E66;
+			remoteInfo = SvitloDash;
+		};
+		D676EC6DAF9699C477159F7F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = ADEFBDAE452D30353EB8D946 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B29BC2543095A579CB662E66;
+			remoteInfo = SvitloDash;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		04811BACA05F460F4449B7E4 /* SvitloDashApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SvitloDashApp.swift; sourceTree = "<group>"; };
+		04CD5BC1F3157CEC96EB74E2 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		14FD949ABA7F9E471558B577 /* schedules.yasno.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = schedules.yasno.json; sourceTree = "<group>"; };
+		1B75CF832CB367071C9FEBD3 /* DataView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataView.swift; sourceTree = "<group>"; };
+		33460F6E44B8932D4DABFC24 /* LocalServerManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalServerManager.swift; sourceTree = "<group>"; };
+		35DD7B83176753ADA832964A /* SystemMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemMetrics.swift; sourceTree = "<group>"; };
+		36C18C45CA987F3150D649FD /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		3882496B195BCFB628E7B93D /* schedules.cek.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = schedules.cek.json; sourceTree = "<group>"; };
+		3A89D1A9274FD28657E87A39 /* DatasetModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatasetModels.swift; sourceTree = "<group>"; };
+		43A88334C78EB9FE0BD218C7 /* SvitloDash.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SvitloDash.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		47F6D2554329C3374D4000CB /* schedules.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = schedules.json; sourceTree = "<group>"; };
+		4B2AF07696FF9D4813ED2E73 /* DiagnosticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticsView.swift; sourceTree = "<group>"; };
+		4D46BB1A9E7D197787BB7838 /* ScheduleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleView.swift; sourceTree = "<group>"; };
+		4EB3244624B607A98FD7B2C4 /* HealthMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthMonitor.swift; sourceTree = "<group>"; };
+		52B17471FDC715E5CA18E599 /* schedules.alerts.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = schedules.alerts.json; sourceTree = "<group>"; };
+		54AA7F88AB6544ADAB650F6A /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		55EBFDFC891C731B8A237354 /* LocalDataTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalDataTests.swift; sourceTree = "<group>"; };
+		5A598317BFF7D0326075B715 /* DigestHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DigestHelper.swift; sourceTree = "<group>"; };
+		694BB814B004A5FC68BC1805 /* BootCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BootCoordinator.swift; sourceTree = "<group>"; };
+		6B32FE08C194BF5E264A8908 /* LogStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogStore.swift; sourceTree = "<group>"; };
+		72C318B6B70C2E8AF42FD3A5 /* SvitloDashTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SvitloDashTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		72FE75F32BEC78A86C7E184B /* HealthModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthModels.swift; sourceTree = "<group>"; };
+		76A9C75C72B92B0CF1ED41DA /* ImportExportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportExportService.swift; sourceTree = "<group>"; };
+		7F4DE220CBDBBE8958BD6D71 /* SvitloDashUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SvitloDashUITests.swift; sourceTree = "<group>"; };
+		8DB177AF7D7A97ADB8511915 /* SvitloDashUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SvitloDashUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		9D87E755A49A6A8D4C06877E /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		9F70B97C0F5C5B020764E875 /* GeneratedInfo.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = GeneratedInfo.plist; sourceTree = "<group>"; };
+		9FCDCB4011F0AA78F074B048 /* ScheduleModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleModels.swift; sourceTree = "<group>"; };
+		A17D2B6AF1B268A182947EE8 /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
+		BF39DB12E48FDE60DBA4EA35 /* schedules.tomorrow.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = schedules.tomorrow.json; sourceTree = "<group>"; };
+		C4A055FCF05466863AC506D2 /* kyiv_region_custom.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = kyiv_region_custom.json; sourceTree = "<group>"; };
+		C871D967207809D7729C2D92 /* LocalServerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalServerTests.swift; sourceTree = "<group>"; };
+		CAA8174E086E01DE692EEC38 /* schedules.alertsq.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = schedules.alertsq.json; sourceTree = "<group>"; };
+		D6EBD9BE774FF91E45160754 /* APIRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIRouter.swift; sourceTree = "<group>"; };
+		D741BDA661D6B93822C1A344 /* ScheduleEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleEngine.swift; sourceTree = "<group>"; };
+		E044CB6FB68F2FF66A133F40 /* Common.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Common.swift; sourceTree = "<group>"; };
+		E5B64DBB9393D5CA8BD1EF09 /* LoopbackClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoopbackClient.swift; sourceTree = "<group>"; };
+		EFBE595EBE1CA8636A458F3E /* ScheduleRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleRepository.swift; sourceTree = "<group>"; };
+		F1BCBE856CB92DED65152660 /* ScheduleEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleEngineTests.swift; sourceTree = "<group>"; };
+		F8D1EEEF1635A87C8AABD767 /* ReachabilityMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReachabilityMonitor.swift; sourceTree = "<group>"; };
+		FC6BE631DEF41E0DD7623119 /* LocalStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalStore.swift; sourceTree = "<group>"; };
+		FD2A4846D9702A6C7EB6D326 /* LocalHTTPServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalHTTPServer.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		33D4D983B407B0FCEA8C276D /* SvitloDashTests */ = {
+			isa = PBXGroup;
+			children = (
+				55EBFDFC891C731B8A237354 /* LocalDataTests.swift */,
+				C871D967207809D7729C2D92 /* LocalServerTests.swift */,
+				F1BCBE856CB92DED65152660 /* ScheduleEngineTests.swift */,
+			);
+			path = SvitloDashTests;
+			sourceTree = "<group>";
+		};
+		3490E695162D5D71A31F986C /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				E044CB6FB68F2FF66A133F40 /* Common.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		6BF7D93EF6F1573F70113AB6 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				43A88334C78EB9FE0BD218C7 /* SvitloDash.app */,
+				72C318B6B70C2E8AF42FD3A5 /* SvitloDashTests.xctest */,
+				8DB177AF7D7A97ADB8511915 /* SvitloDashUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		97303C866F3ACCF830016F1B /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				04CD5BC1F3157CEC96EB74E2 /* Assets.xcassets */,
+				C38615FACA9169A056116CD7 /* Seeds */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		BA89E30ED61EA57C89E97C69 /* SvitloDashUITests */ = {
+			isa = PBXGroup;
+			children = (
+				7F4DE220CBDBBE8958BD6D71 /* SvitloDashUITests.swift */,
+			);
+			path = SvitloDashUITests;
+			sourceTree = "<group>";
+		};
+		BF0AA69D74938031455BE425 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				1B75CF832CB367071C9FEBD3 /* DataView.swift */,
+				4B2AF07696FF9D4813ED2E73 /* DiagnosticsView.swift */,
+				9D87E755A49A6A8D4C06877E /* HomeView.swift */,
+				36C18C45CA987F3150D649FD /* RootView.swift */,
+				4D46BB1A9E7D197787BB7838 /* ScheduleView.swift */,
+				54AA7F88AB6544ADAB650F6A /* SettingsView.swift */,
+				3490E695162D5D71A31F986C /* Components */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		C38615FACA9169A056116CD7 /* Seeds */ = {
+			isa = PBXGroup;
+			children = (
+				C4A055FCF05466863AC506D2 /* kyiv_region_custom.json */,
+				52B17471FDC715E5CA18E599 /* schedules.alerts.json */,
+				CAA8174E086E01DE692EEC38 /* schedules.alertsq.json */,
+				3882496B195BCFB628E7B93D /* schedules.cek.json */,
+				47F6D2554329C3374D4000CB /* schedules.json */,
+				BF39DB12E48FDE60DBA4EA35 /* schedules.tomorrow.json */,
+				14FD949ABA7F9E471558B577 /* schedules.yasno.json */,
+			);
+			path = Seeds;
+			sourceTree = "<group>";
+		};
+		D1D50323B35408B0AC53DC39 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				D6EBD9BE774FF91E45160754 /* APIRouter.swift */,
+				694BB814B004A5FC68BC1805 /* BootCoordinator.swift */,
+				5A598317BFF7D0326075B715 /* DigestHelper.swift */,
+				4EB3244624B607A98FD7B2C4 /* HealthMonitor.swift */,
+				76A9C75C72B92B0CF1ED41DA /* ImportExportService.swift */,
+				FD2A4846D9702A6C7EB6D326 /* LocalHTTPServer.swift */,
+				33460F6E44B8932D4DABFC24 /* LocalServerManager.swift */,
+				FC6BE631DEF41E0DD7623119 /* LocalStore.swift */,
+				6B32FE08C194BF5E264A8908 /* LogStore.swift */,
+				E5B64DBB9393D5CA8BD1EF09 /* LoopbackClient.swift */,
+				A17D2B6AF1B268A182947EE8 /* NotificationService.swift */,
+				F8D1EEEF1635A87C8AABD767 /* ReachabilityMonitor.swift */,
+				D741BDA661D6B93822C1A344 /* ScheduleEngine.swift */,
+				EFBE595EBE1CA8636A458F3E /* ScheduleRepository.swift */,
+				35DD7B83176753ADA832964A /* SystemMetrics.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		D5EBA844250FC7CD92501D95 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				3A89D1A9274FD28657E87A39 /* DatasetModels.swift */,
+				72FE75F32BEC78A86C7E184B /* HealthModels.swift */,
+				9FCDCB4011F0AA78F074B048 /* ScheduleModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		DB0C1ED34A18556003CF4FD7 /* SvitloDash */ = {
+			isa = PBXGroup;
+			children = (
+				9F70B97C0F5C5B020764E875 /* GeneratedInfo.plist */,
+				04811BACA05F460F4449B7E4 /* SvitloDashApp.swift */,
+				D1D50323B35408B0AC53DC39 /* Core */,
+				D5EBA844250FC7CD92501D95 /* Models */,
+				97303C866F3ACCF830016F1B /* Resources */,
+				BF0AA69D74938031455BE425 /* UI */,
+			);
+			path = SvitloDash;
+			sourceTree = "<group>";
+		};
+		E835CE574ADB64735E8BD0D0 = {
+			isa = PBXGroup;
+			children = (
+				DB0C1ED34A18556003CF4FD7 /* SvitloDash */,
+				33D4D983B407B0FCEA8C276D /* SvitloDashTests */,
+				BA89E30ED61EA57C89E97C69 /* SvitloDashUITests */,
+				6BF7D93EF6F1573F70113AB6 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		56BFC1C597F8A9DAF4932553 /* SvitloDashUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F15A55D9A0EDE0147E706493 /* Build configuration list for PBXNativeTarget "SvitloDashUITests" */;
+			buildPhases = (
+				AD47B4FA17B8C8EEAD6B6E55 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F90357CCBAF289CC94202377 /* PBXTargetDependency */,
+			);
+			name = SvitloDashUITests;
+			packageProductDependencies = (
+			);
+			productName = SvitloDashUITests;
+			productReference = 8DB177AF7D7A97ADB8511915 /* SvitloDashUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		B29BC2543095A579CB662E66 /* SvitloDash */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 281461355E0249B944421A26 /* Build configuration list for PBXNativeTarget "SvitloDash" */;
+			buildPhases = (
+				17667A9A11D468A32FB4D3C6 /* Sources */,
+				0FD18071B16F064A82E8A724 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SvitloDash;
+			packageProductDependencies = (
+			);
+			productName = SvitloDash;
+			productReference = 43A88334C78EB9FE0BD218C7 /* SvitloDash.app */;
+			productType = "com.apple.product-type.application";
+		};
+		F196413B2D69F0E0D91DCAE2 /* SvitloDashTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 69D91C12804F3BF438BAD32B /* Build configuration list for PBXNativeTarget "SvitloDashTests" */;
+			buildPhases = (
+				357A8A40458DE6A6571BCEC1 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F44C7C4B082ABA8F89F5896D /* PBXTargetDependency */,
+			);
+			name = SvitloDashTests;
+			packageProductDependencies = (
+			);
+			productName = SvitloDashTests;
+			productReference = 72C318B6B70C2E8AF42FD3A5 /* SvitloDashTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		ADEFBDAE452D30353EB8D946 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					56BFC1C597F8A9DAF4932553 = {
+						TestTargetID = B29BC2543095A579CB662E66;
+					};
+				};
+			};
+			buildConfigurationList = 02C1032F6DD14B9497252E65 /* Build configuration list for PBXProject "SvitloDash" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = E835CE574ADB64735E8BD0D0;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 6BF7D93EF6F1573F70113AB6 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B29BC2543095A579CB662E66 /* SvitloDash */,
+				F196413B2D69F0E0D91DCAE2 /* SvitloDashTests */,
+				56BFC1C597F8A9DAF4932553 /* SvitloDashUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		0FD18071B16F064A82E8A724 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2A3955C3F1CECA5EFD2BC732 /* Assets.xcassets in Resources */,
+				8F267C74FB2A919C4A336CBF /* kyiv_region_custom.json in Resources */,
+				D603792572317E08DE41E5E6 /* schedules.alerts.json in Resources */,
+				62340DC77A73DC24DAC73186 /* schedules.alertsq.json in Resources */,
+				196BF779430B9B47D53B61FA /* schedules.cek.json in Resources */,
+				07D076062D38D4AA27E3A172 /* schedules.json in Resources */,
+				709305AD12DB27EC74A038CE /* schedules.tomorrow.json in Resources */,
+				1A32A050EE12FEBCCB578042 /* schedules.yasno.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		17667A9A11D468A32FB4D3C6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				614290EDEE1E6BB6CECC39C8 /* APIRouter.swift in Sources */,
+				247D02B277942EF5E658F710 /* BootCoordinator.swift in Sources */,
+				50117DBF179D9D9FD4C69C42 /* Common.swift in Sources */,
+				2B4B25A09F86EF069D131764 /* DataView.swift in Sources */,
+				1A6B7BA702F486480B666995 /* DatasetModels.swift in Sources */,
+				184E7A003A8D21B4581C1594 /* DiagnosticsView.swift in Sources */,
+				66A254CEC656F55BA26B51D3 /* DigestHelper.swift in Sources */,
+				87BA260DF15EA0B4A3C06D31 /* HealthModels.swift in Sources */,
+				CC51A6528FFF5124215AE10C /* HealthMonitor.swift in Sources */,
+				29BEC518883E172D9564106F /* HomeView.swift in Sources */,
+				63F550ABAA61129378A83956 /* ImportExportService.swift in Sources */,
+				5DDDF34A5481891BF5E1154D /* LocalHTTPServer.swift in Sources */,
+				6655F64F90DCEFE08B1F0421 /* LocalServerManager.swift in Sources */,
+				8261080D47C79C79B491D2DA /* LocalStore.swift in Sources */,
+				F49CF3BD8B600B8CAA5E92D5 /* LogStore.swift in Sources */,
+				E441464C70AE3A4CEF9CAB07 /* LoopbackClient.swift in Sources */,
+				577CBAAF07DA6B504E05D705 /* NotificationService.swift in Sources */,
+				EB5AF3EBB625069B7154A3EB /* ReachabilityMonitor.swift in Sources */,
+				361CE99A6B812709DCF6B468 /* RootView.swift in Sources */,
+				D1C17D0EEBA70F43F2C7858A /* ScheduleEngine.swift in Sources */,
+				C2B0D9EBD6A0FC703A403CA3 /* ScheduleModels.swift in Sources */,
+				3919B0337B87D0E3AFCC358C /* ScheduleRepository.swift in Sources */,
+				964D26893C96815D0267AC29 /* ScheduleView.swift in Sources */,
+				FE323563ADF9D4D6EF132187 /* SettingsView.swift in Sources */,
+				9548B72F2B18230EED29D431 /* SvitloDashApp.swift in Sources */,
+				6DF6CF10030D84C75E2E0C19 /* SystemMetrics.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		357A8A40458DE6A6571BCEC1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				52433951AF7F69A365842433 /* LocalDataTests.swift in Sources */,
+				6F0460CCF4113A3CB4FDFA59 /* LocalServerTests.swift in Sources */,
+				BAB61981D3EF299E231FC03D /* ScheduleEngineTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AD47B4FA17B8C8EEAD6B6E55 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5FBAC05C2615B4E29442DBFD /* SvitloDashUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		F44C7C4B082ABA8F89F5896D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B29BC2543095A579CB662E66 /* SvitloDash */;
+			targetProxy = AC8D3DB634003ECC7908AA46 /* PBXContainerItemProxy */;
+		};
+		F90357CCBAF289CC94202377 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B29BC2543095A579CB662E66 /* SvitloDash */;
+			targetProxy = D676EC6DAF9699C477159F7F /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		2AA1FE3DBCD90C56133AD320 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = SvitloDash/GeneratedInfo.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.svitlodash.SvitloDash;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		419AA0F8E1DEAF46AC11A8EB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.svitlodash.SvitloDashUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = SvitloDash;
+			};
+			name = Release;
+		};
+		68D1ADD41F1FAF2F3AA93249 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.svitlodash.SvitloDashTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SvitloDash.app/SvitloDash";
+			};
+			name = Release;
+		};
+		6BB8483DB00D3BDF059AC8B4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.svitlodash.SvitloDashTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SvitloDash.app/SvitloDash";
+			};
+			name = Debug;
+		};
+		715982B178A3C1D8326CA333 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.svitlodash.SvitloDashUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = SvitloDash;
+			};
+			name = Debug;
+		};
+		7C94D355E6628399E39D561B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		9680AA642ADECB9C71EE61C5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = SvitloDash/GeneratedInfo.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.svitlodash.SvitloDash;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		C521BA2575DCF6B37D521B4A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		02C1032F6DD14B9497252E65 /* Build configuration list for PBXProject "SvitloDash" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C521BA2575DCF6B37D521B4A /* Debug */,
+				7C94D355E6628399E39D561B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		281461355E0249B944421A26 /* Build configuration list for PBXNativeTarget "SvitloDash" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9680AA642ADECB9C71EE61C5 /* Debug */,
+				2AA1FE3DBCD90C56133AD320 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		69D91C12804F3BF438BAD32B /* Build configuration list for PBXNativeTarget "SvitloDashTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6BB8483DB00D3BDF059AC8B4 /* Debug */,
+				68D1ADD41F1FAF2F3AA93249 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F15A55D9A0EDE0147E706493 /* Build configuration list for PBXNativeTarget "SvitloDashUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				715982B178A3C1D8326CA333 /* Debug */,
+				419AA0F8E1DEAF46AC11A8EB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = ADEFBDAE452D30353EB8D946 /* Project object */;
+}

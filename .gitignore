@@ -37,3 +37,10 @@ macOS-swift/cache/
 
 # Артефакти збірки Swift (MAC/build — тимчасові бінарники swiftc)
 macOS-swift/MAC/build/
+
+# Xcode / iOS
+**/xcuserdata/
+*.xcuserstate
+*.ipa
+.venv/
+venv/
