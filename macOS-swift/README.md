@@ -54,8 +54,7 @@ macOS-swift/
 ├── serve.py              ← запуск сервера (venv-автоналаштування при першому старті)
 ├── bezsvitla_api.py      ← парсинг графіків bezsvitla.com.ua
 ├── emergency_api.py      ← аварійні відключення (тільки відображення на карті)
-├── telegram_gpv.py       ← утиліти Telegram-звітів
-└── telegram_bot.py       ← Telegram-бот (токен — у telegram_config.json, не в git)
+└── telegram_gpv.py       ← утиліти Telegram-звітів
 ```
 
 ## Оновлення та видалення
