@@ -4018,8 +4018,7 @@ function clearMy(){
 }
 function renderMyBar(){
   const el = $('myBar');
-  if(el) el.style.display='none';
-  return;
+  if(!el) return;
   if(viewMode !== 'today'){ el.style.display='none'; return; }
   const st = myStatus();
   if(!st){ el.style.display='none'; return; }
@@ -7451,7 +7450,8 @@ $('tgReportBtn').addEventListener('click', async () => {
   if(!text || !text.trim()){ showToast('Немає даних для звіту'); return; }
   $('overlay').classList.remove('show');
   const ok = await copyToClipboard(text);
-  showToast(ok ? 'Звіт на сьогодні і завтра скопійовано' : 'Не вдалося скопіювати — виділіть текст вручну');
+  if(ok) showToast('Звіт на сьогодні і завтра скопійовано');
+  else showReportModal('Звіт для Telegram', text);
 });
 
 /* Перемикач дня прибрано: обидва блоки черг видимі завжди. */
