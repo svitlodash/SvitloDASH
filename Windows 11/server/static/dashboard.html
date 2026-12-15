@@ -4450,43 +4450,6 @@ function updateHistoryScrollbar(){
    разом це і було «зависає, думає»). Тут: прочитаність — клас на місці
    без перебудови панелі, вибір області — лише штатний change, коли вона
    справді інша, скрол — миттєвий до видимого рядка потрібної секції. */
-/* Клік по історії вибирає область, а її JSON автокопіюється в буфер —
-   запис після цього зайвий у списку: за 2 с прибираємо саме цей запис
-   із журналу (інші записи тієї ж області з іншим ts не чіпаємо). */
-const _historyRemovalTimers = new Map();
-function scheduleHistoryEntryRemoval(entry){
-  if(!entry) return;
-  const day = entry.day === 'tomorrow' ? 'tomorrow' : 'today';
-  const slug = String(entry.slug || '');
-  const ts = +entry.ts || 0;
-  const key = day + '|' + slug + '|' + ts;
-  if(_historyRemovalTimers.has(key)) return;
-  const timer = setTimeout(()=>{
-    _historyRemovalTimers.delete(key);
-    try {
-      const log = loadUpdateLog();
-      let removed = false;
-      const filtered = [];
-      for(const x of log){
-        if(!removed && (x.day || 'today') === day){
-          /* ts у пакета оновлень спільний для кількох областей — сам ts не
-             ідентифікує запис: потрібні slug (або підпис) РАЗОМ із ts. */
-          const sameTs = (+x.ts || 0) === ts;
-          const sameSlug = slug && String(x.slug || '') === slug;
-          const sameLabel = logRegionName(x) === logRegionName(entry);
-          if((sameSlug || sameLabel) && (!ts || sameTs)){ removed = true; continue; }
-        }
-        filtered.push(x);
-      }
-      if(removed){
-        saveUpdateLog(filtered);
-        renderChangeHistory();
-        updateLogBtnVisibility();
-      }
-    } catch(e){}
-  }, 2000);
-  _historyRemovalTimers.set(key, timer);
-}
 function openHistoryEntry(el){
   const slugOrig = el && el.dataset ? String(el.dataset.slug || '') : '';
   if(!slugOrig) return;
@@ -4505,7 +4468,6 @@ function openHistoryEntry(el){
       saveUpdateLog(log);
       el.classList.add('is-read');
     }
-    if(entry) scheduleHistoryEntryRemoval(entry);
   } catch(e){}
   const slug = slugOrig === 'dnipropetrovska-oblast' ? 'dnipropetrovska-oblast-dtek' : slugOrig;
   try {
@@ -8804,7 +8766,6 @@ function showUpdateLog(){
     const e = log.find(x=>x.slug===slug && x.day===el.dataset.day);
     if(e) e.read = true;
     saveUpdateLog(log);
-    if(e) scheduleHistoryEntryRemoval(e);
     $('overlay').classList.remove('show');
     openRegionDay(slug, 'today');
   };
