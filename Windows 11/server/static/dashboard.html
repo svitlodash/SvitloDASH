@@ -4433,6 +4433,14 @@ function updateHistoryCardChip(){
    класичним Windows-пейнтером і ігнорує border-radius повзунка, тому
    повзунок-капсулу рухає цей код за подіями scroll/resize. */
 function updateHistoryScrollbar(){
+  try {
+    const hdr = document.querySelector('body > header');
+    if (hdr) {
+      const v = hdr.offsetHeight + 'px';
+      if (document.documentElement.style.getPropertyValue('--svitlo-header-h') !== v)
+        document.documentElement.style.setProperty('--svitlo-header-h', v);
+    }
+  } catch(e){}
   const box = $('changeHistory'), thumb = $('changeHistoryThumb');
   if(!box || !thumb) return;
   const max = box.scrollHeight - box.clientHeight;
@@ -14466,9 +14474,17 @@ body .grid > .card.region-card--tomorrow.is-empty-hidden{ display:none !importan
 .cards-stack > .grid:first-child.no-tomorrow{
   grid-template-columns:minmax(0,2fr) minmax(0,1fr) !important;
 }
+/* Шапка — як картка історії: липне при прокручуванні сторінки.
+   Точку прилипання історії тримаємо нижче шапки (висота — у CSS-змінній
+   --svitlo-header-h, її оновлює JS при resize/рендері). */
+body > header{
+  position:sticky !important;
+  top:0 !important;
+  z-index:30 !important;
+}
 body .grid > .card.region-card--history{
   position:sticky !important;
-  top:12px;
+  top:calc(var(--svitlo-header-h, 76px) + 12px);
 }
 .change-history-wrap{ position:relative; }
 .change-history{
