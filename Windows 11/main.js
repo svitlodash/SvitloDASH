@@ -298,7 +298,41 @@ async function copyServerIfNeeded() {
   await fsp.writeFile(marker, VERSION).catch(() => {});
 }
 
+// LAN-синхронізація прочитаності (app/readstate.py на сервері): Windows
+// запускає сервер напряму через uvicorn (не serve.py), тож svitlo.local.env
+// сам Python не читає — розбираємо його тут і прокидаємо в env процесу.
+// Пріоритет: реальні env оболонки > файл (як setdefault у serve.py).
+function loadSyncConfig() {
+  const fromFile = {};
+  for (const dir of [userServer, serverSrc]) {
+    try {
+      for (const line of fs.readFileSync(path.join(dir, 'svitlo.local.env'), 'utf8').split(/\r?\n/)) {
+        const m = line.trim().match(/^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/);
+        if (m && !(m[1] in fromFile)) fromFile[m[1]] = m[2].trim().replace(/^['"]|['"]$/g, '');
+      }
+    } catch {}
+  }
+  const pick = (k) => (process.env[k] ?? fromFile[k] ?? '').trim();
+  return {
+    token: pick('SVITLO_SYNC_TOKEN'),
+    peerUrl: pick('SVITLO_SYNC_PEER_URL'),
+    host: pick('SVITLO_HOST'),
+  };
+}
+let _syncConfig = null;
+function syncConfig() {
+  if (!_syncConfig) _syncConfig = loadSyncConfig();
+  return _syncConfig;
+}
+// Сервер слухає LAN лише коли задано І хост, І токен: без токена
+// нелокальні запити сервер (middleware) не зможе відхилити.
+function serverBindHost() {
+  const c = syncConfig();
+  return c.host && c.token ? c.host : '127.0.0.1';
+}
+
 function pyEnv() {
+  const sync = syncConfig();
   return {
     ...process.env,
     PYTHONPATH: [vendorDir, userServer].join(path.delimiter),
@@ -307,6 +341,8 @@ function pyEnv() {
     SVITLO_VERSION: VERSION,
     SVITLO_DATA_DIR: runtimeDataDir,
     SVITLO_CACHE_DIR: runtimeCacheDir,
+    ...(sync.token ? { SVITLO_SYNC_TOKEN: sync.token } : {}),
+    ...(sync.peerUrl ? { SVITLO_SYNC_PEER_URL: sync.peerUrl } : {}),
   };
 }
 
@@ -395,7 +431,7 @@ async function startServer(setStatus) {
       return false;
     }
     const logFd = await fsp.open(logFile, 'a');
-    const proc = spawn(pythonExe, ['-m', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', String(PORT), '--log-level', 'warning'],
+    const proc = spawn(pythonExe, ['-m', 'uvicorn', 'app.main:app', '--host', serverBindHost(), '--port', String(PORT), '--log-level', 'warning'],
       { cwd: userServer, env: pyEnv(), windowsHide: true, stdio: ['ignore', logFd.fd, logFd.fd] });
     serverProc = proc;
     proc.on('exit', (code) => {
