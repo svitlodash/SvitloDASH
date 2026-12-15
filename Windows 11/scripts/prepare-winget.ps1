@@ -1,4 +1,4 @@
-param(
+﻿param(
   [string]$Version = '',
   [string]$Repo = 'zasadiuk95alex-ui/SvitloDASH',
   [string]$Installer = ''
