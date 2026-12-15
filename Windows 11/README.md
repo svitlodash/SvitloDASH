@@ -56,26 +56,23 @@ GitHub (<https://github.com/zasadiuk95alex-ui/SvitloDASH/releases/latest>),
 
 ```powershell
 # 1) release notes для НОВОЇ версії (копія попереднього файлу зі своїм текстом)
-#    winget\release-notes-<нова_версія>.md
+#    docs\release-notes-<нова_версія>.md
 # 2) токен GitHub зі скоупом repo
 $env:GH_TOKEN = 'ghp_...'
-# 3) одним викликом: bump -> збірка -> winget-маніфести -> git commit/push/tag -> GitHub-реліз -> PR у winget
+# 3) одним викликом: bump -> збірка -> git commit/push/tag -> GitHub-реліз
 npm run release:all -- --bump patch
 ```
 
 За кроками: піднімає `version` у `package.json`/`package-lock.json`
-(і fallback у `main.js`), якщо бракує папки `winget\SvitloDash.Svitlo\<версія>\` —
-створює її копією попередньої, збирає інсталятор (`npm run dist`), вписує
-SHA256/URL у маніфести (`winget validate`), комітить у git лише файли цього
-релізу (`package.json`, `package-lock.json`, `main.js`, `winget\`), пушить
-гілку і тег `v<версія>` в `origin`, публікує GitHub-реліз та відкриває/
-оновлює PR у `microsoft/winget-pkgs`. Після цього встановлені застосунки
-самі побачать нову версію при черговій перевірці GitHub.
+(і fallback у `main.js`), збирає інсталятор (`npm run dist`), комітить у git
+лише файли цього релізу (`package.json`, `package-lock.json`, `main.js`,
+`docs\`), пушить гілку і тег `v<версія>` в `origin`, публікує GitHub-реліз
+з інсталятором. Після цього встановлені застосунки самі побачать нову
+версію при черговій перевірці GitHub.
 
 Опції: `--bump minor|major` (замість `patch`), без `--bump` — версія з
 `package.json` як є; `--version X.Y.Z`; `--skip-build` (перевикористати
-готовий інсталятор), `--skip-git`, `--skip-publish`, `--skip-winget`,
-`--update-pr <номер>` (оновити наявний PR у winget-pkgs), `--dry-run`
+готовий інсталятор), `--skip-git`, `--skip-publish`, `--dry-run`
 (показати план, нічого не змінюючи). Запуск ідемпотентний: уже створені
 тег/реліз повторно не дублюються. Без `GH_TOKEN` скрипт зупиняється на
 перевірках, ще до збірки; брудне дерево git — теж (закомітьте зміни або

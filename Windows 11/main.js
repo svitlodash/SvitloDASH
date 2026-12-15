@@ -55,8 +55,8 @@ if (app.isPackaged) {
   let _liveVer = '';
   try { _liveVer = fs.readFileSync(_liveVerFile, 'utf8').trim(); } catch {}
   // Копії в app-content створені попередньою версією exe → перезаписуємо їх
-  // із нового бандла. Інакше після оновлення (winget/інсталятор) запускався
-  // б старий main.js, і всі зміни нової версії просто не працювали.
+  // із нового бандла. Інакше після оновлення інсталятором запускався б
+  // старий main.js, і всі зміни нової версії просто не працювали.
   const _liveStale = !RUNNING_LOOSE && _liveVer !== _appVer;
   for (const [_srcName, _dstName] of _seedPairs) {
     const _dst = path.join(_liveDir, _dstName);

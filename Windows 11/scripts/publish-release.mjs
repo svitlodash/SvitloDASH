@@ -2,7 +2,7 @@
 //
 //   $env:GH_TOKEN = 'ghp_...'
 //   node scripts/publish-release.mjs --tag v1.0.5 --title "Svitlo 2.3 1.0.5" \
-//        --notes winget\release-notes-1.0.5.md \
+//        --notes docs\release-notes-1.0.5.md \
 //        --asset "dist\Svitlo 2.3 Setup 1.0.5.exe" \
 //
 // Простіше: npm run release -- --update-pr 507049  (scripts/release.mjs
@@ -39,7 +39,7 @@ if (!assetPath) throw new Error('Вкажіть --asset шлях-до-інста
 const assetFile = path.resolve(assetPath);
 if (!fs.existsSync(assetFile)) throw new Error(`Немає файлу: ${assetFile}`);
 // GitHub однаково замінює пробіли на крапки в імені asset, тож робимо це
-// самі — щоб URL у маніфесті winget збігався з реальним без сюрпризів.
+// самі — щоб ім'я файлу передбачувано збігалося з реальним URL.
 const assetName = path.basename(assetFile).replace(/\s+/g, '.');
 const assetSize = fs.statSync(assetFile).size;
 const notes = notesFile ? fs.readFileSync(path.resolve(notesFile), 'utf8') : '';
@@ -161,7 +161,6 @@ async function main() {
   console.log(`Перевірка без авторизації: HTTP ${head.status}, content-length ${head.length}`);
   if (head.status !== 200) throw new Error('Публічне посилання не віддає файл.');
   console.log(`\nГотово. Реліз: ${release.html_url}`);
-  console.log('Тепер оновіть SHA256 у маніфесті, якщо файл перезібрано: npm run winget:prepare');
 }
 
 main().catch((e) => {

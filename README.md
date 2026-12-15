@@ -103,7 +103,7 @@ cd SvitloDASH/macOS
 > Залежності сервера (`server/vendor/`) у git не тримаються: ставляться
 > автоматично при збірці Mac-версії або при першому запуску застосунку.
 
-**Публікація нової версії одним викликом** (bump версії → збірка → winget-маніфести → git commit/push/тег → реліз на GitHub):
+**Публікація нової версії одним викликом** (bump версії → збірка → git commit/push/тег → реліз на GitHub):
 
 ```powershell
 $env:GH_TOKEN = 'ghp_...'   # токен GitHub зі скоупом repo
@@ -123,7 +123,7 @@ SvitloDASH/
 │   ├── (сервер і дашборд беруться з ../update/ при збірці)
 │   ├── resources/python/      ← embeddable Python 3.11 для бандлу
 │   ├── scripts/               ← збірка, live-застосування правок, реліз (release-all.mjs)
-│   ├── winget/                ← маніфести winget і нотатки до релізів
+│   ├── docs/                  ← нотатки до релізів (release-notes-<версія>.md)
 │   └── README.md              ← детальна інструкція користувача й розробника
 ├── update/                 ← спільний сервер і дашборд для Mac + Windows (правки тут діють для обох платформ)
 ├── macOS-swift/               ← нативний Swift-застосунок SvitloDash для macOS (код)

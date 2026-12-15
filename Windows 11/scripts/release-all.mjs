@@ -1,30 +1,26 @@
 // Один запуск із Windows: bump версії -> збірка -> git commit/push/tag ->
-// реліз на GitHub -> PR у winget. Після цього встановлені застосунки самі
-// побачать нову версію (перевірка GitHub у main.js при старті та кожні 4 год).
+// реліз на GitHub. Після цього встановлені застосунки самі побачать нову
+// версію (перевірка GitHub у main.js при старті та кожні 4 год).
 //
 //   $env:GH_TOKEN = 'ghp_...'                     # токен зі скоупом repo
 //   npm run release:all -- --bump patch           # підняти патч і опублікувати все
 //   npm run release:all                           # опублікувати версію з package.json
-//   npm run release:all -- --bump minor --skip-winget
+//   npm run release:all -- --bump minor --skip-publish
 //
 // Що робить по кроках:
-//   0. Перевірки ДО дорогих кроків: токен, release-notes-<версія>.md,
+//   0. Перевірки ДО дорогих кроків: токен, docs\release-notes-<версія>.md,
 //      чисте дерево git (крім самого цього notes-файлу) і гілка
 //      (інакше — помилка одразу, без збірки).
 //   1. Bump (--bump patch|minor|major або --version X.Y.Z): package.json +
 //      package-lock.json + fallback-версія в main.js.
-//   2. Якщо немає папки winget\SvitloDash.Svitlo\<версія>\ — копіює її з
-//      попередньої версії (хеш/URL/versionnote потім перепише prepare-winget).
-//   3. Збірка інсталятора (npm run dist), якщо не задано --skip-build.
-//   4. scripts/prepare-winget.ps1 — SHA256/URL у маніфести + winget validate.
-//   5. Git (якщо це репозиторій і не задано --skip-git): комітить ТІЛЬКИ файли
-//      цього релізу (package.json, package-lock.json, main.js, winget\),
+//   2. Збірка інсталятора (npm run dist), якщо не задано --skip-build.
+//   3. Git (якщо це репозиторій і не задано --skip-git): комітить ТІЛЬКИ файли
+//      цього релізу (package.json, package-lock.json, main.js, docs\),
 //      пушить гілку й тег v<версія> в origin.
-//   6. scripts/publish-release.mjs — GitHub-реліз v<версія> з інсталятором.
-//   7. scripts/open-winget-pr.mjs — PR (або оновлення наявного з --update-pr).
+//   4. scripts/publish-release.mjs — GitHub-реліз v<версія> з інсталятором.
 //
 // Опції: --bump patch|minor|major, --version X.Y.Z, --skip-build, --skip-git, --with-mac (Electron-пакет macOS, вимкнено за замовчуванням),
-//        --skip-publish, --skip-winget, --update-pr <номер>, --dry-run.
+//        --skip-publish, --dry-run.
 //
 // --dry-run нічого не пише й не виконує мутаційних команд — лише показує план.
 // Повторний запуск безпечний: уже створені тег/реліз/маніфести не дублюються.
@@ -48,7 +44,6 @@ const dryRun = hasFlag('dry-run');
 const skipBuild = hasFlag('skip-build');
 const skipGit = hasFlag('skip-git');
 const skipPublish = hasFlag('skip-publish');
-const skipWinget = hasFlag('skip-winget');
 const skipMac = !hasFlag('with-mac'); // Electron-пакет macOS прибрано: для Mac лишається нативний Swift (macOS-swift/)
 const SEMVER_RE = /^\d+\.\d+\.\d+$/;
 
@@ -85,8 +80,7 @@ const bumped = target !== current;
 if (bumped && cmpVer(target, current) < 0) throw new Error(`Цільова версія ${target} менша за поточну ${current} — релізи назад не публікуємо.`);
 
 const installer = path.join(root, 'dist', `SVITLO DASHA Setup ${target}.exe`);
-const notes = path.join(root, 'winget', `release-notes-${target}.md`);
-const manifestDir = path.join(root, 'winget', 'SvitloDash.Svitlo', target);
+const notes = path.join(root, 'docs', `release-notes-${target}.md`);
 
 // --- Виконання команд ---------------------------------------------------------
 function fmtCmd(cmd, args) { return [cmd, ...args].join(' '); }
@@ -105,12 +99,12 @@ function run(label, cmd, args, opts = {}) {
 const git = (args, opts) => run('git', 'git', args, opts);
 
 // --- 0. Перевірки наперед -------------------------------------------------------
-const needToken = !skipPublish || !skipWinget;
+const needToken = !skipPublish;
 if (needToken && !dryRun && !(process.env.GH_TOKEN || process.env.GITHUB_TOKEN)) {
   throw new Error("Немає GH_TOKEN. Задайте: $env:GH_TOKEN = 'ghp_...' (скоуп repo), потім повторіть.");
 }
 if (!fs.existsSync(notes)) {
-  const msg = `Немає release notes: ${notes}\nСтворіть файл (можна скопіювати попередній winget\\release-notes-*.md і замінити текст/версії) і повторіть запуск.`;
+  const msg = `Немає release notes: ${notes}\nСтворіть файл (можна скопіювати попередній docs\\release-notes-*.md і замінити текст/версії) і повторіть запуск.`;
   if (dryRun) console.log(`\nУВАГА (dry-run): ${msg}`);
   else throw new Error(msg);
 }
@@ -131,7 +125,7 @@ if (useGit) {
   // Свіжий release-notes саме цієї версії — очікувана частина підготовки релізу:
   // його закомітить крок git нижче, тож дерево через нього не блокуємо.
   const prefix = path.relative(gitRoot, root).replace(/\\/g, '/');
-  const notesRel = `${prefix ? `${prefix}/` : ''}winget/release-notes-${target}.md`;
+  const notesRel = `${prefix ? `${prefix}/` : ''}docs/release-notes-${target}.md`;
   const dirty = ((st.stdout || '').trim().split('\n').filter(Boolean))
     .filter((l) => l.slice(3).trim().replace(/^"(.*)"$/, '$1').replace(/\\/g, '/') !== notesRel);
   if (dirty.length && !dryRun) {
@@ -172,26 +166,7 @@ if (bumped) {
   }
 }
 
-// --- 2. Маніфести winget для нової версії ---------------------------------------
-if (!fs.existsSync(manifestDir)) {
-  const baseDir = path.join(root, 'winget', 'SvitloDash.Svitlo');
-  const prevs = fs.existsSync(baseDir)
-    ? fs.readdirSync(baseDir, { withFileTypes: true }).filter((d) => d.isDirectory() && SEMVER_RE.test(d.name)).map((d) => d.name)
-    : [];
-  prevs.sort((a, b) => cmpVer(b, a));
-  const prev = prevs[0];
-  if (!prev) throw new Error(`Немає жодної попередньої версії маніфестів у ${baseDir} — нема звідки копіювати шаблон.`);
-  console.log(dryRun ? `\n(dry-run) Створив би ${manifestDir} копією ${prev} (хеш/URL перепише prepare-winget).`
-    : `\nНемає маніфестів ${target} — копіюю шаблон із ${prev} у ${manifestDir}...`);
-  if (!dryRun) {
-    fs.mkdirSync(manifestDir, { recursive: true });
-    for (const f of fs.readdirSync(path.join(baseDir, prev)).filter((f) => f.endsWith('.yaml'))) {
-      fs.copyFileSync(path.join(baseDir, prev, f), path.join(manifestDir, f));
-    }
-  }
-}
-
-// --- 3. Збірка -------------------------------------------------------------------
+// --- 2. Збірка -------------------------------------------------------------------
 if (skipBuild) {
   console.log('\nЗбірку пропущено (--skip-build).');
   if (!fs.existsSync(installer) && !dryRun) throw new Error(`Немає інсталятора: ${installer}\nСпочатку: npm run dist (або запустіть без --skip-build).`);
@@ -201,7 +176,7 @@ if (skipBuild) {
   if (!fs.existsSync(installer) && !dryRun) throw new Error(`Після збірки немає інсталятора: ${installer}`);
 }
 
-// --- 3b. Mac-пакет: експорт + синхронізація папки macOS/ -------------------------
+// --- 2b. Mac-пакет: експорт + синхронізація папки macOS/ ------------------------
 // Windows-реліз одночасно оновлює Mac: експортуємо пакет тієї самої версії
 // (scripts/export-mac-update.mjs), кладемо його в репозиторій як macOS/
 // і далі в кроці публікації заливаємо zip‑пакет другим asset'ом у той самий реліз.
@@ -238,14 +213,10 @@ if (skipMac) {
   }
 }
 
-// --- 4. Winget: хеш/URL/validate --------------------------------------------------
-run('prepare-winget (SHA256/URL у маніфести + winget validate)', 'powershell',
-  ['-ExecutionPolicy', 'Bypass', '-File', path.join(root, 'scripts', 'prepare-winget.ps1'), '-Version', target]);
-
-// --- 5. Git: commit + push + tag --------------------------------------------------
+// --- 3. Git: commit + push + tag --------------------------------------------------
 if (useGit) {
   const tag = `v${target}`;
-  const addPaths = ['package.json', 'package-lock.json', 'main.js', 'winget']
+  const addPaths = ['package.json', 'package-lock.json', 'main.js', 'docs']
     .filter((p) => fs.existsSync(path.join(root, p)));
   run('git add (лише файли релізу)', 'git', ['add', '--', ...addPaths]);
   if (!skipMac && fs.existsSync(path.join(gitRoot, 'macOS'))) {
@@ -274,7 +245,7 @@ if (useGit) {
   }
 }
 
-// --- 6. Реліз на GitHub ------------------------------------------------------------
+// --- 4. Реліз на GitHub ------------------------------------------------------------
 if (skipPublish) {
   console.log('\nПублікацію на GitHub пропущено (--skip-publish).');
 } else {
@@ -296,16 +267,6 @@ if (skipPublish) {
       '--repo', 'zasadiuk95alex-ui/SvitloDASH',
     ]);
   }
-}
-
-// --- 7. PR у winget ------------------------------------------------------------------
-if (skipWinget) {
-  console.log('\nWinget PR пропущено (--skip-winget).');
-} else {
-  const args = [path.join(root, 'scripts', 'open-winget-pr.mjs'), '--version', target];
-  const updatePr = opt('update-pr');
-  if (updatePr) args.push('--update-pr', updatePr);
-  run(updatePr ? `Оновити winget PR #${updatePr} до ${target}` : `Відкрити winget PR (версія ${target})`, process.execPath, args);
 }
 
 if (dryRun) {
