@@ -230,42 +230,64 @@ def gta_vi_logo() -> FileResponse:
 # --------------------------------------------------------------------------
 # API
 # --------------------------------------------------------------------------
+def _ver_tuple(value: str) -> tuple[int, ...]:
+    parts: list[int] = []
+    for chunk in str(value or "").split("+", 1)[0].split("."):
+        digits = ""
+        for ch in chunk:
+            if ch.isdigit():
+                digits += ch
+            else:
+                break
+        parts.append(int(digits) if digits else 0)
+    return tuple(parts)
+
+
+def _git_marker() -> tuple[str, str]:
+    """(sha, версія) з .git-update-marker формату "<sha>|<версія>", або ("", "")."""
+    try:
+        gm = (ROOT / ".git-update-marker").read_text(encoding="utf-8").strip()
+        sha, _, ver = gm.partition("|")
+        return sha.strip(), ver.strip()
+    except OSError:
+        return "", ""
+
+
 def _app_version() -> str | None:
     """Версія застосунку для UI (бейдж у шапці дашборда).
 
-    Джерела за пріоритетом:
-      1. маркер .git-update-marker (формат "<sha>|<версія>") — живе
-         git-оновлення на Mac (Swift) пише туди версію з package.json
-         застосованого коміту, щоб бейдж не відставав від коду;
-      2. SVITLO_VERSION — змінна, яку передає Electron (main.js);
-      3. маркер .version у папці сервера — його пише main.js під час
-         синхронізації коду після оновлення застосунку;
-      4. package.json проєкту — режим розробки (python serve.py).
+    Показуємо старшу семантичну версію з усіх джерел (git-маркер,
+    SVITLO_VERSION від Electron/Swift, маркер .version, package.json).
+    Якщо старша версія — з git-маркера, додаємо "+<short sha>": бейдж
+    тоді змінюється з кожним застосованим комітом, навіть коли semver
+    у package.json не підіймали, — одразу видно, чи дійшло оновлення.
     """
-    try:
-        gm = (ROOT / ".git-update-marker").read_text(encoding="utf-8").strip()
-        gver = gm.rsplit("|", 1)[-1].strip()
-        if gver and gver[0].isdigit():
-            return gver
-    except OSError:
-        pass
-    version = (os.getenv("SVITLO_VERSION") or "").strip()
-    if version:
-        return version
+    gsha, gver = _git_marker()
+    candidates: list[str] = []
+    if gver and gver[0].isdigit():
+        candidates.append(gver)
+    env_ver = (os.getenv("SVITLO_VERSION") or "").strip()
+    if env_ver and env_ver[0].isdigit():
+        candidates.append(env_ver)
     try:
         marker = (ROOT / ".version").read_text(encoding="utf-8").strip()
-        if marker:
-            return marker
+        if marker and marker[0].isdigit():
+            candidates.append(marker)
     except OSError:
         pass
     try:
         package = json.loads((ROOT.parent / "package.json").read_text(encoding="utf-8"))
         number = str(package.get("version") or "").strip()
-        if number:
-            return number
+        if number and number[0].isdigit():
+            candidates.append(number)
     except (OSError, ValueError):
         pass
-    return None
+    if not candidates:
+        return None
+    best = max(candidates, key=_ver_tuple)
+    if gsha and gver and _ver_tuple(gver) == _ver_tuple(best):
+        return f"{gver}+{gsha[:7]}"
+    return best
 
 
 @app.get("/api/health")
@@ -274,6 +296,7 @@ def health() -> dict[str, Any]:
     result: dict[str, Any] = {
         "ok": True,
         "version": _app_version(),
+        "gitSha": _git_marker()[0] or None,
         "core": services.last_updated("core"),
         "tomorrow": services.last_updated("core", "tomorrow"),
         "scheduler": SCHEDULER_ENABLED,

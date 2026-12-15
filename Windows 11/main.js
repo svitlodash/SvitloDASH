@@ -962,6 +962,11 @@ async function applyUpdateAndRestart() {
   const isGit = updateState.source === 'git' && !!(updateState.gitSha || readyGitSha);
   const gitSha = String(updateState.gitSha || readyGitSha || '').replace(/'/g, "''");
   const newVersion = isGit ? VERSION : String(updateState.latest || readyVersion || '').replace(/'/g, "''");
+  // Версія для git-маркера — з package.json застосованого пакета, а не
+  // запущеного коду: інакше бейдж після коміта з піднятою версією відставав би.
+  let appliedPkgVersion = '';
+  try { appliedPkgVersion = String((JSON.parse(fs.readFileSync(path.join(srcApp, 'package.json'), 'utf8')) || {}).version || '').replace(/'/g, "''"); } catch {}
+  const markerVersion = appliedPkgVersion || newVersion;
   // Сервер у пакеті оновлення: сучасна розкладка репозиторію — спільна папка
   // update/ поруч із Windows 11; стара — Windows 11/server. Шукаємо обидві.
   const srcServerCandidates = [
@@ -1029,7 +1034,7 @@ async function applyUpdateAndRestart() {
     `[IO.File]::WriteAllText((Join-Path $appContent '.version'), '${newVersion}')`,
     // Живе git-оновлення: маркер прийнятого коміту, щоб наступна перевірка
     // не показала той самий банер знову (версія бандла при цьому незмінна).
-    `if ('${gitSha}') { try { [IO.File]::WriteAllText('${esc(gitMarkerPath())}', '${gitSha}|${newVersion}'); Log 'git marker written' } catch { Log 'git marker write FAILED' } }`,
+    `if ('${gitSha}') { try { [IO.File]::WriteAllText('${esc(gitMarkerPath())}', '${gitSha}|${markerVersion}'); Log 'git marker written' } catch { Log 'git marker write FAILED' } }`,
     `Log 'files replaced, relaunching app...'`,
     `try { Start-Process -FilePath '${esc(process.execPath)}'; Log 'app relaunched' } catch { Log ('relaunch FAILED: ' + $_.Exception.Message) }`,
   ];

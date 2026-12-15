@@ -121,6 +121,21 @@ foreach ($d in @($LiveServerDir, (Join-Path $LiveServerDir 'app'))) {
   if (Test-Path $cache) { Remove-Item $cache -Recurse -Force -ErrorAction SilentlyContinue }
 }
 
+# Маркер застосованого коміту: сервер покаже бейдж "<версія>+<short sha>",
+# тож одразу видно, що саме встановлено; а головний процес не запропонує
+# щойно застосований HEAD як «нове» git-оновлення.
+try {
+  $headSha = (& git -C $ProjectDir rev-parse HEAD 2>$null)
+  if ($headSha) {
+    $pkgVer = (Get-Content (Join-Path $ProjectDir 'package.json') -Raw | ConvertFrom-Json).version
+    $markerText = "$headSha|$pkgVer"
+    [IO.File]::WriteAllText((Join-Path $LiveServerDir '.git-update-marker'), $markerText, (New-Object Text.UTF8Encoding $false))
+    Write-Host "git-marker: $markerText"
+  }
+} catch {
+  Write-Host "git-marker: не записано ($($_.Exception.Message))"
+}
+
 Write-Host 'Готово: правки застосовано на встановлений застосунок, exe не перевстановлювався.'
 if ($Restart) {
   Start-Svitlo
