@@ -16,10 +16,19 @@ Windows-проєкт у [`../Windows 11`](../Windows%2011). Окремої ко�
 ## Перше встановлення (на Mac)
 
 ```bash
-# варіант A: zip із GitHub-релізу
-unzip SVITLO-DASHA-mac-v<версія>.zip && cd SVITLO-DASHA-mac-v<версія>
+# Актуальна версія визначається автоматично з останнього релізу на GitHub
+VERSION=$(curl -fsSL https://api.github.com/repos/zasadiuk95alex-ui/SvitloDASH/releases/latest \
+  | python3 -c "import sys,json; print(json.load(sys.stdin)['tag_name'].lstrip('v'))")
+echo "Завантажую SVITLO DASHA v$VERSION…"
+curl -L -o "SVITLO-DASHA-mac-v$VERSION.zip" \
+  "https://github.com/zasadiuk95alex-ui/SvitloDASH/releases/download/v$VERSION/SVITLO-DASHA-mac-v$VERSION.zip"
+unzip "SVITLO-DASHA-mac-v$VERSION.zip"
+cd "SVITLO-DASHA-mac-v$VERSION"
 ./scripts/build-mac.sh
 ```
+
+Версію в іменах `.dmg` і в застосунку скрипт прописує автоматично — він читає її
+з `package.json` (та сама, що у Windows-релізі; звірити можна в `MAC-UPDATE.json`).
 
 Або клонуйте репозиторій і беріть цю папку `macOS/` напряму. `build-mac.sh`
 поставить залежності сервера саме під macOS у `server/vendor/`, збере
