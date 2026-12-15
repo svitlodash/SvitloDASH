@@ -269,10 +269,20 @@ final class ViewModel: ObservableObject {
             }
         }
 
-        for name in ViewModel.programFiles { try copy(name, overwrite: true) }
+        // Живе оновлення з git уже застосувало файли в теці даних для цієї
+        // версії бандла — не затираємо їх копією з бандла при старті сервера.
+        let markerURL = dir.appendingPathComponent(".git-update-marker")
+        let bundleVer = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+        var keepApplied = false
+        if let marker = try? String(contentsOf: markerURL, encoding: .utf8) {
+            keepApplied = marker.trimmingCharacters(in: .whitespacesAndNewlines).hasSuffix("|" + bundleVer)
+        }
+
+        for name in ViewModel.programFiles { try copy(name, overwrite: !keepApplied) }
 
         // Пакет app/ копіюється цілком, інакше FastAPI не знайде модулі.
         for name in ViewModel.programDirectories {
+            if keepApplied { continue }
             guard let src = Bundle.main.resourceURL?.appendingPathComponent(name),
                   fm.fileExists(atPath: src.path) else { continue }
             let dst = dir.appendingPathComponent(name)
@@ -1342,6 +1352,7 @@ struct WebView: NSViewRepresentable {
         let js = """
         (function(){
           window.__SVITLO_APP_VERSION__ = '\(appVersion)';
+          window.__SVITLO_NATIVE__ = true;
           var handler = window.webkit && window.webkit.messageHandlers
                        && window.webkit.messageHandlers.showNotification;
           function post(msg){ try{ if(handler) handler.postMessage(msg); }catch(e){} }
@@ -1506,6 +1517,69 @@ struct WebView: NSViewRepresentable {
             completionHandler(accepted ? field.stringValue : nil)
         }
 
+        /// Живе оновлення з git: качає zipball коміту, міняє файли дашборда/сервера
+        /// у теці даних і перезапускає сервер — без перевстановлення застосунку.
+        /// Маркер .git-update-marker не дає старту сервера затерти застосовані файли бандлом.
+        private func applyGitUpdate(sha: String) {
+            let done = { (ok: Bool) in
+                DispatchQueue.main.async { [weak self] in
+                    self?.webView?.evaluateJavaScript("window.__svitloUpdateDone && window.__svitloUpdateDone(\(ok))") { _, _ in }
+                }
+            }
+            guard let url = URL(string: "https://api.github.com/repos/zasadiuk95alex-ui/SvitloDASH/zipball/\(sha)") else {
+                done(false); return
+            }
+            var req = URLRequest(url: url)
+            req.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+            URLSession.shared.downloadTask(with: req) { tmpURL, _, err in
+                guard let tmpURL, err == nil else { done(false); return }
+                let fm = FileManager.default
+                let ext = fm.temporaryDirectory.appendingPathComponent("svitlo-update-\(sha.prefix(12))")
+                try? fm.removeItem(at: ext)
+                try? fm.createDirectory(at: ext, withIntermediateDirectories: true)
+                let proc = Process()
+                proc.executableURL = URL(fileURLWithPath: "/usr/bin/ditto")
+                proc.arguments = ["-xk", tmpURL.path, ext.path]
+                proc.standardOutput = FileHandle.nullDevice
+                proc.standardError = FileHandle.nullDevice
+                do { try proc.run(); proc.waitUntilExit() } catch { done(false); return }
+                guard proc.terminationStatus == 0,
+                      let top = try? fm.contentsOfDirectory(at: ext, includingPropertiesForKeys: nil).first else {
+                    done(false); return
+                }
+                let srcServer = top.appendingPathComponent("оновлення")
+                let support = ViewModel.dataDirectory
+                func copyTree(_ name: String) {
+                    let src = srcServer.appendingPathComponent(name)
+                    let dst = support.appendingPathComponent(name)
+                    guard fm.fileExists(atPath: src.path) else { return }
+                    try? fm.removeItem(at: dst)
+                    try? fm.createDirectory(at: dst.deletingLastPathComponent(), withIntermediateDirectories: true)
+                    try? fm.copyItem(at: src, to: dst)
+                }
+                copyTree("static")
+                copyTree("app")
+                for name in ["bezsvitla_api.py", "emergency_api.py", "telegram_gpv.py", "telegram_bot.py", "requirements.txt", "dashboard.html"] {
+                    let src = name == "dashboard.html"
+                        ? srcServer.appendingPathComponent("static/dashboard.html")
+                        : srcServer.appendingPathComponent(name)
+                    let dst = support.appendingPathComponent(name)
+                    guard fm.fileExists(atPath: src.path) else { continue }
+                    try? fm.removeItem(at: dst)
+                    try? fm.copyItem(at: src, to: dst)
+                }
+                let bundleVer = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+                try? "\(sha)|\(bundleVer)".write(to: support.appendingPathComponent(".git-update-marker"), atomically: true, encoding: .utf8)
+                try? fm.removeItem(at: ext)
+                DispatchQueue.main.async {
+                    AppLog.write("Git-оновлення застосовано (коміт \(sha.prefix(12))), перезапускаю сервер")
+                    AppState.shared.stopServer?()
+                    AppState.shared.vm.startServer()
+                }
+                done(true)
+            }.resume()
+        }
+
         func userContentController(_ userContentController: WKUserContentController,
                                    didReceive message: WKScriptMessage) {
             guard let dict = message.body as? [String: Any] else { return }
@@ -1516,6 +1590,10 @@ struct WebView: NSViewRepresentable {
                 let covered = Coordinator.monitorEvents.contains { title.hasPrefix($0) }
                 guard !covered else { return }
                 Notifier.send(title: title, body: body)
+            case "apply-git-update":
+                let sha = dict["sha"] as? String ?? ""
+                guard !sha.isEmpty else { return }
+                applyGitUpdate(sha: sha)
             case "prefs":
                 let region = dict["region"] as? String ?? ""
                 let queue = dict["queue"] as? String ?? ""

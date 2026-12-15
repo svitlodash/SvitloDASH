@@ -136,7 +136,7 @@ const resourcesDir = isPackaged ? process.resourcesPath : __dirname;
 // (зібрано з SvitloDash); у зібраному застосунку — у resources/server.
 const serverSrc = isPackaged
   ? path.join(resourcesDir, 'server')
-  : path.join(__dirname, 'server');
+  : (fs.existsSync(path.join(__dirname, '..', 'оновлення')) ? path.join(__dirname, '..', 'оновлення') : path.join(__dirname, 'server'));
 const pythonDir = isPackaged
   ? path.join(resourcesDir, 'python')
   : path.join(__dirname, 'resources', 'python');

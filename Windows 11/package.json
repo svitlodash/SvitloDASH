@@ -57,7 +57,7 @@
       "icon": "build/icon.png",
       "extraResources": [
         {
-          "from": "server",
+          "from": "../оновлення",
           "to": "server"
         },
         {
@@ -89,7 +89,7 @@
       "gatekeeperAssess": false,
       "extraResources": [
         {
-          "from": "server",
+          "from": "../оновлення",
           "to": "server"
         },
         {

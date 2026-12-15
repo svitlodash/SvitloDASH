@@ -10,6 +10,9 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 ROOT="$(cd .. && pwd)"
+# Спільний сервер+дашборд для Mac і Windows — папка оновлення в корені репозиторію.
+SHARED="$ROOT/../оновлення"
+[ -d "$SHARED" ] || SHARED="$ROOT"
 APP_NAME="SvitloDash"
 BUNDLE="dist/${APP_NAME}.app"
 RESOURCES_DIR="$BUNDLE/Contents/Resources"
@@ -58,43 +61,43 @@ copy_res() {
   fi
 }
 
-copy_res "$ROOT/static/dashboard.html" dashboard.html
-copy_res "$ROOT/serve.py"
-copy_res "$ROOT/bezsvitla_api.py"
-copy_res "$ROOT/emergency_api.py"
-copy_res "$ROOT/telegram_gpv.py"
-copy_res "$ROOT/telegram_bot.py"
-copy_res "$ROOT/static/sw.js"
-copy_res "$ROOT/static/manifest.webmanifest"
-copy_res "$ROOT/static/icon.svg"
-copy_res "$ROOT/requirements.txt"
+copy_res "$SHARED/static/dashboard.html" dashboard.html
+copy_res "$SHARED/serve.py"
+copy_res "$SHARED/bezsvitla_api.py"
+copy_res "$SHARED/emergency_api.py"
+copy_res "$SHARED/telegram_gpv.py"
+copy_res "$SHARED/telegram_bot.py"
+copy_res "$SHARED/static/sw.js"
+copy_res "$SHARED/static/manifest.webmanifest"
+copy_res "$SHARED/static/icon.svg"
+copy_res "$SHARED/requirements.txt"
 
 # Локальні шрифти e-Ukraine
 rm -rf "$RESOURCES_DIR/fonts"
-if [ -d "$ROOT/static/fonts" ]; then
-  cp -R "$ROOT/static/fonts" "$RESOURCES_DIR/fonts"
+if [ -d "$SHARED/static/fonts" ]; then
+  cp -R "$SHARED/static/fonts" "$RESOURCES_DIR/fonts"
 fi
 
 # Python-пакет бекенду та стартові дані для першого запуску
 rm -rf "$RESOURCES_DIR/app" "$RESOURCES_DIR/data"
-find "$ROOT/app" -name __pycache__ -type d -prune -exec rm -rf {} +
-cp -R "$ROOT/app" "$RESOURCES_DIR/app"
-if [ -d "$ROOT/data/seed" ]; then
+find "$SHARED/app" -name __pycache__ -type d -prune -exec rm -rf {} +
+cp -R "$SHARED/app" "$RESOURCES_DIR/app"
+if [ -d "$SHARED/data/seed" ]; then
   mkdir -p "$RESOURCES_DIR/data"
-  cp -R "$ROOT/data/seed" "$RESOURCES_DIR/data/seed"
+  cp -R "$SHARED/data/seed" "$RESOURCES_DIR/data/seed"
 fi
 
 # React-фронтенд (Vite build), якщо він зібраний
 rm -rf "$RESOURCES_DIR/static"
-if [ -d "$ROOT/static" ]; then
-  cp -R "$ROOT/static" "$RESOURCES_DIR/static"
+if [ -d "$SHARED/static" ]; then
+  cp -R "$SHARED/static" "$RESOURCES_DIR/static"
 fi
 
 echo "==> Генерую іконку AppIcon.icns"
-if [ -f "$ROOT/static/icon.svg" ] && command -v rsvg-convert >/dev/null 2>&1; then
+if [ -f "$SHARED/static/icon.svg" ] && command -v rsvg-convert >/dev/null 2>&1; then
   ICONSET="build/AppIcon.iconset"
   rm -rf "$ICONSET" && mkdir -p "$ICONSET"
-  rsvg-convert -w 1024 -h 1024 "$ROOT/static/icon.svg" -o "build/icon-1024.png"
+  rsvg-convert -w 1024 -h 1024 "$SHARED/static/icon.svg" -o "build/icon-1024.png"
   for size in 16 32 128 256 512; do
     sips -z $size $size          "build/icon-1024.png" --out "$ICONSET/icon_${size}x${size}.png"    >/dev/null
     sips -z $((size*2)) $((size*2)) "build/icon-1024.png" --out "$ICONSET/icon_${size}x${size}@2x.png" >/dev/null

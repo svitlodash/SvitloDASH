@@ -1,1 +1,0 @@
-"""BezSvitla backend package."""
