@@ -14444,6 +14444,14 @@ html[data-theme] body > header > button#updateBtn#updateBtn#updateBtn .material-
   filter:drop-shadow(2px 2px 0 rgba(255,45,149,.55)) drop-shadow(-1.5px -1.5px 0 rgba(0,229,255,.45)) !important;
 }
 html[data-theme] body > header > button#updateBtn#updateBtn#updateBtn.is-available .material-symbols-rounded{ color:#ff2d95 !important; }
+/* Той самий нахил, як у третьої кнопки (збереження): skewX(-5deg),
+   на hover/active — разом із ретро-зсувом, щоб нахил не зникав. */
+html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn,
+html[data-theme] body > header > button#updateBtn#updateBtn#updateBtn{ transform:skewX(-5deg) !important; }
+html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn:hover,
+html[data-theme] body > header > button#updateBtn#updateBtn#updateBtn:hover{ transform:translate(-1px,-1px) skewX(-5deg) !important; }
+html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn:active,
+html[data-theme] body > header > button#updateBtn#updateBtn#updateBtn:active{ transform:translate(2px,2px) skewX(-5deg) !important; }
 /* Панель GTA SA прибрано: кнопки повернуто в шапку. */
 </style>
 <style id="day-fullwidth">
