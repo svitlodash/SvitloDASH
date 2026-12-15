@@ -1,0 +1,257 @@
+{
+  "generated_at": "2026-10-26T07:42:57+0200",
+  "on_date": null,
+  "source": "cek",
+  "regions": [
+    {
+      "date": "2026-10-26",
+      "published": true,
+      "queues": [
+        {
+          "queue": "1.1",
+          "updated": "ЦЕК",
+          "slots": [
+            {
+              "time": "00:00 – 21:30",
+              "power": true,
+              "from": "00:00",
+              "to": "21:30"
+            },
+            {
+              "time": "21:30 – 24:00",
+              "power": false,
+              "from": "21:30",
+              "to": "24:00"
+            }
+          ],
+          "supplier": "ЦЕК"
+        },
+        {
+          "queue": "1.2",
+          "updated": "ЦЕК",
+          "slots": [
+            {
+              "time": "00:00 – 21:30",
+              "power": true,
+              "from": "00:00",
+              "to": "21:30"
+            },
+            {
+              "time": "21:30 – 24:00",
+              "power": false,
+              "from": "21:30",
+              "to": "24:00"
+            }
+          ],
+          "supplier": "ЦЕК"
+        },
+        {
+          "queue": "2.1",
+          "updated": "ЦЕК",
+          "slots": [
+            {
+              "time": "00:00 – 11:00",
+              "power": true,
+              "from": "00:00",
+              "to": "11:00"
+            },
+            {
+              "time": "11:00 – 14:30",
+              "power": false,
+              "from": "11:00",
+              "to": "14:30"
+            },
+            {
+              "time": "14:30 – 24:00",
+              "power": true,
+              "from": "14:30",
+              "to": "24:00"
+            }
+          ],
+          "supplier": "ЦЕК"
+        },
+        {
+          "queue": "2.2",
+          "updated": "ЦЕК",
+          "slots": [
+            {
+              "time": "00:00 – 11:00",
+              "power": true,
+              "from": "00:00",
+              "to": "11:00"
+            },
+            {
+              "time": "11:00 – 14:30",
+              "power": false,
+              "from": "11:00",
+              "to": "14:30"
+            },
+            {
+              "time": "14:30 – 24:00",
+              "power": true,
+              "from": "14:30",
+              "to": "24:00"
+            }
+          ],
+          "supplier": "ЦЕК"
+        },
+        {
+          "queue": "4.1",
+          "updated": "ЦЕК",
+          "slots": [
+            {
+              "time": "00:00 – 14:30",
+              "power": true,
+              "from": "00:00",
+              "to": "14:30"
+            },
+            {
+              "time": "14:30 – 18:00",
+              "power": false,
+              "from": "14:30",
+              "to": "18:00"
+            },
+            {
+              "time": "18:00 – 24:00",
+              "power": true,
+              "from": "18:00",
+              "to": "24:00"
+            }
+          ],
+          "supplier": "ЦЕК"
+        },
+        {
+          "queue": "4.2",
+          "updated": "ЦЕК",
+          "slots": [
+            {
+              "time": "00:00 – 14:30",
+              "power": true,
+              "from": "00:00",
+              "to": "14:30"
+            },
+            {
+              "time": "14:30 – 18:00",
+              "power": false,
+              "from": "14:30",
+              "to": "18:00"
+            },
+            {
+              "time": "18:00 – 24:00",
+              "power": true,
+              "from": "18:00",
+              "to": "24:00"
+            }
+          ],
+          "supplier": "ЦЕК"
+        },
+        {
+          "queue": "5.1",
+          "updated": "ЦЕК",
+          "slots": [
+            {
+              "time": "00:00 – 07:00",
+              "power": true,
+              "from": "00:00",
+              "to": "07:00"
+            },
+            {
+              "time": "07:00 – 11:00",
+              "power": false,
+              "from": "07:00",
+              "to": "11:00"
+            },
+            {
+              "time": "11:00 – 24:00",
+              "power": true,
+              "from": "11:00",
+              "to": "24:00"
+            }
+          ],
+          "supplier": "ЦЕК"
+        },
+        {
+          "queue": "5.2",
+          "updated": "ЦЕК",
+          "slots": [
+            {
+              "time": "00:00 – 07:00",
+              "power": true,
+              "from": "00:00",
+              "to": "07:00"
+            },
+            {
+              "time": "07:00 – 11:00",
+              "power": false,
+              "from": "07:00",
+              "to": "11:00"
+            },
+            {
+              "time": "11:00 – 24:00",
+              "power": true,
+              "from": "11:00",
+              "to": "24:00"
+            }
+          ],
+          "supplier": "ЦЕК"
+        },
+        {
+          "queue": "6.1",
+          "updated": "ЦЕК",
+          "slots": [
+            {
+              "time": "00:00 – 18:00",
+              "power": true,
+              "from": "00:00",
+              "to": "18:00"
+            },
+            {
+              "time": "18:00 – 21:30",
+              "power": false,
+              "from": "18:00",
+              "to": "21:30"
+            },
+            {
+              "time": "21:30 – 24:00",
+              "power": true,
+              "from": "21:30",
+              "to": "24:00"
+            }
+          ],
+          "supplier": "ЦЕК"
+        },
+        {
+          "queue": "6.2",
+          "updated": "ЦЕК",
+          "slots": [
+            {
+              "time": "00:00 – 18:00",
+              "power": true,
+              "from": "00:00",
+              "to": "18:00"
+            },
+            {
+              "time": "18:00 – 21:30",
+              "power": false,
+              "from": "18:00",
+              "to": "21:30"
+            },
+            {
+              "time": "21:30 – 24:00",
+              "power": true,
+              "from": "21:30",
+              "to": "24:00"
+            }
+          ],
+          "supplier": "ЦЕК"
+        }
+      ],
+      "path": "cek.dp.ua",
+      "url": "https://cek.dp.ua/index.php/cpojivaham/vidkliuchennia.html",
+      "note": null,
+      "slug": "dnipropetrovska-oblast",
+      "name": "Дніпропетровська область (ЦЕК)",
+      "id": null
+    }
+  ]
+}

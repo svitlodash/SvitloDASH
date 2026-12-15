@@ -1,0 +1,1009 @@
+// Svitlo 2.3 (Windows 11 + macOS, один код і одна версія): Electron-оболонка,
+// вбудований Python-сервер, дашборд у вікні (застосунок живе в треї після
+// закриття вікна). Mac-збірка/live-оновлення: scripts/build-mac.sh,
+// scripts/apply-mac-update.sh; пакет для Mac із ПК: scripts/export-mac-update.mjs.
+const { app, BrowserWindow, Tray, Menu, nativeImage, shell, Notification, dialog, ipcMain } = require('electron');
+const { spawn } = require('child_process');
+const fs = require('fs');
+const fsp = require('fs').promises;
+const path = require('path');
+
+// SVITLO_USER_DATA — ізольована папка даних для dev/тестів (інакше
+// паралельний запуск писав би в дані встановленого застосунку).
+if (process.env.SVITLO_USER_DATA) {
+  try { app.setPath('userData', process.env.SVITLO_USER_DATA); } catch {}
+}
+
+// --- Bootstrap: «встанови exe один раз, далі редагуй файли» ------------------
+// У зібраному застосунку на старті цей файл спочатку працює як завантажувач:
+// 1) при першому запуску копіює редаговані файли (main.js, loading.html,
+//    preload.js, icon.png) із вбудованого app.asar у
+//    %APPDATA%\svitlo-win\app-content\ — і НІКОЛИ не затирає вже існуючі,
+//    лише додає відсутні (джерело саме app.asar, бо electron-builder не
+//    кладе один і той самий файл одночасно в asar і в extraResources);
+// 2) запускає копію main.js саме з цієї папки, тож правки користувача
+//    підхоплюються після звичайного перезапуску, без переустановлення exe.
+// Якщо копія пошкоджена — падаємо назад на вбудовану логіку нижче
+// (вона в цьому ж файлі, у app.asar, тож застосунок усе одно стартує).
+// У режимі розробки (npm start) цей блок вимкнено: усе береться з проєкту.
+//
+// Виняток — «loose»-режим: exe запущено не з app.asar, а з розпакованої
+// папки resources\app\ поруч із exe (in-place оновлення вже встановленого
+// exe без інсталятора; див. scripts/apply-live.ps1). Тоді живі файли —
+// саме ця папка (її синхронізують із проєкту scripts/apply-live.ps1):
+// main.js виконується сам, БЕЗ завантаження копії з app-content, інакше
+// застаріле дзеркало там затіняло б свіжі правки. Дзеркало в app-content
+// у цьому режимі лише оновлюється (страховка), але не запускається.
+// Порівняння 'resources' — без урахування регістру: на macOS папка називається
+// 'Resources' (Contents/Resources/app), на Windows — 'resources\app'.
+const RUNNING_LOOSE = app.isPackaged
+  && !__dirname.includes(`app.asar${path.sep}`)
+  && path.basename(__dirname).toLowerCase() === 'app'
+  && path.basename(path.dirname(__dirname)).toLowerCase() === 'resources';
+let __externalMainLoaded = false;
+if (app.isPackaged) {
+  const _userData = app.getPath('userData');
+  const _liveDir = path.join(_userData, 'app-content');
+  const _seedPairs = [
+    ['main.js', 'main.js'],
+    ['loading.html', 'loading.html'],
+    ['preload.js', 'preload.js'],
+    [path.join('build', 'icon.png'), 'icon.png'],
+  ];
+  const _appVer = app.getVersion();
+  const _liveVerFile = path.join(_liveDir, '.version');
+  let _liveVer = '';
+  try { _liveVer = fs.readFileSync(_liveVerFile, 'utf8').trim(); } catch {}
+  // Копії в app-content створені попередньою версією exe → перезаписуємо їх
+  // із нового бандла. Інакше після оновлення (winget/інсталятор) запускався
+  // б старий main.js, і всі зміни нової версії просто не працювали.
+  const _liveStale = !RUNNING_LOOSE && _liveVer !== _appVer;
+  for (const [_srcName, _dstName] of _seedPairs) {
+    const _dst = path.join(_liveDir, _dstName);
+    // У loose-режимі папка resources\app — джерело правди, тож дзеркало
+    // оновлюємо завжди; інакше — лише якщо файлу немає або змінилась версія.
+    if (fs.existsSync(_dst) && !RUNNING_LOOSE && !_liveStale) continue;
+    // Джерело: вбудований app.asar (коли запускаємось із нього — це __dirname;
+    // коли запускаємось із живої копії в app-content — asar поруч із exe,
+    // тож видалений користувачем файл усе одно відновиться). У loose-режимі
+    // джерело — __dirname (сама папка resources\app).
+    const _roots = RUNNING_LOOSE
+      ? [__dirname, path.join(process.resourcesPath, 'app.asar')]
+      : [path.join(process.resourcesPath, 'app.asar'), __dirname];
+    for (const _root of _roots) {
+      try {
+        const _data = fs.readFileSync(path.join(_root, _srcName));
+        fs.mkdirSync(path.dirname(_dst), { recursive: true });
+        fs.writeFileSync(_dst, _data);
+        break;
+      } catch {}
+    }
+  }
+  if (!RUNNING_LOOSE) {
+    const _externalMain = path.join(_liveDir, 'main.js');
+    try {
+      fs.mkdirSync(_liveDir, { recursive: true });
+      fs.writeFileSync(_liveVerFile, _appVer);
+    } catch {}
+    try {
+      if (fs.existsSync(_externalMain) && path.resolve(_externalMain) !== path.resolve(__filename)) {
+        require(_externalMain);
+        __externalMainLoaded = true;
+      }
+    } catch (e) {
+      try { fs.appendFileSync(path.join(_userData, 'app-content-error.log'), `${new Date().toISOString()} ${e && e.stack || e}\n`); } catch {}
+    }
+  }
+}
+if (__externalMainLoaded) return;
+
+// Ідентифікатор застосунку для тостів Windows (інакше Win11 може мовчки
+// не показувати Notification від неназваного процесу).
+if (process.platform === 'win32') {
+  try { app.setAppUserModelId('ua.svitlo.dashboard'); } catch {}
+}
+
+// Версія — ЄДИНА з package.json (app.getVersion() читає її і в dev, і в
+// бандлі): bump версії робиться лише в package.json, і ПК, і Mac зберуться
+// з тією самою версією автоматично (scripts/export-mac-update.mjs).
+const VERSION = (() => {
+  try {
+    const v = app.getVersion();
+    if (v && v !== '0.0.0') return v;
+  } catch {}
+  return '1.0.6'; // fallback, якщо package.json поруч не знайдено
+})();
+// SVITLO_PORT — необов'язкове перевизначення для паралельного dev-запуску/тестів.
+const PORT = (() => { const p = parseInt(process.env.SVITLO_PORT || '', 10); return Number.isInteger(p) && p > 0 ? p : 5678; })();
+const HEALTH_URL = `http://127.0.0.1:${PORT}/api/health`;
+
+let serverProc = null;
+let mainWin = null;
+let tray = null;
+let quitting = false;
+let serverReady = false;
+// Анти-зависання: жоден синхронний виклик у головному процесі не повинен
+// блокувати цикл подій (інакше вікно/трей стають «Not responding»).
+let serverStarting = false;
+let serverStopped = false;
+let watchdogTimer = null;
+let healthFailures = 0;
+
+// --- Шляхи ---------------------------------------------------------------
+const isPackaged = app.isPackaged;
+const resourcesDir = isPackaged ? process.resourcesPath : __dirname;
+// Сервер (app/, static/, *.py, data/seed, vendor) лежить у ./server цього проєкту
+// (зібрано з SvitloDash); у зібраному застосунку — у resources/server.
+const serverSrc = isPackaged
+  ? path.join(resourcesDir, 'server')
+  : path.join(__dirname, 'server');
+const pythonDir = isPackaged
+  ? path.join(resourcesDir, 'python')
+  : path.join(__dirname, 'resources', 'python');
+// Пошук виконуваного Python по платформах (пріоритет: вбудований бандл →
+// системний). Windows: embeddable python.exe у resources\python (як було).
+// macOS: python-build-standalone у resources/python/bin/python3.11|python3
+// (його кладе scripts/build-mac.sh), запасний варіант — системний python3
+// (/usr/bin/python3, Homebrew /opt/homebrew/bin, /usr/local/bin).
+function findBundledPython() {
+  if (process.platform === 'win32') {
+    const exe = path.join(pythonDir, 'python.exe');
+    try { if (fs.existsSync(exe)) return exe; } catch {}
+    return exe;
+  }
+  const binDir = path.join(pythonDir, 'bin');
+  try {
+    const names = fs.readdirSync(binDir).filter((n) => /^python3(\.\d+)?$/.test(n)).sort();
+    const preferred = names.find((n) => n === 'python3') || names[names.length - 1];
+    if (preferred) return path.join(binDir, preferred);
+  } catch {}
+  const direct = path.join(pythonDir, 'python');
+  try { if (fs.existsSync(direct)) return direct; } catch {}
+  return direct;
+}
+function findSystemPython() {
+  if (process.platform === 'darwin') {
+    const candidates = [
+      '/opt/homebrew/bin/python3',
+      '/usr/local/bin/python3',
+      '/usr/bin/python3',
+      'python3',
+    ];
+    for (const c of candidates) {
+      if (!c.includes('/')) return c;
+      try { if (fs.existsSync(c)) return c; } catch {}
+    }
+  }
+  return process.platform === 'win32' ? 'python' : 'python3';
+}
+const pythonExe = (() => {
+  const bundled = findBundledPython();
+  try { if (fs.existsSync(bundled)) return bundled; } catch {}
+  return findSystemPython();
+})();
+
+const userData = app.getPath('userData');
+// Редаговані файли, які реально працюють у встановленому застосунку:
+//   %APPDATA%\svitlo-win\app-content\  — main.js, loading.html, preload.js, icon.png
+//   %APPDATA%\svitlo-win\server\      — Python-сервер (app/, static/, *.py, data/)
+// Вони копіюються з бандлу лише один раз (і далі лише відсутні файли), тож
+// правки в них не зникають ні від перезапуску, ні від переустановки exe.
+// Виняток — loose-режим (resources\app\ поруч із exe, без app.asar):
+// там живі файли — саме ця папка, її синхронізує scripts/apply-live.ps1.
+// У dev-режимі (npm start) інтерфейс і сервер беруться прямо з папки проєкту.
+const liveContentDir = path.join(userData, 'app-content');
+const bundledContentDir = isPackaged ? path.join(resourcesDir, 'app.asar') : __dirname;
+const userServer = isPackaged ? path.join(userData, 'server') : serverSrc;
+const vendorDir = path.join(userServer, 'vendor');
+// БД/кеш сервера завжди у userData, навіть коли в dev код береться з проєкту.
+const runtimeDataDir = isPackaged ? path.join(userServer, 'data') : path.join(userData, 'server', 'data');
+const runtimeCacheDir = isPackaged ? path.join(userServer, 'cache') : path.join(userData, 'server', 'cache');
+const logFile = path.join(userData, 'server.log');
+const prefsFile = path.join(userData, 'prefs.json');
+
+// Файл інтерфейсу: жива копія > бандл у resources > файл поруч із main.js.
+// У loose-режимі першою йде папка resources\app\ (вона ж __dirname) —
+// саме її оновлює scripts/apply-live.ps1, інакше app-content-дзеркало
+// затіняло б свіжі правки проєкту.
+function contentPath(name) {
+  const candidates = isPackaged
+    ? (RUNNING_LOOSE
+      ? [path.join(__dirname, name), path.join(liveContentDir, name), path.join(bundledContentDir, name)]
+      : [path.join(liveContentDir, name), path.join(bundledContentDir, name), path.join(__dirname, name)])
+    : [path.join(__dirname, name)];
+  for (const c of candidates) {
+    try { if (fs.existsSync(c)) return c; } catch {}
+  }
+  return candidates[0];
+}
+
+function loadPrefs() {
+  try { return JSON.parse(fs.readFileSync(prefsFile, 'utf8')); } catch { return {}; }
+}
+function savePrefs(p) {
+  // Fire-and-forget: запис крихітного prefs.json не повинен блокувати головний потік.
+  fsp.writeFile(prefsFile, JSON.stringify(p, null, 2)).catch(() => {});
+}
+let prefs = {
+  autostart: false,
+  ...loadPrefs(),
+};
+// Налаштування колишнього віджета робочого стола більше не потрібні.
+for (const _k of ['alwaysOnTop', 'desktopMode', 'showOnStart', 'widgetCompact', 'widgetBounds', 'myRegion', 'myQueue']) delete prefs[_k];
+
+// --- Сервер ----------------------------------------------------------------
+// Асинхронне копіювання: раніше fs.cpSync копіював ~2300 файлів vendor/
+// синхронно в головному потоці — на повільному диску/з антивірусом це
+// на десятки секунд вішало вікно («Not responding») і вбивало трей.
+// Перший запуск: копіюємо все відсутнє. Нова версія (маркер .version
+// відрізняється): перезаписуємо КОД сервера з бандла, щоб оновлення exe
+// справді оновлювало дашборд. Дані/БД (data/), кеш (cache/) і prefs.json
+// не чіпаємо. Правки користувача в коді сервера переживають перезапуск,
+// але не зміну версії — це ціна коректного оновлення.
+async function copyMissingTree(srcRoot, dstRoot) {
+  let entries;
+  try { entries = await fsp.readdir(srcRoot, { withFileTypes: true }); } catch { return; }
+  await fsp.mkdir(dstRoot, { recursive: true }).catch(() => {});
+  for (const e of entries) {
+    if (e.name === '__pycache__') continue;
+    const src = path.join(srcRoot, e.name), dst = path.join(dstRoot, e.name);
+    if (e.isDirectory()) await copyMissingTree(src, dst);
+    else if (e.isFile() && !e.name.endsWith('.pyc')) {
+      try { await fsp.access(dst); } catch {
+        await fsp.mkdir(path.dirname(dst), { recursive: true }).catch(() => {});
+        await fsp.copyFile(src, dst).catch(() => {});
+      }
+    }
+  }
+}
+async function copyTreeOverwrite(srcRoot, dstRoot) {
+  const skipTop = new Set(['data', 'cache']);
+  try {
+    await fsp.cp(srcRoot, dstRoot, {
+      recursive: true,
+      force: true,
+      errorOnExist: false,
+      filter: (src) => {
+        const rel = path.relative(srcRoot, src);
+        if (!rel) return true;
+        const first = rel.split(path.sep)[0];
+        if (skipTop.has(first)) return false;
+        const base = path.basename(src);
+        if (base === '__pycache__' || base === '.version' || base.endsWith('.pyc')) return false;
+        return true;
+      },
+    });
+  } catch (e) {
+    try { fs.appendFileSync(logFile, `${new Date().toISOString()} server sync failed: ${e && e.stack || e}\n`); } catch {}
+  }
+}
+
+async function copyServerIfNeeded() {
+  await fsp.mkdir(runtimeDataDir, { recursive: true }).catch(() => {});
+  await fsp.mkdir(runtimeCacheDir, { recursive: true }).catch(() => {});
+  if (!isPackaged) return; // dev: сервер запускається прямо з ./server проєкту, правки підхоплюються одразу
+  const marker = path.join(userServer, '.version');
+  try {
+    const current = (await fsp.readFile(marker, 'utf8')).trim();
+    if (current === VERSION) {
+      try { await fsp.access(path.join(userServer, 'app', 'main.py')); return; } catch {}
+    }
+  } catch {}
+  // Код (app/, static/, vendor/, *.py) — перезаписуємо; data/ і cache/ — ні.
+  await copyTreeOverwrite(serverSrc, userServer);
+  // seed + мітки черг — у data/, яку сервер очікує поруч із app/.
+  // (runtime-БД svitlo.db у бандлі немає — сервер створить її сам у userData.)
+  await copyMissingTree(path.join(serverSrc, 'data'), path.join(userServer, 'data'));
+  await fsp.mkdir(path.join(userServer, 'data'), { recursive: true });
+  await fsp.writeFile(marker, VERSION).catch(() => {});
+}
+
+function pyEnv() {
+  return {
+    ...process.env,
+    PYTHONPATH: [vendorDir, userServer].join(path.delimiter),
+    PYTHONUNBUFFERED: '1',
+    HOST: '127.0.0.1',
+    SVITLO_VERSION: VERSION,
+    SVITLO_DATA_DIR: runtimeDataDir,
+    SVITLO_CACHE_DIR: runtimeCacheDir,
+  };
+}
+
+// Вбити дерево процесів без блокування головного потоку.
+function killTree(pid) {
+  return new Promise((resolve) => {
+    if (!pid) return resolve();
+    if (process.platform !== 'win32') {
+      // macOS/Linux: спершу SIGTERM (дати серверу закритись коректно),
+      // через 3 с — SIGKILL, якщо процес досі живий.
+      try { process.kill(pid, 'SIGTERM'); } catch { return resolve(); }
+      const t = setTimeout(() => {
+        try { process.kill(pid, 'SIGKILL'); } catch {}
+        resolve();
+      }, 3000);
+      t.unref?.();
+      // Процес міг завершитись на SIGTERM раніше таймера — перевіряємо періодично.
+      const poll = setInterval(() => {
+        let alive = true;
+        try { process.kill(pid, 0); } catch { alive = false; }
+        if (!alive) { clearInterval(poll); clearTimeout(t); resolve(); }
+      }, 250);
+      poll.unref?.();
+      return;
+    }
+    const killer = spawn('taskkill', ['/pid', String(pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
+    const timer = setTimeout(() => { try { killer.kill(); } catch {} resolve(); }, 5000);
+    killer.on('error', () => { clearTimeout(timer); resolve(); });
+    killer.on('close', () => { clearTimeout(timer); resolve(); });
+  });
+}
+
+// Запуск Python ІЗ тайм-аутом. Раніше тест імпорту йшов через spawnSync
+// без тайм-ауту: якщо Python/антивірус зависав на імпорті, головний потік
+// Electron блокувався назавжди і вікно назавжди лишалось «Not responding».
+function runPy(args, timeoutMs = 60000) {
+  return new Promise((resolve) => {
+    const child = spawn(pythonExe, args, { env: pyEnv(), windowsHide: true, stdio: 'ignore' });
+    let settled = false;
+    const finish = (code) => { if (!settled) { settled = true; clearTimeout(timer); resolve(code); } };
+    const timer = setTimeout(() => { killTree(child.pid).finally(() => finish(-1)); }, timeoutMs);
+    child.on('error', () => finish(-1));
+    child.on('close', (code) => finish(code == null ? -1 : code));
+  });
+}
+
+async function ensureDeps(setStatus) {
+  const test = await runPy(['-c', 'import fastapi, uvicorn, apscheduler'], 20000);
+  if (test === 0) return true;
+  setStatus('Перший запуск: встановлюю залежності сервера… (потрібен інтернет)');
+  try { await fsp.access(path.join(vendorDir, 'pip')); } catch {
+    // get-pip.py є лише у Windows embeddable Python; на macOS pip уже є
+    // у системного/standalone Python — цей крок пропускаємо.
+    try { await fsp.access(path.join(pythonDir, 'get-pip.py')); } catch { /* pip має бути в самому Python */ }
+    const getPip = path.join(pythonDir, 'get-pip.py');
+    let hasGetPip = false;
+    try { await fsp.access(getPip); hasGetPip = true; } catch {}
+    if (hasGetPip) {
+      const code = await runPy([getPip, '--target', vendorDir, '--no-warn-script-location'], 300000);
+      if (code !== 0) return false;
+    }
+  }
+  setStatus('Встановлюю FastAPI, uvicorn, APScheduler…');
+  const pipArgs = ['-m', 'pip', 'install', '-r', path.join(userServer, 'requirements.txt'), '--target', vendorDir, '--no-warn-script-location'];
+  // Системний python3 на macOS (PEP 668, externally-managed) без цього прапора
+  // відмовляється ставити пакети; для bundles python флаґ нешкідливий.
+  if (process.platform === 'darwin') pipArgs.push('--break-system-packages');
+  const code = await runPy(pipArgs, 600000);
+  return code === 0;
+}
+
+async function checkHealth(timeoutMs = 2000) {
+  try {
+    const r = await fetch(HEALTH_URL, { signal: AbortSignal.timeout(timeoutMs) });
+    return r.ok;
+  } catch { return false; }
+}
+
+async function startServer(setStatus) {
+  if (serverStarting) return serverReady;
+  serverStarting = true;
+  try {
+    await copyServerIfNeeded();
+    if (!(await ensureDeps(setStatus))) {
+      setStatus('Не вдалося встановити залежності сервера. Дивіться server.log у папці застосунку.');
+      return false;
+    }
+    const logFd = await fsp.open(logFile, 'a');
+    const proc = spawn(pythonExe, ['-m', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', String(PORT), '--log-level', 'warning'],
+      { cwd: userServer, env: pyEnv(), windowsHide: true, stdio: ['ignore', logFd.fd, logFd.fd] });
+    serverProc = proc;
+    proc.on('exit', (code) => {
+      logFd.close().catch(() => {});
+      if (serverProc === proc) serverProc = null;
+      if (!quitting && serverReady) {
+        serverReady = false;
+        healthFailures = 2; // watchdog перезапустить сервер, а не лишить мертвий дашборд
+        setStatus(`Сервер зупинився (код ${code}). Перезапускаю…`);
+      }
+    });
+    setStatus('Запускаю сервер графіків…');
+    // Обмежено 90 с загалом (було до ~12 хв очікування): завислий сервер
+    // убиваємо й віддаємо керування watchdog'у для чистого перезапуску.
+    const deadline = Date.now() + 90000;
+    while (Date.now() < deadline) {
+      if (proc.exitCode != null) return false;
+      if (await checkHealth(2000)) { serverReady = true; healthFailures = 0; return true; }
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+    await killTree(proc.pid);
+    if (serverProc === proc) serverProc = null;
+    return false;
+  } finally {
+    serverStarting = false;
+  }
+}
+
+async function stopServer() {
+  const proc = serverProc;
+  serverProc = null;
+  serverReady = false;
+  serverStopped = true;
+  if (!proc || proc.exitCode != null) return;
+  if (process.platform === 'win32') {
+    await killTree(proc.pid);
+  } else {
+    try { proc.kill(); } catch {}
+  }
+}
+
+// Watchdog: якщо сервер помер або завис (health не відповідає дві перевірки
+// поспіль), перезапускаємо його замість того, щоб лишати користувача
+// з вічно застиглим дашбордом.
+function startWatchdog() {
+  if (watchdogTimer) return;
+  watchdogTimer = setInterval(async () => {
+    if (quitting || serverStarting) return;
+    const procAlive = serverProc && serverProc.exitCode == null;
+    if (procAlive && (await checkHealth(3000))) { healthFailures = 0; return; }
+    healthFailures += 1;
+    if (healthFailures < 2) return;
+    const ok = await restartServer();
+    if (!ok) healthFailures = 1; // наступна спроба — через один інтервал
+  }, 15000);
+  watchdogTimer.unref?.();
+}
+
+async function restartServer() {
+  if (serverStarting || quitting) return serverReady;
+  await stopServer();
+  serverStopped = false; // stopServer для рестарту — не фінальна зупинка
+  const ok = await startServer(setLoadingStatus);
+  if (ok) {
+    healthFailures = 0;
+    // Якщо дашборд уже був відкритий і завис на мертвому сервері — перечитати.
+    if (mainWin && !mainWin.isDestroyed() && mainWin.webContents.getURL().startsWith(`http://127.0.0.1:${PORT}`)) {
+      mainWin.webContents.reload();
+    }
+  }
+  return ok;
+}
+
+// --- Вікна -------------------------------------------------------------------
+function iconPath() {
+  const live = contentPath('icon.png');
+  if (live) return live;
+  return path.join(__dirname, 'build', 'icon.png');
+}
+
+// Якщо рендерер завис (довгий JS, GPU-збій) — мовчки перечитати вікно,
+// щоб застосунок не лишався вічно «Not responding». Якщо рендерер
+// помер зовсім (render-process-gone) — перечитати через секунду.
+function guardRenderer(win, reload) {
+  let freezeTimer = null;
+  win.webContents.on('unresponsive', () => {
+    if (freezeTimer || quitting) return;
+    freezeTimer = setTimeout(() => {
+      freezeTimer = null;
+      try {
+        if (win.isDestroyed()) return;
+        const responsive = typeof win.webContents.isResponsive === 'function'
+          ? win.webContents.isResponsive() : false;
+        if (!responsive) reload();
+      } catch {}
+    }, 8000);
+  });
+  win.webContents.on('responsive', () => {
+    if (freezeTimer) { clearTimeout(freezeTimer); freezeTimer = null; }
+  });
+  win.webContents.on('render-process-gone', () => {
+    if (quitting) return;
+    setTimeout(() => { try { if (!win.isDestroyed()) reload(); } catch {} }, 1000);
+  });
+}
+
+function createMainWindow() {
+  mainWin = new BrowserWindow({
+    width: 1320, height: 860, minWidth: 900, minHeight: 600,
+    icon: nativeImage.createFromPath(iconPath()),
+    backgroundColor: '#07070f',
+    autoHideMenuBar: true,
+    // backgroundThrottling:false — приховане в трей вікно не «засипає»:
+    // таймери/polling дашборду продовжують працювати, вікно не виглядає застиглим.
+    // preload.js — вузький міст оновлень (window.svitloUpdate); якщо файлу
+    // немає (старий loose-розгорнутий застосунок), вікно працює й без нього.
+    webPreferences: {
+      contextIsolation: true, sandbox: true, backgroundThrottling: false,
+      ...(fs.existsSync(contentPath('preload.js')) ? { preload: contentPath('preload.js') } : {}),
+    },
+  });
+  // Стан оновлення (доступна версія/прогрес) шлемо й на свіжозавантажену
+  // сторінку: дашборд додатково тягне його сам через getState() при старті.
+  mainWin.webContents.on('did-finish-load', () => broadcastUpdateState());
+  mainWin.loadFile(contentPath('loading.html'));
+  guardRenderer(mainWin, () => {
+    if (serverReady) mainWin.loadURL(`http://127.0.0.1:${PORT}/`);
+    else mainWin.loadFile(contentPath('loading.html'));
+  });
+  mainWin.on('close', (e) => {
+    if (!quitting) { e.preventDefault(); mainWin.hide(); }
+  });
+}
+
+function setLoadingStatus(text) {
+  if (mainWin && !mainWin.webContents.isDestroyed()) {
+    mainWin.webContents.executeJavaScript(
+      `document.getElementById('status') && (document.getElementById('status').textContent = ${JSON.stringify(text)})`
+    ).catch(() => {});
+  }
+}
+
+// Віджет робочого стола прибрано: десктопного вікна більше немає,
+// сповіщення про події показує головний процес (eventNotifyLoop).
+
+// --- Трей ----------------------------------------------------------------------
+function buildTrayMenu() {
+  if (!tray) return;
+  // Пункт оновлення — динамічний: доступна версія / прогрес завантаження
+  // видно просто в меню трея, без відкриття вікна.
+  const st = updateState;
+  const updateItem = st.status === 'downloading'
+    ? { label: `Завантажую оновлення ${st.latest}… ${Math.max(0, st.progress)}%`, click: () => showMain() }
+    : (st.status === 'available' && st.latest && !st.suppressed)
+      ? { label: `Оновити до ${st.latest}…`, click: () => { showMain(); installGitHubUpdate().catch(() => {}); } }
+      : { label: 'Оновлення з GitHub…', click: () => { showMain(); checkForGitHubUpdate({ interactive: true }).catch(() => {}); } };
+  const menu = Menu.buildFromTemplate([
+    { label: 'Відкрити дашборд', click: () => showMain() },
+    updateItem,
+    { label: process.platform === 'darwin' ? 'Автозапуск при вході в систему' : 'Автозапуск із Windows', type: 'checkbox', checked: !!prefs.autostart, click: (item) => {
+        prefs.autostart = item.checked; savePrefs(prefs);
+        app.setLoginItemSettings({ openAtLogin: prefs.autostart });
+      } },
+    { label: 'Відкрити папку з файлами застосунку…', click: () => {
+        try { shell.openPath(isPackaged ? userData : __dirname).catch(() => {}); } catch {}
+      } },
+    { label: 'Перезапустити застосунок', click: () => { app.relaunch(); app.quit(); } },
+    { type: 'separator' },
+    { label: 'Вийти', click: () => { quitting = true; app.quit(); } },
+  ]);
+  tray.setContextMenu(menu);
+}
+
+function createTray() {
+  const img = nativeImage.createFromPath(iconPath()).resize({ width: 32, height: 32 });
+  tray = new Tray(img);
+  tray.setToolTip('Svitlo 2.3 — Без світла');
+  tray.on('click', () => showMain());
+  tray.on('double-click', () => showMain());
+  buildTrayMenu();
+}
+
+function showMain() {
+  if (!mainWin) createMainWindow();
+  if (!serverReady) { mainWin.show(); return; }
+  if (mainWin.webContents.getURL() !== `http://127.0.0.1:${PORT}/`) {
+    mainWin.loadURL(`http://127.0.0.1:${PORT}/`);
+  }
+  mainWin.show();
+  mainWin.focus();
+}
+
+// --- Сповіщення про події (без віджета: головний процес слухає SSE) -------
+// Раніше тости показував віджет; тепер головний процес сам підписаний на
+// /api/events і показує Windows-сповіщення про події ВСІХ областей і черг.
+const EVENT_ICON_NOTIFY = { schedule: '🔄', schedule_tomorrow: '📅', emergency: '🚨', reminder: '💡' };
+let eventNotifyAbort = null;
+let eventNotifyStarted = false;
+const seenEventIds = new Set();
+// Спливаючі сповіщення Windows (тости) вимкнено за запитом: усі події й так
+// осідають в «Історії змін» дашборда. Щоб повернути тости — true.
+const SHOW_NOTIFY_POPUPS = false;
+function notifyBodyForEvent(data) {
+  const text = String(data.text || '').trim();
+  if (data.kind === 'reminder') return text;
+  const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+  const body = (lines.length > 1 && /^🏘/.test(lines[0]) ? lines.slice(1) : lines).join('\n');
+  return body || String(data.title || '');
+}
+function showEventNotification(data) {
+  if (!SHOW_NOTIFY_POPUPS) return;
+  try {
+    if (!Notification.isSupported()) return;
+    const icon = EVENT_ICON_NOTIFY[data.kind] || 'ℹ️';
+    const n = new Notification({
+      title: `${icon} ${data.title || 'Подія'}`.trim().slice(0, 120),
+      body: notifyBodyForEvent(data).slice(0, 400),
+    });
+    n.on('click', () => { showMain(); });
+    n.show();
+  } catch {}
+}
+async function eventNotifyLoop() {
+  let delay = 2000;
+  while (!quitting) {
+    try {
+      const ctrl = new AbortController();
+      eventNotifyAbort = ctrl;
+      const res = await fetch(`http://127.0.0.1:${PORT}/api/events`, { signal: ctrl.signal });
+      if (!res.ok || !res.body) throw new Error(`events ${res.status}`);
+      delay = 2000;
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = '';
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        let idx;
+        while ((idx = buf.indexOf('\n\n')) >= 0) {
+          const chunk = buf.slice(0, idx);
+          buf = buf.slice(idx + 2);
+          const dataLine = chunk.split('\n').find((l) => l.startsWith('data:'));
+          if (!dataLine) continue;
+          let data;
+          try { data = JSON.parse(dataLine.slice(5).trim()); } catch { continue; }
+          if (!data || !data.kind || data.kind === 'hello') continue;
+          const key = data.id != null ? String(data.id) : `${data.kind}|${data.at}|${data.title}`;
+          if (seenEventIds.has(key)) continue;
+          seenEventIds.add(key);
+          if (seenEventIds.size > 600) seenEventIds.clear();
+          showEventNotification(data);
+        }
+      }
+    } catch {}
+    if (quitting) break;
+    await new Promise((r) => setTimeout(r, delay));
+    delay = Math.min(30000, delay * 2);
+  }
+  eventNotifyStarted = false;
+}
+function startEventNotify() {
+  // Тости вимкнено — окреме SSE-з'єднання лише для них більше не потрібне.
+  if (!SHOW_NOTIFY_POPUPS) return;
+  if (eventNotifyStarted) return;
+  eventNotifyStarted = true;
+  eventNotifyLoop().catch(() => { eventNotifyStarted = false; });
+}
+
+// --- Оновлення з GitHub ------------------------------------------------------
+// Застосунок сам перевіряє останній реліз на GitHub (без токена, публічний
+// API). Коли з'являється новіша версія, дашборд показує ретро-банер
+// «Доступна нова версія» з кнопкою «Оновити» (стан їде в рендерер через
+// preload-міст window.svitloUpdate); завантаження інсталятора в
+// %APPDATA%\svitlo-win\updates\ і прогрес — на повноекранному ретро-екрані
+// встановлення в самому застосунку, без системних діалогів. Після
+// завантаження головний процес запускає інсталятор і виходить; NSIS
+// (runAfterFinish у package.json) сам відкриває вже нову версію застосунку.
+// Тиха перевірка при старті й далі кожні 4 год: лише стан/сповіщення,
+// завантаження — тільки після натискання «Оновити».
+const GITHUB_REPO = 'zasadiuk95alex-ui/SvitloDASH';
+// SVITLO_UPDATE_URL — необов'язкове перевизначення для локального тестування.
+const GITHUB_LATEST_URL = process.env.SVITLO_UPDATE_URL || `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
+const GITHUB_RELEASES_URL = `https://github.com/${GITHUB_REPO}/releases/latest`;
+const TRAY_TOOLTIP = 'Svitlo 2.3 — Без світла';
+const UPDATES_DIR = () => path.join(userData, 'updates');
+// Єдине джерело правди про оновлення для рендерера, трея і тостів:
+// status: idle | checking | available | downloading | installing |
+//         manual (завантажено, встановити вручну — не-Windows) |
+//         uptodate | error. progress: 0..100, -1 — розмір невідомий.
+let updateState = {
+  status: 'idle', current: VERSION, latest: null, name: null, sizeMb: 0,
+  progress: -1, downloaded: 0, total: 0, error: null,
+  manual: false, suppressed: false,
+};
+let pendingRelease = null; // { latest, asset } останньої перевірки з новою версією
+let updateCheckInFlight = false;
+let updateInstallInFlight = false;
+let trayUpdateLabel = '';
+
+function dashboardReady() {
+  return !!(mainWin && !mainWin.isDestroyed() && serverReady
+    && mainWin.webContents.getURL().startsWith(`http://127.0.0.1:${PORT}`));
+}
+function broadcastUpdateState() {
+  if (mainWin && !mainWin.isDestroyed() && !mainWin.webContents.isDestroyed()) {
+    mainWin.webContents.send('update:state', updateState);
+  }
+}
+function setUpdateState(patch) {
+  updateState = { ...updateState, ...patch, current: VERSION };
+  broadcastUpdateState();
+  // Трей перебудовуємо лише коли змінилася підписна частина пункту меню
+  // (прогрес завантаження в тултіп — окремо, меню на кожен % не чіпаємо).
+  const key = `${updateState.status}|${updateState.latest || ''}|${updateState.suppressed ? 1 : 0}`;
+  if (tray && key !== trayUpdateLabel) {
+    trayUpdateLabel = key;
+    try { buildTrayMenu(); } catch {}
+  }
+  if (updateState.status === 'available' && updateState.latest && !updateState.suppressed) {
+    try { tray && tray.setToolTip(`Svitlo 2.3 — доступне оновлення ${updateState.latest}`); } catch {}
+  }
+}
+
+function parseVersionParts(v) {
+  return String(v || '').trim().replace(/^v/i, '').split('.')
+    .map((p) => { const n = parseInt(p, 10); return Number.isFinite(n) ? n : 0; });
+}
+function isNewerVersion(latest, current) {
+  const a = parseVersionParts(latest), b = parseVersionParts(current);
+  const len = Math.max(a.length, b.length, 3);
+  for (let i = 0; i < len; i++) {
+    const d = (a[i] || 0) - (b[i] || 0);
+    if (d !== 0) return d > 0;
+  }
+  return false;
+}
+function findUpdateAsset(release) {
+  const assets = release && Array.isArray(release.assets) ? release.assets : [];
+  const byName = (re) => assets.find((a) => re.test(a.name || '')) || null;
+  if (process.platform === 'darwin') return byName(/\.dmg$/i) || byName(/\.zip$/i);
+  // Windows: спершу Setup-інсталятор (оновлює встановлену копію), далі будь-який .exe.
+  return byName(/setup.*\.exe$/i) || byName(/\.exe$/i);
+}
+async function downloadToFile(url, dest, onProgress) {
+  const res = await fetch(url, {
+    headers: { 'User-Agent': 'SvitloDash-Updater' },
+    signal: AbortSignal.timeout(1800000), // 30 хв на весь файл, повільні канали
+  });
+  if (!res.ok || !res.body) throw new Error(`завантаження -> HTTP ${res.status}`);
+  // fetch сам розпаковує gzip: content-length тоді — стиснутий розмір і з
+  // отриманими байтами не збігається. Прогрес/звірку робимо лише без стиснення
+  // (релізні .exe GitHub віддає як є); фінальну звірку робить caller за asset.size.
+  const encoding = (res.headers.get('content-encoding') || '').toLowerCase();
+  const total = (!encoding || encoding === 'identity') ? (Number(res.headers.get('content-length')) || 0) : 0;
+  const ws = fs.createWriteStream(dest);
+  const reader = res.body.getReader();
+  let received = 0;
+  let lastPct = -1;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      received += value.byteLength;
+      if (!ws.write(Buffer.from(value))) await new Promise((r) => ws.once('drain', r));
+      if (total && onProgress) {
+        const pct = Math.min(100, Math.floor((received / total) * 100));
+        if (pct !== lastPct) { lastPct = pct; onProgress(pct, received, total); }
+      } else if (onProgress && received % (8 * 1048576) < value.byteLength) {
+        // Розмір невідомий: рідко звітуємо байтами, щоб екран прогресу
+        // узагалі рухався (псевдо-відсоток рендерер малює індетерміновано).
+        onProgress(-1, received, total);
+      }
+    }
+    await new Promise((resolve, reject) => { ws.once('error', reject); ws.end(resolve); });
+  } catch (e) {
+    try { ws.destroy(); } catch {}
+    await fsp.unlink(dest).catch(() => {});
+    throw e;
+  }
+  if (total && received !== total) {
+    await fsp.unlink(dest).catch(() => {});
+    throw new Error(`завантажено ${received} з ${total} байт`);
+  }
+  return received;
+}
+async function fetchLatestRelease() {
+  const res = await fetch(GITHUB_LATEST_URL, {
+    headers: { 'User-Agent': 'SvitloDash-Updater', Accept: 'application/vnd.github+json' },
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!res.ok) throw new Error(`GitHub -> HTTP ${res.status}`);
+  return res.json();
+}
+// Системний тост — лише коли вікно сховане в трей: користувач перед екраном
+// бачить ретро-банер у самому дашборді (broadcastUpdateState), дублювати
+// двома сповіщеннями не треба.
+function notifyUpdateAvailable(latest) {
+  try {
+    if (mainWin && !mainWin.isDestroyed() && mainWin.isVisible()) return;
+    if (!Notification.isSupported()) return;
+    const n = new Notification({
+      title: 'Доступне оновлення Svitlo',
+      body: `Версія ${latest}. Натисніть, щоб відкрити застосунок і встановити оновлення.`,
+    });
+    n.on('click', () => { showMain(); broadcastUpdateState(); });
+    n.show();
+  } catch {}
+}
+// Інсталятор не може перезаписати запущений exe: стартуємо його окремим
+// процесом із затримкою — уже після того, як застосунок вийде. Відкрившись,
+// NSIS по фініші сам запускає встановлену копію (runAfterFinish у
+// package.json) — так користувач одразу бачить уже нову версію застосунку.
+function installDownloadedUpdate(exePath) {
+  if (process.platform === 'win32' && /\.exe$/i.test(exePath)) {
+    const psPath = exePath.replace(/'/g, "''");
+    try {
+      spawn('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command',
+        `Start-Sleep -Seconds 2; Start-Process -FilePath '${psPath}'`],
+        { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+    } catch {}
+    quitting = true;
+    app.quit();
+    return;
+  }
+  shell.openPath(path.dirname(exePath)).catch(() => {});
+}
+// Перевірка: лише оновлює стан (і, відповідно, ретро-банер у дашборді).
+// Системні діалоги лишилися тільки як запасний шлях, коли дашборд іще не
+// готовий показати банер (вікно на екрані завантаження) і перевірку
+// запустили вручну з трея.
+async function checkForGitHubUpdate({ interactive = false } = {}) {
+  if (updateCheckInFlight) return updateState;
+  updateCheckInFlight = true;
+  const manual = interactive;
+  try {
+    if (manual && updateState.status !== 'downloading' && updateState.status !== 'installing') {
+      setUpdateState({ status: 'checking', error: null, manual: true });
+    }
+    const release = await fetchLatestRelease();
+    const latest = String(release.tag_name || '').replace(/^v/i, '').trim();
+    if (!latest || !isNewerVersion(latest, VERSION)) {
+      pendingRelease = null;
+      setUpdateState({ status: 'uptodate', latest: null, name: null, error: null, manual, suppressed: false });
+      if (manual && !dashboardReady()) {
+        await dialog.showMessageBox((mainWin && !mainWin.isDestroyed()) ? mainWin : undefined, {
+          type: 'info', title: 'Оновлення з GitHub',
+          message: `Встановлено останню версію (${VERSION}).`, buttons: ['Добре'],
+        }).catch(() => {});
+      }
+      return updateState;
+    }
+    const asset = findUpdateAsset(release);
+    pendingRelease = { latest, asset };
+    // «Пізніше» на банері: тихо не нагадуємо про цю саму версію, доки
+    // користувач сам не перевірить оновлення вручну.
+    const suppressed = !manual && prefs.dismissedUpdateVersion === latest;
+    setUpdateState({
+      status: 'available', latest,
+      name: asset ? asset.name : null,
+      sizeMb: asset && asset.size ? asset.size / 1048576 : 0,
+      progress: -1, error: null, manual, suppressed,
+    });
+    if (!suppressed) notifyUpdateAvailable(latest);
+    return updateState;
+  } catch (e) {
+    const message = `Не вдалося перевірити оновлення: ${e && e.message || e}`;
+    setUpdateState({ status: 'error', error: message, manual });
+    if (manual && !dashboardReady()) {
+      const { response } = await dialog.showMessageBox((mainWin && !mainWin.isDestroyed()) ? mainWin : undefined, {
+        type: 'error', title: 'Оновлення з GitHub', message,
+        buttons: ['Відкрити GitHub Releases', 'Закрити'], defaultId: 1, cancelId: 1,
+      }).catch(() => ({ response: 1 }));
+      if (response === 0) shell.openExternal(GITHUB_RELEASES_URL).catch(() => {});
+    }
+    return updateState;
+  } finally {
+    updateCheckInFlight = false;
+  }
+}
+
+// Встановлення за кнопкою «Оновити» на ретро-банері: завантажує інсталятор
+// (стан downloading живить ретро-екран прогресу), перевіряє розмір і
+// в хвилину 'installing' запускає інсталятор та виходить — нова версія
+// відкриється сама (runAfterFinish у NSIS).
+async function installGitHubUpdate() {
+  if (updateInstallInFlight) return updateState;
+  updateInstallInFlight = true;
+  try {
+    if (!pendingRelease) await checkForGitHubUpdate({ interactive: false });
+    const pending = pendingRelease || {};
+    const { latest, asset } = pending;
+    if (!latest || !asset || !asset.browser_download_url) {
+      setUpdateState({
+        status: 'error', latest: latest || null,
+        error: latest
+          ? `Реліз ${latest} знайдено, але в ньому немає інсталятора для цієї платформи.`
+          : 'Немає доступної версії для встановлення.',
+        manual: true,
+      });
+      return updateState;
+    }
+    if (prefs.dismissedUpdateVersion === latest) {
+      delete prefs.dismissedUpdateVersion;
+      savePrefs(prefs);
+    }
+    const updatesDir = UPDATES_DIR();
+    await fsp.mkdir(updatesDir, { recursive: true });
+    const dest = path.join(updatesDir, path.basename(asset.name));
+    const existing = await fsp.stat(dest).catch(() => null);
+    if (existing && asset.size && existing.size === asset.size) {
+      setUpdateState({ status: 'downloading', latest, name: asset.name, progress: 100, downloaded: asset.size, total: asset.size, error: null, suppressed: false });
+    } else {
+      setUpdateState({ status: 'downloading', latest, name: asset.name, progress: 0, downloaded: 0, total: asset.size || 0, error: null, suppressed: false });
+      try { tray && tray.setToolTip(`Svitlo 2.3 — завантажую оновлення ${latest}: 0%`); } catch {}
+      await downloadToFile(asset.browser_download_url, dest, (pct, received, total) => {
+        setUpdateState({ status: 'downloading', latest, progress: pct, downloaded: received || 0, total: total || asset.size || 0 });
+        if (pct >= 0) { try { tray && tray.setToolTip(`Svitlo 2.3 — завантажую оновлення ${latest}: ${pct}%`); } catch {} }
+        if (!dashboardReady()) setLoadingStatus(`Завантажую оновлення ${latest}${pct >= 0 ? `: ${pct}%` : '…'}`);
+      });
+      if (asset.size) {
+        const st = await fsp.stat(dest).catch(() => null);
+        if (!st || st.size !== asset.size) throw new Error(`розмір файлу не збігається з GitHub (${st ? st.size : 0} з ${asset.size} байт)`);
+      }
+    }
+    try { tray && tray.setToolTip(TRAY_TOOLTIP); } catch {}
+    if (process.platform !== 'win32' || !/\.exe$/i.test(dest)) {
+      setUpdateState({ status: 'manual', latest, progress: 100 });
+      shell.openPath(updatesDir).catch(() => {});
+      return updateState;
+    }
+    setUpdateState({ status: 'installing', latest, progress: 100 });
+    // Коротка пауза, щоб ретро-екран «Запускаю встановлення…» встиг
+    // намалюватись, перш ніж застосунок закриється.
+    await new Promise((r) => setTimeout(r, 700));
+    installDownloadedUpdate(dest);
+    return updateState;
+  } catch (e) {
+    try { tray && tray.setToolTip(TRAY_TOOLTIP); } catch {}
+    setUpdateState({ status: 'error', error: `Не вдалося завантажити оновлення: ${e && e.message || e}`, manual: true });
+    return updateState;
+  } finally {
+    updateInstallInFlight = false;
+  }
+}
+
+// IPC для preload-моста window.svitloUpdate (див. preload.js).
+ipcMain.handle('update:get-state', () => updateState);
+ipcMain.handle('update:check', () => checkForGitHubUpdate({ interactive: true }));
+ipcMain.handle('update:install', () => installGitHubUpdate());
+ipcMain.handle('update:dismiss', (_event, version) => {
+  if (version) { prefs.dismissedUpdateVersion = String(version); savePrefs(prefs); }
+  setUpdateState({ suppressed: true, manual: false });
+  return updateState;
+});
+ipcMain.handle('update:open-releases', () => { shell.openExternal(GITHUB_RELEASES_URL).catch(() => {}); });
+ipcMain.handle('update:open-folder', () => { shell.openPath(UPDATES_DIR()).catch(() => {}); });
+
+// --- Життєвий цикл -----------------------------------------------------------------
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => showMain());
+  // macOS: клік по іконці в Dock має показувати вікно (стандарт платформи);
+  // на Windows події activate немає — ця реєстрація там просто не спрацює.
+  app.on('activate', () => showMain());
+  app.whenReady().then(async () => {
+    app.setLoginItemSettings({ openAtLogin: !!prefs.autostart, path: process.execPath });
+    createMainWindow();
+    createTray();
+    // Сповіщення про події всіх областей показує головний процес (SSE);
+    // цикл сам перепідключається і чекатиме сервер, доки він підніметься.
+    startEventNotify();
+    const ok = await startServer(setLoadingStatus);
+    if (ok) {
+      mainWin.loadURL(`http://127.0.0.1:${PORT}/`);
+    } else {
+      setLoadingStatus('Сервер не стартував. Деталі — у server.log. Застосунок сам спробує перезапустити сервер, або перезапустіть застосунок із трея.');
+    }
+    startWatchdog();
+    // Тиха перевірка оновлень на GitHub: без діалогів і без завантаження —
+    // лише ретро-банер у дашборді (і тост, якщо вікно сховане в трей).
+    // Застосунок живе в треї годинами — перевіряємо й далі періодично.
+    const updateTimer = setTimeout(() => {
+      checkForGitHubUpdate({ interactive: false }).catch(() => {});
+    }, 20000);
+    updateTimer.unref?.();
+    const updateRepeat = setInterval(() => {
+      checkForGitHubUpdate({ interactive: false }).catch(() => {});
+    }, 4 * 60 * 60 * 1000);
+    updateRepeat.unref?.();
+  });
+}
+
+// Зупинка сервера — асинхронна (taskkill без блокування циклів): спочатку
+// чекаємо завершення taskkill, і лише потім дозволяємо вихід застосунку,
+// щоб осиротілий Python не тримав порт 5678 для наступного запуску.
+app.on('before-quit', (e) => {
+  quitting = true;
+  if (serverStopped) return;
+  e.preventDefault();
+  try { eventNotifyAbort && eventNotifyAbort.abort(); } catch {}
+  Promise.allSettled([stopServer()]).finally(() => app.quit());
+});
+app.on('quit', () => {
+  if (serverProc && serverProc.exitCode == null) {
+    try { serverProc.kill(); } catch {}
+  }
+});
+app.on('window-all-closed', () => { /* лишаємося в треї */ });
