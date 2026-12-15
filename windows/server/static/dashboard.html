@@ -2416,22 +2416,24 @@ body > header .app-ver{
   display:inline-flex;
   align-items:center;
   margin-left:8px;
-  padding:2px 8px 3px;
-  font:900 12px/1.4 Impact,"Arial Black",sans-serif;
-  letter-spacing:.06em;
+  padding:3px 9px 4px;
+  font:800 14px/1.3 ui-monospace,"Cascadia Mono",Consolas,monospace;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:.04em;
   text-transform:uppercase;
-  color:#bfe9ff;
-  border:1px solid rgba(0,229,255,.45);
+  color:#fff;
+  /* Без блюру й нахилу: інакше цифри розмиваються й читаються гірше. */
+  text-shadow:1px 1px 0 rgba(255,45,149,.45);
+  border:1px solid rgba(0,229,255,.55);
   border-radius:4px;
-  background:linear-gradient(120deg,rgba(255,45,149,.22),rgba(0,229,255,.14));
-  box-shadow:inset 0 0 10px rgba(0,229,255,.14),0 0 10px rgba(255,45,149,.18);
-  transform:skewX(-8deg);
+  background:linear-gradient(120deg,rgba(24,10,32,.88),rgba(4,20,30,.88));
+  box-shadow:inset 0 0 8px rgba(0,229,255,.12),0 0 8px rgba(255,45,149,.15);
   white-space:nowrap;
   user-select:none;
 }
 body > header .app-ver[hidden]{ display:none !important; }
 @media (max-width:880px){
-  body > header .app-ver{ font-size:11px; padding:1px 6px 2px; margin-left:6px; }
+  body > header .app-ver{ font-size:12px; padding:2px 7px 3px; margin-left:6px; }
 }
 body > header .ny-hat{ width:30px; height:26px; filter:drop-shadow(0 0 8px rgba(255,45,149,.65)); }
 /* Кнопки — HUD-чіпи */
