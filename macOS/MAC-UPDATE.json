@@ -1,0 +1,339 @@
+{
+  "app": "SVITLO DASHA",
+  "platform": "darwin",
+  "version": "1.0.13",
+  "exportedAt": "2026-12-15T17:25:09.831Z",
+  "source": "windows-pc (scripts/export-mac-update.mjs)",
+  "files": [
+    {
+      "path": "build/icon.icns",
+      "size": 266540,
+      "sha256": "74731f8b74b82eec22234a5fa0eb76b7256fd3b5747eeb872992e1a9da3de252"
+    },
+    {
+      "path": "build/icon.png",
+      "size": 133258,
+      "sha256": "b275990cb7f138c58f7757ae74ca0f6433be49fbd5c2c465f3d132539ec11e55"
+    },
+    {
+      "path": "loading.html",
+      "size": 2318,
+      "sha256": "f9aa3acab645232d60149e42310087bcfcd376de6f46bb411b960cd4e1c7062a"
+    },
+    {
+      "path": "main.js",
+      "size": 64016,
+      "sha256": "fa88048155ac57ce2b57771badbb904d74dc2030fd7f8653362cad8ddefd67ed"
+    },
+    {
+      "path": "package.json",
+      "size": 3017,
+      "sha256": "33995cac14890ceeaa5298736df0dff7728e412692be9bcc88a7aab5b78a786f"
+    },
+    {
+      "path": "preload.js",
+      "size": 2080,
+      "sha256": "67ae133484afcc7eba910a070e7f66a7a41e5c1db3cdfdfcdc5d1286f5929bc5"
+    },
+    {
+      "path": "scripts/apply-mac-update.sh",
+      "size": 6777,
+      "sha256": "a0b3345c76a10f33c1b6003032b283e6bf0eff25901c0acb68f3a03d23122300"
+    },
+    {
+      "path": "scripts/build-mac.sh",
+      "size": 8763,
+      "sha256": "dd1bd440d2cabc04fe9b9361e9d4697f88208e2f3292d444bf988c7223465e05"
+    },
+    {
+      "path": "scripts/make-icns.mjs",
+      "size": 2461,
+      "sha256": "879ec455f19a0cd91c8fa09c9b872bdad4cd9c2990f6401fe852175f12f68010"
+    },
+    {
+      "path": "server/app/__init__.py",
+      "size": 33,
+      "sha256": "2eafe0b423d6a6fbe3bc43c6c417d3e90a1d032221ccfbf789721d132caf575a"
+    },
+    {
+      "path": "server/app/config.py",
+      "size": 4765,
+      "sha256": "855748302e81922baae755dfe5784588ae9e9086ec411fda61b2ab8c6f85f2dc"
+    },
+    {
+      "path": "server/app/db.py",
+      "size": 15524,
+      "sha256": "807066055bdfc681896546dcdf030807e412d40b9f624745ff5ab41c59535409"
+    },
+    {
+      "path": "server/app/events.py",
+      "size": 4874,
+      "sha256": "32c41e8f468be8f03fa4e8d55d7a3fb98a92372bf59566fd451bdb509347582c"
+    },
+    {
+      "path": "server/app/firebase_sync.py",
+      "size": 4236,
+      "sha256": "b6af5bca355bf19a835e849d98232e234a4d346f9c5948d25f155a96c3865b33"
+    },
+    {
+      "path": "server/app/main.py",
+      "size": 32516,
+      "sha256": "928ba5b50b1a3498f61d05695485589c3340fb68daacf7f10bafb667c7c32027"
+    },
+    {
+      "path": "server/app/services.py",
+      "size": 64004,
+      "sha256": "da89868e9af3a5595143c5d550ff7b36ace67915a8bf6758ed987df4fc517ee4"
+    },
+    {
+      "path": "server/bezsvitla_api.py",
+      "size": 69204,
+      "sha256": "c1220f70e2835cf9d2ea3d104936b330323fce183958c7d409b9e18b5c012089"
+    },
+    {
+      "path": "server/data/queue_labels.json",
+      "size": 231,
+      "sha256": "7ac985910567d93be75622a5410b0145b60866af5dea2f454fa92d10ce718f0f"
+    },
+    {
+      "path": "server/data/seed/kyiv_region_custom.json",
+      "size": 3134,
+      "sha256": "25de485ec5c6961786bca0afe374f0949799ee5b4f1911915039dfd37d23c1b9"
+    },
+    {
+      "path": "server/data/seed/schedules.alerts.json",
+      "size": 34604,
+      "sha256": "6bda38803ef9d6bb8d78df5aec17698c88bf7ef2d1326ec14b5197258d3ad661"
+    },
+    {
+      "path": "server/data/seed/schedules.alertsq.json",
+      "size": 263867,
+      "sha256": "80d07fd1691ef4bf5089d26f29e95b8f40f95b938b2d879fe99d6d92ddd030d3"
+    },
+    {
+      "path": "server/data/seed/schedules.alertsq.tomorrow.json",
+      "size": 2797,
+      "sha256": "3ec432e4c07fe34bc116b72a7a350072278c1b2acf1e1566552b2b32487ca99e"
+    },
+    {
+      "path": "server/data/seed/schedules.cek.json",
+      "size": 6304,
+      "sha256": "b21fe8be91f6f1a2838f5edebc466201cd162b6a3267feb26fd8746018baea95"
+    },
+    {
+      "path": "server/data/seed/schedules.json",
+      "size": 183854,
+      "sha256": "3fb4b63a1baef7aa213e6bb742ee85331eb573a2f36ece7c7bf2b452b674710e"
+    },
+    {
+      "path": "server/data/seed/schedules.prev.json",
+      "size": 17995,
+      "sha256": "928c2d643ce04a43f16880026fdca807782ea19be261235c757b0ca56a13cc5f"
+    },
+    {
+      "path": "server/data/seed/schedules.tomorrow.json",
+      "size": 17995,
+      "sha256": "47020dd0f8ab553f953daac1f281b17bcd89db42baf5158ce6d188af6e8131d1"
+    },
+    {
+      "path": "server/data/seed/schedules.yasno.json",
+      "size": 81681,
+      "sha256": "e937373a2445ed15b08d3ef1ddf1979dac75003ef1eb9a36e123e616fe422709"
+    },
+    {
+      "path": "server/emergency_api.py",
+      "size": 17709,
+      "sha256": "ee3dcf8b65cbea3baf42d04125b532c33dde9194bf2e8a18d17bc0c74ea31196"
+    },
+    {
+      "path": "server/requirements.txt",
+      "size": 66,
+      "sha256": "8bf84233dab6c0d4dd1207940bda26a61c872c4c3d48d322c15fa48f708f4ea6"
+    },
+    {
+      "path": "server/static/Grand-Theft-Auto-VI-Logo-PNG-Cutout.png",
+      "size": 177900,
+      "sha256": "c44878dfb66375961e0f6e5b454431e2fb51d83b0e5f0bed76e4de19bf087a12"
+    },
+    {
+      "path": "server/static/dashboard.html",
+      "size": 764158,
+      "sha256": "b078e047a1b22aa4a9f1c29d81dfb19d46d7bea97f1bd837d53d5fa8cf164965"
+    },
+    {
+      "path": "server/static/fonts/LICENSE.txt",
+      "size": 18656,
+      "sha256": "9e5f1b3c610b9c2da5c313bf81d577a7d1acec686bdb0384edefa6df0f90cd94"
+    },
+    {
+      "path": "server/static/fonts/e-Ukraine-Bold.woff2",
+      "size": 37736,
+      "sha256": "219b18d984ca5441862fd880ddb8d97e929f4293e5bf8a930dc7a2a157d2c516"
+    },
+    {
+      "path": "server/static/fonts/e-Ukraine-Light.woff2",
+      "size": 37288,
+      "sha256": "4ef58558009fedfc2b822ac0d27f60e70359bfc99883f4f76ebd7678d7777a5f"
+    },
+    {
+      "path": "server/static/fonts/e-Ukraine-Medium.woff2",
+      "size": 38652,
+      "sha256": "458b03e6488cde98545552fe228b96ea9e366ffd421bed69124a6e966422599d"
+    },
+    {
+      "path": "server/static/fonts/e-Ukraine-Regular.woff2",
+      "size": 37896,
+      "sha256": "b1a3dead92f6c9d96451f1bb9a7693b4d1593098b1fd5d3e39d72a2852833a4b"
+    },
+    {
+      "path": "server/static/gerby/avtonomna-respublika-krym.png",
+      "size": 13650,
+      "sha256": "d421eea2d8e2d3da338402f366e8dbf3d3eafe7aea590b84d58d6152ce849caa"
+    },
+    {
+      "path": "server/static/gerby/cherkaska-oblast.png",
+      "size": 14323,
+      "sha256": "ab05de396bfdec24a5f13705112c3439526bbc844dba42f5986472774fb50c14"
+    },
+    {
+      "path": "server/static/gerby/chernihivska-oblast.png",
+      "size": 10074,
+      "sha256": "6c0ae21ca4b2f534d8f5861049024005ae5fdba32443656b68a005372a0664da"
+    },
+    {
+      "path": "server/static/gerby/chernivetska-oblast.png",
+      "size": 16823,
+      "sha256": "c017d691a93e0e73d91cd6141ce1fc0bcf5ce8a475bda48c952e0092c65df29e"
+    },
+    {
+      "path": "server/static/gerby/dnipropetrovska-oblast.png",
+      "size": 18518,
+      "sha256": "8dd5a549bcf2a230cd660f019806a13995895a18e64d31b1443f25b57e08576c"
+    },
+    {
+      "path": "server/static/gerby/donetska-oblast.png",
+      "size": 15622,
+      "sha256": "33f62fe3c6f3b01f6184388f9d66a056b233aa20414e555f2cbdd35b371f3ab8"
+    },
+    {
+      "path": "server/static/gerby/ivano-frankivska-oblast.png",
+      "size": 16726,
+      "sha256": "892547be8705d287bfe39766a37e1085ec39a1261f26e7955875427a827dac2a"
+    },
+    {
+      "path": "server/static/gerby/kharkivska-oblast.png",
+      "size": 17306,
+      "sha256": "164e125e5febb895405da99de12e8d9114ebc28d0d82e03d544c152355957193"
+    },
+    {
+      "path": "server/static/gerby/khersonska-oblast.png",
+      "size": 15064,
+      "sha256": "7c4e9ec9c198c631341dee020832f2877671740df6f52c62733d9209b8af780c"
+    },
+    {
+      "path": "server/static/gerby/khmelnytska-oblast.png",
+      "size": 13411,
+      "sha256": "c033afe8722eeabf1f99eb16778a5294442c5facb9cb65ee8bd413d8c5589715"
+    },
+    {
+      "path": "server/static/gerby/kirovohradska-oblast.png",
+      "size": 15513,
+      "sha256": "99c1a7dcfcf2e6aeca3e7d893d37e000541c557988522b757357a08a328b9217"
+    },
+    {
+      "path": "server/static/gerby/kyiv.png",
+      "size": 11781,
+      "sha256": "8ed150862d1045402dde27cd55e8c204e84f1d937a345fa1f51662f390fa2c60"
+    },
+    {
+      "path": "server/static/gerby/kyivska-oblast.png",
+      "size": 14338,
+      "sha256": "747aedf3d38db9d189f75879ba24fa37892f5e12a9d5afb43a27c6aed7ff87e8"
+    },
+    {
+      "path": "server/static/gerby/luhanska-oblast.png",
+      "size": 20519,
+      "sha256": "3a8576306874c01aa14fdfcb84826f583a39f9a05061c510f1ba25a917babc09"
+    },
+    {
+      "path": "server/static/gerby/lvivska-oblast.png",
+      "size": 13787,
+      "sha256": "0ec07f6f5dbe0ae96d5deaef988cd91696d3f7ebdbcf70a300332020b5389ab4"
+    },
+    {
+      "path": "server/static/gerby/mykolaivska-oblast.png",
+      "size": 12455,
+      "sha256": "67ac89cf799fbd11a3cb3843c0e9d92d71aad57837c3c3ae0ea8f46896a8a7e2"
+    },
+    {
+      "path": "server/static/gerby/odeska-oblast.png",
+      "size": 15779,
+      "sha256": "bde396420521544a54ded7a32671c00eb2611093db63c290625c307e87cafd10"
+    },
+    {
+      "path": "server/static/gerby/poltavska-oblast.png",
+      "size": 12175,
+      "sha256": "5bace38a4e9160f93e0ed654f274e3ad138ebaeab8b227783750ec9467ee4f48"
+    },
+    {
+      "path": "server/static/gerby/rivnenska-oblast.png",
+      "size": 10272,
+      "sha256": "fe369f33333b6881cb1b157af4bebf526e0833c4c1e6dcb2f9015795c7abd06f"
+    },
+    {
+      "path": "server/static/gerby/sumska-oblast.png",
+      "size": 5675,
+      "sha256": "922d45c7eb8df33b0b819afc1d6678b883aed7181b998887d468be8960f1463d"
+    },
+    {
+      "path": "server/static/gerby/ternopilska-oblast.png",
+      "size": 13537,
+      "sha256": "51bc85e46a307d1c6cc766308f229a291df5ea9a794d85c78633878bb906b372"
+    },
+    {
+      "path": "server/static/gerby/vinnytska-oblast.png",
+      "size": 11331,
+      "sha256": "5e69d5a0875d1f433ab0a50ef00196d9c78eb86e4ea820bfe314db13e94f7465"
+    },
+    {
+      "path": "server/static/gerby/volynska-oblast.png",
+      "size": 2468,
+      "sha256": "065a5bbce1cfc2df8d5419b764e63a732bb47779412ad7cc7c2831a69ba0b1c9"
+    },
+    {
+      "path": "server/static/gerby/zakarpatska-oblast.png",
+      "size": 6333,
+      "sha256": "fe9e944c95cd7cd058eddaf8a770c0040ad318f330959869525552ba3380a2fd"
+    },
+    {
+      "path": "server/static/gerby/zaporizka-oblast.png",
+      "size": 15696,
+      "sha256": "8b0929b6a80c7d1a85b70f9814a73b9668e639352985e9cfb1dd2418472194d6"
+    },
+    {
+      "path": "server/static/gerby/zhytomyrska-oblast.png",
+      "size": 17700,
+      "sha256": "f754cff3e9ce947a6431710d12e2f37e3a332a39429a7ad0eb664581a584c425"
+    },
+    {
+      "path": "server/static/icon.svg",
+      "size": 2062,
+      "sha256": "1ee8473466ac7cccb70e55c10ad5821a0c069c3f9ae818ad5158f49e7e6374a1"
+    },
+    {
+      "path": "server/static/manifest.webmanifest",
+      "size": 703,
+      "sha256": "2178b959fb33311567e3e7c9c9dc51d5d271368f32af2b93b118e8d28fc24407"
+    },
+    {
+      "path": "server/static/sw.js",
+      "size": 1534,
+      "sha256": "4a50c97ef2f077d137011c4ff243f89058d6c1d65d7c603674879576f2e86316"
+    },
+    {
+      "path": "server/telegram_gpv.py",
+      "size": 23836,
+      "sha256": "870594ee729fbfe484820a53fa844692fd1ee8302a65c01a825ac190c32a02c2"
+    }
+  ]
+}

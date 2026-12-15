@@ -6,7 +6,7 @@
 //   npm run mac:export -- --with-python            # + Mac-Python у ZIP (Mac офлайн)
 //   npm run mac:export -- --with-python --python-arch=arm64
 //
-// Результат: dist-mac\Svitlo-2.3-mac-v<версія>.zip
+// Результат: dist-mac\SVITLO-DASHA-mac-v<версія>.zip
 // На Mac: розпакувати → ./scripts/build-mac.sh (перше збирання .app/.dmg)
 //         або ./scripts/apply-mac-update.sh (live-оновлення встановленого застосунку).
 //
@@ -35,7 +35,7 @@ function opt(name) {
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const version = opt('version') || pkg.version;
-const stageName = `Svitlo-2.3-mac-v${version}`;
+const stageName = `SVITLO-DASHA-mac-v${version}`;
 const distMac = path.join(root, 'dist-mac');
 const stageDir = path.join(distMac, stageName);
 const zipPath = path.join(distMac, `${stageName}.zip`);
@@ -164,6 +164,7 @@ if (fb && fb[1] !== version) {
 }
 copyInto(path.join(root, 'main.js'), 'main.js', () => mainJs);
 copyInto(path.join(root, 'loading.html'), 'loading.html');
+if (fs.existsSync(path.join(root, 'preload.js'))) copyInto(path.join(root, 'preload.js'), 'preload.js');
 copyInto(path.join(root, 'package.json'), 'package.json');
 copyInto(path.join(root, 'build', 'icon.png'), path.join('build', 'icon.png'));
 
@@ -245,8 +246,8 @@ Windows-специфіка (python.exe, vendor під cp311/win) сюди НЕ �
 Mac-Python і Mac-вендор поставить скрипт збирання.
 
 ПЕРШЕ встановлення / повна перезбірка .app:
-  1) Розпакуйте ZIP (подвійний клік або: unzip Svitlo-2.3-mac-v${version}.zip)
-  2) cd Svitlo-2.3-mac-v${version}
+  1) Розпакуйте ZIP (подвійний клік або: unzip SVITLO-DASHA-mac-v${version}.zip)
+  2) cd SVITLO-DASHA-mac-v${version}
   3) ./scripts/build-mac.sh
      → dist/*.dmg і dist/*.zip (arm64 + x64). Застосунок не підписано
        нотарізацією, тому перший запуск: правий клік → «Відкрити»

@@ -23,7 +23,7 @@
 //   6. scripts/publish-release.mjs — GitHub-реліз v<версія> з інсталятором.
 //   7. scripts/open-winget-pr.mjs — PR (або оновлення наявного з --update-pr).
 //
-// Опції: --bump patch|minor|major, --version X.Y.Z, --skip-build, --skip-git,
+// Опції: --bump patch|minor|major, --version X.Y.Z, --skip-build, --skip-git, --skip-mac,
 //        --skip-publish, --skip-winget, --update-pr <номер>, --dry-run.
 //
 // --dry-run нічого не пише й не виконує мутаційних команд — лише показує план.
@@ -49,6 +49,7 @@ const skipBuild = hasFlag('skip-build');
 const skipGit = hasFlag('skip-git');
 const skipPublish = hasFlag('skip-publish');
 const skipWinget = hasFlag('skip-winget');
+const skipMac = hasFlag('skip-mac');
 const SEMVER_RE = /^\d+\.\d+\.\d+$/;
 
 function parseVer(v) { return String(v).split('.').map((n) => parseInt(n, 10) || 0); }
@@ -200,6 +201,43 @@ if (skipBuild) {
   if (!fs.existsSync(installer) && !dryRun) throw new Error(`Після збірки немає інсталятора: ${installer}`);
 }
 
+// --- 3b. Mac-пакет: експорт + синхронізація папки macOS/ -------------------------
+// Windows-реліз одночасно оновлює Mac: експортуємо пакет тієї самої версії
+// (scripts/export-mac-update.mjs), кладемо його в репозиторій як macOS/
+// і далі в кроці публікації заливаємо zip‑пакет другим asset'ом у той самий реліз.
+const macStageDir = path.join(root, 'dist-mac', `SVITLO-DASHA-mac-v${target}`);
+const macZip = path.join(root, 'dist-mac', `SVITLO-DASHA-mac-v${target}.zip`);
+const macRepoDir = path.join(gitRoot || path.dirname(root), 'macOS');
+if (skipMac) {
+  console.log('\nMac-пакет пропущено (--skip-mac).');
+} else {
+  run(`Експорт Mac-пакета (v${target})`, process.execPath, [
+    path.join(root, 'scripts', 'export-mac-update.mjs'),
+    '--version', target,
+  ]);
+  if (!dryRun) {
+    if (!fs.existsSync(macStageDir)) throw new Error(`Немає згенерованого Mac-пакета: ${macStageDir}`);
+    if (fs.existsSync(macRepoDir)) {
+      for (const name of fs.readdirSync(macRepoDir)) {
+        if (name === 'README.md') continue; // локальний гід папки не затираємо
+        fs.rmSync(path.join(macRepoDir, name), { recursive: true, force: true });
+      }
+    }
+    const copyTreeSync = (src, dst) => {
+      fs.mkdirSync(dst, { recursive: true });
+      for (const e of fs.readdirSync(src, { withFileTypes: true })) {
+        const s = path.join(src, e.name), d = path.join(dst, e.name);
+        if (e.isDirectory()) copyTreeSync(s, d);
+        else if (e.isFile()) fs.copyFileSync(s, d);
+      }
+    };
+    copyTreeSync(macStageDir, macRepoDir);
+    console.log(`\nmacOS/ синхронізовано з Mac-пакетом v${target}.`);
+  } else {
+    console.log(`\n(dry-run) Експорт Mac-пакета та синхронізація ${macRepoDir} — не виконую.`);
+  }
+}
+
 // --- 4. Winget: хеш/URL/validate --------------------------------------------------
 run('prepare-winget (SHA256/URL у маніфести + winget validate)', 'powershell',
   ['-ExecutionPolicy', 'Bypass', '-File', path.join(root, 'scripts', 'prepare-winget.ps1'), '-Version', target]);
@@ -210,6 +248,9 @@ if (useGit) {
   const addPaths = ['package.json', 'package-lock.json', 'main.js', 'winget']
     .filter((p) => fs.existsSync(path.join(root, p)));
   run('git add (лише файли релізу)', 'git', ['add', '--', ...addPaths]);
+  if (!skipMac && fs.existsSync(path.join(gitRoot, 'macOS'))) {
+    run('git add macOS/', 'git', ['add', '--', 'macOS'], { cwd: gitRoot });
+  }
   const staged = git(['diff', '--cached', '--quiet'], { capture: true });
   if (dryRun) {
     console.log(`\n(dry-run) git commit -m "release: ${tag}", далі push гілки ${gitBranch} і тегу ${tag}.`);
@@ -245,6 +286,16 @@ if (skipPublish) {
     '--asset', installer,
     '--repo', 'zasadiuk95alex-ui/SvitloDASH',
   ]);
+  if (!skipMac) {
+    run(`GitHub release v${target}: Mac-пакет`, process.execPath, [
+      path.join(root, 'scripts', 'publish-release.mjs'),
+      '--tag', `v${target}`,
+      '--title', `SVITLO DASHA ${target}`,
+      '--notes', notes,
+      '--asset', macZip,
+      '--repo', 'zasadiuk95alex-ui/SvitloDASH',
+    ]);
+  }
 }
 
 // --- 7. PR у winget ------------------------------------------------------------------

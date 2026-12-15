@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>SVITLO DASHA — запуск</title>
+<style>
+  html,body{height:100%;margin:0}
+  body{
+    display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px),
+      linear-gradient(160deg, rgba(255,45,149,.16), rgba(0,229,255,.08) 55%, #07070f 100%);
+    color:#fff;font-family:ui-monospace,"SF Mono",Consolas,monospace;letter-spacing:.07em;
+  }
+  .logo{font-size:26px;font-weight:800;text-shadow:2px 2px 0 rgba(255,45,149,.45),-1.5px -1.5px 0 rgba(0,229,255,.35);animation:riseIn .45s cubic-bezier(.22,1,.36,1) .08s both}
+  .logo b{color:#ff2d95}
+  #status{font-size:13px;color:rgba(255,255,255,.75);max-width:520px;text-align:center;line-height:1.5;animation:riseIn .45s cubic-bezier(.22,1,.36,1) .22s both;transition:opacity .25s cubic-bezier(.22,1,.36,1)}
+  .bolt{font-size:40px;color:#ffb020;filter:drop-shadow(2px 2px 0 rgba(255,45,149,.5)) drop-shadow(-2px -2px 0 rgba(0,229,255,.4));animation:pulse 1.6s cubic-bezier(.37,0,.63,1) infinite;will-change:transform,opacity}
+  /* Плавне «дихання»: opacity + дрібний scale на композиті, без layout. */
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(1.07)}}
+  @keyframes riseIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .bar{width:180px;height:4px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;animation:riseIn .45s cubic-bezier(.22,1,.36,1) .3s both}
+  .bar i{display:block;width:38%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#00e5ff,#ff2d95);animation:slide 1.4s cubic-bezier(.37,0,.63,1) infinite alternate;will-change:transform}
+  @keyframes slide{from{transform:translateX(-10%)}to{transform:translateX(175%)}}
+  @media (prefers-reduced-motion: reduce){
+    .bolt,.logo,#status,.bar{animation:none}
+    .bar i{animation:none;transform:none}
+    .bar{display:none}
+  }
+</style>
+</head>
+<body>
+  <div class="bolt">⚡</div>
+  <div class="logo">SVITLO<b>DASH</b></div>
+  <div id="status">Запускаю сервер графіків…</div>
+  <div class="bar" aria-hidden="true"><i></i></div>
+</body>
+</html>

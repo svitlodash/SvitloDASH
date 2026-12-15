@@ -94,14 +94,15 @@ npm run release:all -- --bump patch
 ```text
 SvitloDASH/
 ├── README.md                  ← ви тут
-└── Windows 11/                ← застосунок SVITLO DASHA для Windows
-    ├── main.js                ← Electron-оболонка, трей, оновлення з GitHub
-    ├── preload.js             ← міст оновлень для дашборду
-    ├── server/                ← вбудований Python-сервер і дашборд (static/dashboard.html)
-    ├── resources/python/      ← embeddable Python 3.11 для бандлу
-    ├── scripts/               ← збірка, live-застосування правок, реліз (release-all.mjs)
-    ├── winget/                ← маніфести winget і нотатки до релізів
-    └── README.md              ← детальна інструкція користувача й розробника
+├── Windows 11/                ← застосунок SVITLO DASHA для Windows
+│   ├── main.js                ← Electron-оболонка, трей, оновлення з GitHub
+│   ├── preload.js             ← міст оновлень для дашборду
+│   ├── server/                ← вбудований Python-сервер і дашборд (static/dashboard.html)
+│   ├── resources/python/      ← embeddable Python 3.11 для бандлу
+│   ├── scripts/               ← збірка, live-застосування правок, реліз (release-all.mjs)
+│   ├── winget/                ← маніфести winget і нотатки до релізів
+│   └── README.md              ← детальна інструкція користувача й розробника
+└── macOS/                     ← Mac-проєкт: той самий код і версія (синхронізується при кожному Windows-релізі)
 ```
 
 ## Детальна документація
