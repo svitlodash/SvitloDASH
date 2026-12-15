@@ -45,17 +45,6 @@
 
 ### 🍎 macOS
 
-Той самий код і версія, що й на Windows (Mac-пакет синхронізується автоматично при кожному релізі):
-
-1. Завантажте **`SVITLO-DASHA-mac-v<версія>.zip`** зі сторінки [останнього релізу](https://github.com/zasadiuk95alex-ui/SvitloDASH/releases/latest) і розпакуйте.
-2. У розпакованій папці запустіть `./scripts/build-mac.sh` — скрипт підготує Python, залежності сервера саме під macOS, збере `.app` і `.dmg` (arm64 + x64) та підпише застосунок ad-hoc.
-3. Застосунок не нотарізовано: перший запуск — правий клік по застосунку → «Відкрити» (або `xattr -dr com.apple.quarantine "/Applications/SVITLO DASHA.app"`).
-4. Дані користувача живуть окремо — у `~/Library/Application Support/svitlo-win/`.
-
-Детальна інструкція: [`macOS/README.md`](macOS/README.md).
-
-### 🍎 SvitloDash для macOS (Swift, нативний застосунок)
-
 Готовий файл застосунку — DMG у тому самому релізі (asset **`SvitloDash.dmg`**):
 
 1. Завантажте **`SvitloDash.dmg`** зі сторінки [останнього релізу](https://github.com/zasadiuk95alex-ui/SvitloDASH/releases/latest).
@@ -136,11 +125,6 @@ SvitloDASH/
 │   ├── scripts/               ← збірка, live-застосування правок, реліз (release-all.mjs)
 │   ├── winget/                ← маніфести winget і нотатки до релізів
 │   └── README.md              ← детальна інструкція користувача й розробника
-├── macOS/                     ← Mac-проєкт: той самий код і версія (синхронізується при кожному Windows-релізі)
-│   ├── main.js / preload.js   ← та сама Electron-оболонка, Mac-конфіг у package.json
-│   ├── server/                ← той самий сервер і дашборд (без Windows-vendor)
-│   ├── scripts/               ← build-mac.sh (збірка), apply-mac-update.sh (оновлення)
-│   └── MAC-UPDATE.json        ← версія + SHA256 файлів Mac-пакета
 ├── macOS-swift/               ← нативний Swift-застосунок SvitloDash для macOS (код + сервер + дашборд)
 └── docs/                      ← HTML-сторінка історії версій (GitHub Pages)
 ```

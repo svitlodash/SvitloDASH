@@ -23,7 +23,7 @@
 //   6. scripts/publish-release.mjs — GitHub-реліз v<версія> з інсталятором.
 //   7. scripts/open-winget-pr.mjs — PR (або оновлення наявного з --update-pr).
 //
-// Опції: --bump patch|minor|major, --version X.Y.Z, --skip-build, --skip-git, --skip-mac,
+// Опції: --bump patch|minor|major, --version X.Y.Z, --skip-build, --skip-git, --with-mac (Electron-пакет macOS, вимкнено за замовчуванням),
 //        --skip-publish, --skip-winget, --update-pr <номер>, --dry-run.
 //
 // --dry-run нічого не пише й не виконує мутаційних команд — лише показує план.
@@ -49,7 +49,7 @@ const skipBuild = hasFlag('skip-build');
 const skipGit = hasFlag('skip-git');
 const skipPublish = hasFlag('skip-publish');
 const skipWinget = hasFlag('skip-winget');
-const skipMac = hasFlag('skip-mac');
+const skipMac = !hasFlag('with-mac'); // Electron-пакет macOS прибрано: для Mac лишається нативний Swift (macOS-swift/)
 const SEMVER_RE = /^\d+\.\d+\.\d+$/;
 
 function parseVer(v) { return String(v).split('.').map((n) => parseInt(n, 10) || 0); }
@@ -209,7 +209,7 @@ const macStageDir = path.join(root, 'dist-mac', `SVITLO-DASHA-mac-v${target}`);
 const macZip = path.join(root, 'dist-mac', `SVITLO-DASHA-mac-v${target}.zip`);
 const macRepoDir = path.join(gitRoot || path.dirname(root), 'macOS');
 if (skipMac) {
-  console.log('\nMac-пакет пропущено (--skip-mac).');
+  console.log('\nMac-пакет пропущено (Electron-версію macOS прибрано; для Mac — macOS-swift/).');
 } else {
   run(`Експорт Mac-пакета (v${target})`, process.execPath, [
     path.join(root, 'scripts', 'export-mac-update.mjs'),
