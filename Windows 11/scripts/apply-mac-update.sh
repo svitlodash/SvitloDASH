@@ -4,7 +4,7 @@
 #
 #   ./scripts/apply-mac-update.sh [--no-restart] [ПАПКА_ОНОВЛЕННЯ]
 #
-# ПАПКА_ОНОВЛЕННЯ — розпакований пакет із ПК (Svitlo-2.3-mac-v<версія>/);
+# ПАПКА_ОНОВЛЕННЯ — розпакований пакет із ПК (SVITLO-DASHA-mac-v<версія>/);
 # за замовчуванням — папка цього проєкту (батьківська для scripts/).
 # Застосунок шукається у /Applications/SVITLO DASHA.app (або $SVITLO_APP).
 #
@@ -39,7 +39,7 @@ UPDATE_DIR="$(cd "$UPDATE_DIR" && pwd)"
 APP_PATH="${SVITLO_APP:-/Applications/SVITLO DASHA.app}"
 [ -d "$APP_PATH" ] || APP_PATH="$HOME/Applications/SVITLO DASHA.app"
 [ -d "$APP_PATH" ] || { echo "Помилка: не знайдено застосунок /Applications/SVITLO DASHA.app"; echo "Спочатку зберіть його: ./scripts/build-mac.sh  (або задайте SVITLO_APP=...)"; exit 1; }
-[ -f "$UPDATE_DIR/main.js" ] || { echo "Помилка: у $UPDATE_DIR немає main.js — вкажіть розпаковану папку пакета (Svitlo-2.3-mac-v<версія>)."; exit 1; }
+[ -f "$UPDATE_DIR/main.js" ] || { echo "Помилка: у $UPDATE_DIR немає main.js — вкажіть розпаковану папку пакета (SVITLO-DASHA-mac-v<версія>)."; exit 1; }
 
 RESOURCES="$APP_PATH/Contents/Resources"
 EXEC_BIN="$APP_PATH/Contents/MacOS/SVITLO DASHA"
