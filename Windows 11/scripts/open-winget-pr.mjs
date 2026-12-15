@@ -118,10 +118,10 @@ function buildPrBody(v) {
   return [
     `Новий пакет: **${pkgId}** версії **${v}**.`,
     '',
-    'Svitlo 2.3 — дашборд графіків відключень електроенергії по областях України для Windows 11:',
+    'SVITLO DASHA — дашборд графіків відключень електроенергії по областях України для Windows 11:',
     'графіки на сьогодні й завтра, історія змін, оновлення даних у реальному часі.',
     '',
-    `- Інсталятор: https://github.com/${owner}/SvitloDASH/releases/download/v${v}/Svitlo.2.3.Setup.${v}.exe`,
+    `- Інсталятор: https://github.com/${owner}/SvitloDASH/releases/download/v${v}/SVITLO.DASHA.Setup.${v}.exe`,
     `- Тип: NSIS (nullsoft), Scope: user, тихе встановлення \`/S\``,
     `- Мова: uk-UA`,
     '',

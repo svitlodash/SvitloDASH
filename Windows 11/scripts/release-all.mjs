@@ -83,7 +83,7 @@ if (versionOpt) {
 const bumped = target !== current;
 if (bumped && cmpVer(target, current) < 0) throw new Error(`Цільова версія ${target} менша за поточну ${current} — релізи назад не публікуємо.`);
 
-const installer = path.join(root, 'dist', `Svitlo 2.3 Setup ${target}.exe`);
+const installer = path.join(root, 'dist', `SVITLO DASHA Setup ${target}.exe`);
 const notes = path.join(root, 'winget', `release-notes-${target}.md`);
 const manifestDir = path.join(root, 'winget', 'SvitloDash.Svitlo', target);
 
@@ -240,7 +240,7 @@ if (skipPublish) {
   run(`GitHub release v${target}`, process.execPath, [
     path.join(root, 'scripts', 'publish-release.mjs'),
     '--tag', `v${target}`,
-    '--title', `Svitlo 2.3 ${target}`,
+    '--title', `SVITLO DASHA ${target}`,
     '--notes', notes,
     '--asset', installer,
     '--repo', 'zasadiuk95alex-ui/SvitloDASH',

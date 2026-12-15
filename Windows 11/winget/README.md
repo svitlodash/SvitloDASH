@@ -1,4 +1,4 @@
-# Публікація Svitlo 2.3 у winget
+# Публікація SVITLO DASHA у winget
 
 Тут лежать готові маніфести для `SvitloDash.Svitlo` версії `1.0.5`.
 
@@ -34,7 +34,7 @@
 не покаже і оновлень через UniGetUI не буде. Після мержу:
 
 ```powershell
-winget install --id SvitloDash.Svitlo -e    # або знайти «Svitlo 2.3» в UniGetUI (джерело Winget)
+winget install --id SvitloDash.Svitlo -e    # або знайти «SVITLO DASHA» в UniGetUI (джерело Winget)
 winget upgrade --id SvitloDash.Svitlo
 ```
 

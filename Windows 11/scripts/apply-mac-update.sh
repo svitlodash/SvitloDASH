@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Live-оновлення ВЖЕ ВСТАНОВЛЕНОГО Svitlo 2.3 на macOS — аналог Windows
+# Live-оновлення ВЖЕ ВСТАНОВЛЕНОГО SVITLO DASHA на macOS — аналог Windows
 # scripts/apply-live.ps1: без перезбірки .app і без інсталятора.
 #
 #   ./scripts/apply-mac-update.sh [--no-restart] [ПАПКА_ОНОВЛЕННЯ]
 #
 # ПАПКА_ОНОВЛЕННЯ — розпакований пакет із ПК (Svitlo-2.3-mac-v<версія>/);
 # за замовчуванням — папка цього проєкту (батьківська для scripts/).
-# Застосунок шукається у /Applications/Svitlo 2.3.app (або $SVITLO_APP).
+# Застосунок шукається у /Applications/SVITLO DASHA.app (або $SVITLO_APP).
 #
 # Що робить:
 #   1) Зупиняє застосунок і його Python-сервер (порт 5678).
@@ -36,19 +36,19 @@ done
 [ -n "$UPDATE_DIR" ] || UPDATE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 UPDATE_DIR="$(cd "$UPDATE_DIR" && pwd)"
 
-APP_PATH="${SVITLO_APP:-/Applications/Svitlo 2.3.app}"
-[ -d "$APP_PATH" ] || APP_PATH="$HOME/Applications/Svitlo 2.3.app"
-[ -d "$APP_PATH" ] || { echo "Помилка: не знайдено застосунок /Applications/Svitlo 2.3.app"; echo "Спочатку зберіть його: ./scripts/build-mac.sh  (або задайте SVITLO_APP=...)"; exit 1; }
+APP_PATH="${SVITLO_APP:-/Applications/SVITLO DASHA.app}"
+[ -d "$APP_PATH" ] || APP_PATH="$HOME/Applications/SVITLO DASHA.app"
+[ -d "$APP_PATH" ] || { echo "Помилка: не знайдено застосунок /Applications/SVITLO DASHA.app"; echo "Спочатку зберіть його: ./scripts/build-mac.sh  (або задайте SVITLO_APP=...)"; exit 1; }
 [ -f "$UPDATE_DIR/main.js" ] || { echo "Помилка: у $UPDATE_DIR немає main.js — вкажіть розпаковану папку пакета (Svitlo-2.3-mac-v<версія>)."; exit 1; }
 
 RESOURCES="$APP_PATH/Contents/Resources"
-EXEC_BIN="$APP_PATH/Contents/MacOS/Svitlo 2.3"
+EXEC_BIN="$APP_PATH/Contents/MacOS/SVITLO DASHA"
 
 # userData на Mac: ~/Library/Application Support/svitlo-win (ім'я з package.json "name")
 SUPPORT_DIR="$HOME/Library/Application Support"
 USER_DATA="$SUPPORT_DIR/svitlo-win"
-if [ ! -d "$USER_DATA" ] && [ -d "$SUPPORT_DIR/Svitlo 2.3" ]; then
-  USER_DATA="$SUPPORT_DIR/Svitlo 2.3"
+if [ ! -d "$USER_DATA" ] && [ -d "$SUPPORT_DIR/SVITLO DASHA" ]; then
+  USER_DATA="$SUPPORT_DIR/SVITLO DASHA"
 fi
 LIVE_SERVER_DIR="$USER_DATA/server"
 
@@ -64,13 +64,13 @@ stop_svitlo() {
     local cmdline
     cmdline="$(ps -p "$pid" -o command= 2>/dev/null || true)"
     case "$cmdline" in
-      *"$USER_DATA"*|*"Svitlo 2.3.app"*)
+      *"$USER_DATA"*|*"SVITLO DASHA.app"*)
         echo "Зупиняю Python-сервер (PID $pid)…"
         kill "$pid" 2>/dev/null || true ;;
     esac
   done
-  pkill -f "Svitlo 2.3.app/Contents/MacOS" 2>/dev/null || true
-  osascript -e 'quit app "Svitlo 2.3"' >/dev/null 2>&1 || true
+  pkill -f "SVITLO DASHA.app/Contents/MacOS" 2>/dev/null || true
+  osascript -e 'quit app "SVITLO DASHA"' >/dev/null 2>&1 || true
   # Чекаємо, поки порт 5678 звільниться (max ~10 с).
   for _ in $(seq 1 20); do
     lsof -iTCP:5678 -sTCP:LISTEN >/dev/null 2>&1 || break

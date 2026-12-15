@@ -1,4 +1,4 @@
-# Svitlo 2.3 для Windows 11 (окрема версія)
+# SVITLO DASHA для Windows 11 (окрема версія)
 
 Electron-застосунок: дашборд графіків відключень.
 Працює автономно: всередині бандлу — вбудований Python 3.11 (embeddable)
@@ -19,7 +19,7 @@ Electron-застосунок: дашборд графіків відключе�
 
 ## Перший запуск
 
-1. Запустіть `Svitlo 2.3 Setup 1.0.5.exe` (інсталятор) або `Svitlo 2.3 1.0.5.exe` (portable) — один раз.
+1. Запустіть `SVITLO DASHA Setup 1.0.5.exe` (інсталятор) або `SVITLO DASHA 1.0.5.exe` (portable) — один раз.
 2. Застосунок не підписано цифровим підписом — Windows покаже попередження
    SmartScreen («Докладніше» → «Запустити у будь-якому разі»).
 3. **Перший старт потребує інтернету**: вбудований Python один раз
@@ -155,7 +155,7 @@ unzip Svitlo-2.3-mac-v<версія>.zip && cd Svitlo-2.3-mac-v<версія>
 ```powershell
 cd "Windows 11"
 npm install
-npm run dist        # → dist\Svitlo 2.3 Setup 1.0.5.exe та portable .exe
+npm run dist        # → dist\SVITLO DASHA Setup 1.0.5.exe та portable .exe
 ```
 
 `resources/python/` — embeddable Python 3.11.9 amd64 (з python.org) +

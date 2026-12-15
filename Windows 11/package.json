@@ -1,7 +1,7 @@
 {
   "name": "svitlo-win",
   "version": "1.0.10",
-  "description": "Svitlo 2.3 для Windows 11 — дашборд графіків відключень із віджетом у треї",
+  "description": "SVITLO DASHA для Windows 11 — дашборд графіків відключень із віджетом у треї",
   "main": "main.js",
   "author": "SvitloDash",
   "license": "UNLICENSED",
@@ -30,7 +30,7 @@
   },
   "build": {
     "appId": "ua.svitlo.dashboard",
-    "productName": "Svitlo 2.3",
+    "productName": "SVITLO DASHA",
     "files": [
       "main.js",
       "preload.js",
@@ -111,7 +111,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Svitlo 2.3",
+      "shortcutName": "SVITLO DASHA",
       "runAfterFinish": true
     },
     "directories": {

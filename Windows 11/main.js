@@ -1,4 +1,4 @@
-// Svitlo 2.3 (Windows 11 + macOS, один код і одна версія): Electron-оболонка,
+// SVITLO DASHA (Windows 11 + macOS, один код і одна версія): Electron-оболонка,
 // вбудований Python-сервер, дашборд у вікні (застосунок живе в треї після
 // закриття вікна). Mac-збірка/live-оновлення: scripts/build-mac.sh,
 // scripts/apply-mac-update.sh; пакет для Mac із ПК: scripts/export-mac-update.mjs.
@@ -572,7 +572,7 @@ function buildTrayMenu() {
 function createTray() {
   const img = nativeImage.createFromPath(iconPath()).resize({ width: 32, height: 32 });
   tray = new Tray(img);
-  tray.setToolTip('Svitlo 2.3 — Без світла');
+  tray.setToolTip('SVITLO DASHA — Без світла');
   tray.on('click', () => showMain());
   tray.on('double-click', () => showMain());
   buildTrayMenu();
@@ -681,7 +681,7 @@ const GITHUB_REPO = 'zasadiuk95alex-ui/SvitloDASH';
 // SVITLO_UPDATE_URL — необов'язкове перевизначення для локального тестування.
 const GITHUB_LATEST_URL = process.env.SVITLO_UPDATE_URL || `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
 const GITHUB_RELEASES_URL = `https://github.com/${GITHUB_REPO}/releases/latest`;
-const TRAY_TOOLTIP = 'Svitlo 2.3 — Без світла';
+const TRAY_TOOLTIP = 'SVITLO DASHA — Без світла';
 const UPDATES_DIR = () => path.join(userData, 'updates');
 // Єдине джерело правди про оновлення для рендерера, трея і тостів:
 // status: idle | checking | available | downloading | installing |
@@ -717,7 +717,7 @@ function setUpdateState(patch) {
     try { buildTrayMenu(); } catch {}
   }
   if (updateState.status === 'available' && updateState.latest && !updateState.suppressed) {
-    try { tray && tray.setToolTip(`Svitlo 2.3 — доступне оновлення ${updateState.latest}`); } catch {}
+    try { tray && tray.setToolTip(`SVITLO DASHA — доступне оновлення ${updateState.latest}`); } catch {}
   }
 }
 
@@ -820,8 +820,8 @@ function installDownloadedUpdate(exePath) {
     const procName = exeBase.replace(/\.exe$/i, '').replace(/'/g, "''");
     const logPath = path.join(UPDATES_DIR(), 'install-launch.log').replace(/'/g, "''");
     const perMachine = /Program Files|\\Windows\\/i.test(process.execPath);
-    const localAppExe = path.join(process.env.LOCALAPPDATA || '', 'Programs', 'Svitlo 2.3', exeBase);
-    const pfExe = path.join('C:\\Program Files\\Svitlo 2.3', exeBase);
+    const localAppExe = path.join(process.env.LOCALAPPDATA || '', 'Programs', 'SVITLO DASHA', exeBase);
+    const pfExe = path.join('C:\\Program Files\\SVITLO DASHA', exeBase);
     const inInstallDir = /Program Files|\\Programs\\/.test(process.execPath);
     const rawCandidates = inInstallDir
       ? [process.execPath, localAppExe, pfExe]
@@ -953,10 +953,10 @@ async function installGitHubUpdate() {
       setUpdateState({ status: 'downloading', latest, name: asset.name, progress: 100, downloaded: asset.size, total: asset.size, error: null, suppressed: false });
     } else {
       setUpdateState({ status: 'downloading', latest, name: asset.name, progress: 0, downloaded: 0, total: asset.size || 0, error: null, suppressed: false });
-      try { tray && tray.setToolTip(`Svitlo 2.3 — завантажую оновлення ${latest}: 0%`); } catch {}
+      try { tray && tray.setToolTip(`SVITLO DASHA — завантажую оновлення ${latest}: 0%`); } catch {}
       await downloadToFile(asset.browser_download_url, dest, (pct, received, total) => {
         setUpdateState({ status: 'downloading', latest, progress: pct, downloaded: received || 0, total: total || asset.size || 0 });
-        if (pct >= 0) { try { tray && tray.setToolTip(`Svitlo 2.3 — завантажую оновлення ${latest}: ${pct}%`); } catch {} }
+        if (pct >= 0) { try { tray && tray.setToolTip(`SVITLO DASHA — завантажую оновлення ${latest}: ${pct}%`); } catch {} }
         if (!dashboardReady()) setLoadingStatus(`Завантажую оновлення ${latest}${pct >= 0 ? `: ${pct}%` : '…'}`);
       });
       if (asset.size) {

@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
   Застосовує правки з цієї папки проєкту на ВЖЕ ВСТАНОВЛЕНИЙ застосунок —
   без перезбірки та без переустановки exe.
@@ -30,18 +30,18 @@
 
 .PARAMETER InstallDir
   Папка встановлення. За замовчуванням шукається
-  %LOCALAPPDATA%\Programs\Svitlo 2.3.
+  %LOCALAPPDATA%\Programs\SVITLO DASHA.
 #>
 [CmdletBinding()]
 param(
   [switch]$Restart,
-  [string]$InstallDir = (Join-Path $env:LOCALAPPDATA 'Programs\Svitlo 2.3')
+  [string]$InstallDir = (Join-Path $env:LOCALAPPDATA 'Programs\SVITLO DASHA')
 )
 
 $ErrorActionPreference = 'Stop'
 $ProjectDir = Split-Path $PSScriptRoot -Parent
 $ResourcesDir = Join-Path $InstallDir 'resources'
-$ExePath = Join-Path $InstallDir 'Svitlo 2.3.exe'
+$ExePath = Join-Path $InstallDir 'SVITLO DASHA.exe'
 $AppDataDir = Join-Path $env:APPDATA 'svitlo-win'
 $LiveAppDir = Join-Path $ResourcesDir 'app'
 $LiveServerDir = Join-Path $AppDataDir 'server'
@@ -55,7 +55,7 @@ function Stop-Svitlo {
     & taskkill.exe /PID $p.ProcessId /T /F 2>$null | Out-Null
   }
   # Головний процес Electron — той, що без --type= у командному рядку.
-  $mains = Get-CimInstance Win32_Process -Filter "Name = 'Svitlo 2.3.exe'" -ErrorAction SilentlyContinue |
+  $mains = Get-CimInstance Win32_Process -Filter "Name = 'SVITLO DASHA.exe'" -ErrorAction SilentlyContinue |
     Where-Object { $_.ExecutablePath -eq $ExePath -and $_.CommandLine -notmatch '--type=' }
   foreach ($p in $mains) {
     Write-Host "Зупиняю застосунок (PID $($p.ProcessId))..."

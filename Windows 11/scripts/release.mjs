@@ -32,7 +32,7 @@ function opt(name) {
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const version = opt('version') || pkg.version;
-const installer = path.join(root, 'dist', `Svitlo 2.3 Setup ${version}.exe`);
+const installer = path.join(root, 'dist', `SVITLO DASHA Setup ${version}.exe`);
 const notes = path.join(root, 'winget', `release-notes-${version}.md`);
 const dryRun = hasFlag('dry-run');
 const updatePr = opt('update-pr');
@@ -57,7 +57,7 @@ if (!hasFlag('skip-publish')) {
     args: [
       path.join(root, 'scripts', 'publish-release.mjs'),
       '--tag', `v${version}`,
-      '--title', `Svitlo 2.3 ${version}`,
+      '--title', `SVITLO DASHA ${version}`,
       '--notes', notes,
       '--asset', installer,
       '--repo', 'zasadiuk95alex-ui/SvitloDASH',

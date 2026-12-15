@@ -224,7 +224,7 @@ if (hasFlag('with-python')) {
 
 // --- Маніфест + README-MAC -------------------------------------------------------
 const manifest = {
-  app: 'Svitlo 2.3',
+  app: 'SVITLO DASHA',
   platform: 'darwin',
   version,
   exportedAt: new Date().toISOString(),
@@ -236,7 +236,7 @@ const manifest = {
 };
 fs.writeFileSync(path.join(stageDir, 'MAC-UPDATE.json'), JSON.stringify(manifest, null, 2));
 
-const readme = `Svitlo 2.3 — оновлення для macOS, версія ${version}
+const readme = `SVITLO DASHA — оновлення для macOS, версія ${version}
 ====================================================
 
 Цей ZIP зібрано на ПК з того самого коду, що й Windows-версія ${version}:
@@ -250,7 +250,7 @@ Mac-Python і Mac-вендор поставить скрипт збирання.
   3) ./scripts/build-mac.sh
      → dist/*.dmg і dist/*.zip (arm64 + x64). Застосунок не підписано
        нотарізацією, тому перший запуск: правий клік → «Відкрити»
-       (або xattr -dr com.apple.quarantine "/Applications/Svitlo 2.3.app").
+       (або xattr -dr com.apple.quarantine "/Applications/SVITLO DASHA.app").
 
 ОНОВЛЕННЯ вже встановленого застосунку (без перезбірки, як на ПК):
   ./scripts/apply-mac-update.sh

@@ -1,4 +1,4 @@
-﻿param(
+param(
   [string]$Version = '',
   [string]$Repo = 'zasadiuk95alex-ui/SvitloDASH',
   [string]$Installer = ''
@@ -11,7 +11,7 @@ if (-not $Version) {
   $Version = (Get-Content (Join-Path $root 'package.json') -Raw | ConvertFrom-Json).version
 }
 if (-not $Installer) {
-  $Installer = Join-Path $root "dist\Svitlo 2.3 Setup $Version.exe"
+  $Installer = Join-Path $root "dist\SVITLO DASHA Setup $Version.exe"
 }
 if (-not (Test-Path $Installer)) {
   throw "Не знайдено інсталятор: $Installer. Спочатку виконайте npm run dist."
@@ -24,8 +24,8 @@ if (-not (Test-Path $installerYaml)) {
 }
 
 $fileName = Split-Path $Installer -Leaf
-# GitHub заменяет пробелы в именах asset на крапки: "Svitlo 2.3 Setup 1.0.5.exe"
-# превращается в "Svitlo.2.3.Setup.1.0.5.exe". URL має збігатися саме з ним.
+# GitHub заменяет пробелы в именах asset на крапки: "SVITLO DASHA Setup 1.0.5.exe"
+# превращается в "SVITLO.DASHA.Setup.1.0.5.exe". URL має збігатися саме з ним.
 $assetName = $fileName -replace '\s', '.'
 $url = "https://github.com/$Repo/releases/download/v$Version/$assetName"
 # Не Get-FileHash: у частині середовищ (pwsh без Utility-модуля) його немає.
@@ -42,7 +42,7 @@ $utf8NoBom = New-Object System.Text.UTF8Encoding $false
 Get-ChildItem $manifestDir -Filter '*.yaml' | ForEach-Object {
   $yaml = [IO.File]::ReadAllText($_.FullName, [Text.Encoding]::UTF8).TrimStart([char]0xFEFF)
   $yaml = [regex]::Replace($yaml, '(?m)^(\s*PackageVersion:\s*).*$', "`${1}$Version")
-  $yaml = [regex]::Replace($yaml, '(?m)^(\s*- DisplayName:\s*Svitlo 2\.3\s+).*$', "`${1}$Version")
+  $yaml = [regex]::Replace($yaml, '(?m)^(\s*- DisplayName:\s*(?:Svitlo 2\.3|SVITLO DASHA)\s+).*$', "`${1}$Version")
   if ($_.Name -eq 'SvitloDash.Svitlo.installer.yaml') {
     $yaml = [regex]::Replace($yaml, '(?m)^(\s*InstallerUrl:\s*).*$', "`${1}$url")
     $yaml = [regex]::Replace($yaml, '(?m)^(\s*InstallerSha256:\s*).*$', "`${1}$hash")

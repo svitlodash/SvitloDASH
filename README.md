@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="Windows%2011/build/icon.png" width="110" alt="Svitlo 2.3">
+  <img src="Windows%2011/build/icon.png" width="110" alt="SVITLO DASHA">
 </p>
 
-<h1 align="center">Svitlo 2.3</h1>
+<h1 align="center">SVITLO DASHA</h1>
 
 <p align="center">
   <strong>Дашборд графіків відключень світла для Windows 11</strong><br>
@@ -36,7 +36,7 @@
 
 ### 👉 [Завантажити останню версію](https://github.com/zasadiuk95alex-ui/SvitloDASH/releases/latest)
 
-1. Завантажте **`Svitlo 2.3 Setup <версія>.exe`** зі сторінки релізу.
+1. Завантажте **`SVITLO DASHA Setup <версія>.exe`** зі сторінки релізу.
 2. Запустіть інсталятор (Windows покаже попередження SmartScreen, бо застосунок не підписано: «Докладніше» → «Запустити у будь-якому разі»).
 3. Застосунок встановиться й одразу запуститься. Перший старт може вимагати інтернету для встановлення залежностей сервера — процес видно у вікні завантаження.
 
@@ -77,7 +77,7 @@ npm run release:all -- --bump patch
 ```text
 SvitloDASH/
 ├── README.md                  ← ви тут
-└── Windows 11/                ← застосунок Svitlo 2.3 для Windows
+└── Windows 11/                ← застосунок SVITLO DASHA для Windows
     ├── main.js                ← Electron-оболонка, трей, оновлення з GitHub
     ├── preload.js             ← міст оновлень для дашборду
     ├── server/                ← вбудований Python-сервер і дашборд (static/dashboard.html)
@@ -96,5 +96,5 @@ SvitloDASH/
 ---
 
 <p align="center">
-  Svitlo 2.3 для Windows 11 · дашборд графіків відключень · <a href="https://github.com/zasadiuk95alex-ui/SvitloDASH/releases/latest">завантажити останню версію</a>
+  SVITLO DASHA для Windows 11 · дашборд графіків відключень · <a href="https://github.com/zasadiuk95alex-ui/SvitloDASH/releases/latest">завантажити останню версію</a>
 </p>

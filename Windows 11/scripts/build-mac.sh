@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Повне збирання Svitlo 2.3 для macOS із пакету, експортованого з ПК
+# Повне збирання SVITLO DASHA для macOS із пакету, експортованого з ПК
 # (scripts/export-mac-update.mjs). Аналог `npm run dist` на Windows, але
 # electron-builder збирає .app/.dmg ТІЛЬКИ на самому Mac (потрібен Xcode CLT).
 #
@@ -16,14 +16,14 @@
 #   4) npm install + electron-builder --mac (dmg+zip, arm64+x64 — конфіг у
 #      package.json -> build.mac), ad-hoc підпис і зняття quarantine.
 #
-# Результат: dist/Svitlo 2.3-<версія>-arm64.dmg та -x64.dmg.
+# Результат: dist/SVITLO DASHA-<версія>-arm64.dmg та -x64.dmg.
 # Застосунок НЕ нотарізовано (немає Apple Developer) — перший запуск:
 # правий клік → «Відкрити», або xattr -dr com.apple.quarantine на .app.
 set -euo pipefail
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$PROJECT_DIR"
-QUARANTINE_HINT='xattr -dr com.apple.quarantine "/Applications/Svitlo 2.3.app"'
+QUARANTINE_HINT='xattr -dr com.apple.quarantine "/Applications/SVITLO DASHA.app"'
 
 command -v node >/dev/null || { echo "Помилка: немає Node.js. Поставте Node 20+: https://nodejs.org"; exit 1; }
 command -v npm  >/dev/null || { echo "Помилка: немає npm."; exit 1; }
@@ -172,5 +172,5 @@ done
 
 VERSION="$(node -p "require('./package.json').version")"
 echo ""
-echo "Готово: dist/Svitlo 2.3-${VERSION}-arm64.dmg і -x64.dmg (версія ${VERSION} — та сама, що на ПК)."
+echo "Готово: dist/SVITLO DASHA-${VERSION}-arm64.dmg і -x64.dmg (версія ${VERSION} — та сама, що на ПК)."
 echo "Перший запуск (без нотарізації): правий клік по застосунку → «Відкрити», або: ${QUARANTINE_HINT}"
