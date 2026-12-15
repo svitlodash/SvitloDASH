@@ -4176,7 +4176,7 @@ function beep(){
   // У застосунку WKWebView звук відтворює нативний код — не дублюємо тут.
   try { if(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.showNotification) return; } catch(e){}
   const now = Date.now();
-  if(now - _retroLastBeep < 1500) return;
+  if(now - _retroLastBeep < 30000) return; // не частіше разу на 30 с: публікації областей ідуть пачками
   _retroLastBeep = now;
   try{
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -14032,7 +14032,11 @@ function deliverServerEvent(data){
     } catch(e){}
   }
 
-  try { beep(); } catch(e){}
+  // Звук — лише на події графіків (публікації областей ідуть пачками ввечері,
+  // біпати на кожну подію стріму — постійний дзвін).
+  if (data.kind === 'schedule' || data.kind === 'schedule_tomorrow') {
+    try { beep(); } catch(e){}
+  }
   systemNotify(title, data.text || '', data);
 
   // Дані перечитуємо одразу, не чекаючи наступного опитування.
