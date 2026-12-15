@@ -54,6 +54,17 @@
 
 Детальна інструкція: [`macOS/README.md`](macOS/README.md).
 
+### 🍎 SvitloDash для macOS (Swift, нативний застосунок)
+
+Готовий файл застосунку — DMG у тому самому релізі (asset **`SvitloDash.dmg`**):
+
+1. Завантажте **`SvitloDash.dmg`** зі сторінки [останнього релізу](https://github.com/zasadiuk95alex-ui/SvitloDASH/releases/latest).
+2. Відкрийте DMG і перетягніть **SvitloDash** у «Програми» (Applications).
+3. Перший запуск: правий клік по застосунку → «Відкрити» (або `xattr -dr com.apple.quarantine /Applications/SvitloDash.app`).
+4. Перший старт ставить залежності сервера в `~/Library/Application Support/BezSvitla/` (потрібен інтернет); далі застосунок живе в меню-барі.
+
+Повна інструкція та збірка з коду: [`macOS-swift/README.md`](macOS-swift/README.md).
+
 ## Оновлення
 
 Оновлення приходять автоматично з GitHub:
@@ -130,6 +141,7 @@ SvitloDASH/
 │   ├── server/                ← той самий сервер і дашборд (без Windows-vendor)
 │   ├── scripts/               ← build-mac.sh (збірка), apply-mac-update.sh (оновлення)
 │   └── MAC-UPDATE.json        ← версія + SHA256 файлів Mac-пакета
+├── macOS-swift/               ← нативний Swift-застосунок SvitloDash для macOS (код + сервер + дашборд)
 └── docs/                      ← HTML-сторінка історії версій (GitHub Pages)
 ```
 

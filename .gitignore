@@ -26,3 +26,11 @@ __pycache__/
 
 # Завантажений при збірці Python для macOS (build-mac.sh тягне сам)
 macOS/resources/
+
+# Локальні секрети та персональні налаштування (ніколи не в git)
+*.local.env
+.env
+telegram_config.json
+google-services.json
+macOS-swift/data/*.db*
+macOS-swift/cache/
