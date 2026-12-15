@@ -1568,8 +1568,13 @@ struct WebView: NSViewRepresentable {
                     try? fm.removeItem(at: dst)
                     try? fm.copyItem(at: src, to: dst)
                 }
-                let bundleVer = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
-                try? "\(sha)|\(bundleVer)".write(to: support.appendingPathComponent(".git-update-marker"), atomically: true, encoding: .utf8)
+                var appliedVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+                if let data = try? Data(contentsOf: top.appendingPathComponent("Windows 11/package.json")),
+                   let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                   let v = obj["version"] as? String, !v.isEmpty {
+                    appliedVersion = v
+                }
+                try? "\(sha)|\(appliedVersion)".write(to: support.appendingPathComponent(".git-update-marker"), atomically: true, encoding: .utf8)
                 try? fm.removeItem(at: ext)
                 DispatchQueue.main.async {
                     AppLog.write("Git-оновлення застосовано (коміт \(sha.prefix(12))), перезапускаю сервер")

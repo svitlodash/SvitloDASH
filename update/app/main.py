@@ -213,11 +213,21 @@ def _app_version() -> str | None:
     """Версія застосунку для UI (бейдж у шапці дашборда).
 
     Джерела за пріоритетом:
-      1. SVITLO_VERSION — змінна, яку передає Electron (main.js);
-      2. маркер .version у папці сервера — його пише main.js під час
+      1. маркер .git-update-marker (формат "<sha>|<версія>") — живе
+         git-оновлення на Mac (Swift) пише туди версію з package.json
+         застосованого коміту, щоб бейдж не відставав від коду;
+      2. SVITLO_VERSION — змінна, яку передає Electron (main.js);
+      3. маркер .version у папці сервера — його пише main.js під час
          синхронізації коду після оновлення застосунку;
-      3. package.json проєкту — режим розробки (python serve.py).
+      4. package.json проєкту — режим розробки (python serve.py).
     """
+    try:
+        gm = (ROOT / ".git-update-marker").read_text(encoding="utf-8").strip()
+        gver = gm.rsplit("|", 1)[-1].strip()
+        if gver and gver[0].isdigit():
+            return gver
+    except OSError:
+        pass
     version = (os.getenv("SVITLO_VERSION") or "").strip()
     if version:
         return version
