@@ -834,18 +834,19 @@ function findExtractedAppDir(extractRoot) {
     try { return fs.existsSync(path.join(c, 'package.json')) && fs.existsSync(path.join(c, 'main.js')); } catch { return false; }
   }) || null;
 }
+// Розпакування робимо системним tar.exe (Windows 11): Expand-Archive,
+// заспавнений із застосунку, мовчки завершувався з кодом 0, але нічого
+// не розпаковував (перевірено) — tar працює надійно через звичайний spawn.
 async function extractUpdateZip(zipPath, destDir) {
   try { await fsp.rm(destDir, { recursive: true, force: true }); } catch {}
   await fsp.mkdir(destDir, { recursive: true });
-  const script = `Expand-Archive -LiteralPath '${String(zipPath).replace(/'/g, "''")}' -DestinationPath '${String(destDir).replace(/'/g, "''")}' -Force`;
-  const encoded = Buffer.from(script, 'utf16le').toString('base64');
   await new Promise((resolve, reject) => {
     let done = false;
     let child = null;
     const finish = (e) => { if (!done) { done = true; e ? reject(e) : resolve(); } };
     const timer = setTimeout(() => { try { child && child.kill(); } catch {} finish(new Error('розпакування перевищило час очікування')); }, 300000);
     try {
-      child = spawn('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encoded],
+      child = spawn('tar', ['-xf', String(zipPath), '-C', String(destDir)],
         { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
     } catch (e) { clearTimeout(timer); finish(e); return; }
     let err = '';
@@ -853,7 +854,7 @@ async function extractUpdateZip(zipPath, destDir) {
     child.on('error', (e) => { clearTimeout(timer); finish(e); });
     child.on('close', (code) => {
       clearTimeout(timer);
-      code === 0 ? finish(null) : finish(new Error(`Expand-Archive завершився з кодом ${code}: ${String(err).slice(0, 300)}`));
+      code === 0 ? finish(null) : finish(new Error(`tar завершився з кодом ${code}: ${String(err).slice(0, 300)}`));
     });
   });
   return findExtractedAppDir(destDir);
