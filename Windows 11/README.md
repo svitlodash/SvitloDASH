@@ -24,7 +24,7 @@ Electron-застосунок: дашборд графіків відключе�
 
 ## Перший запуск
 
-1. Запустіть `SVITLO DASHA Setup 1.0.5.exe` (інсталятор) або `SVITLO DASHA 1.0.5.exe` (portable) — один раз.
+1. Запустіть `SVITLO DASHA Setup 2.0.0.exe` (інсталятор) або `SVITLO DASHA 2.0.0.exe` (portable) — один раз.
 2. Застосунок не підписано цифровим підписом — Windows покаже попередження
    SmartScreen («Докладніше» → «Запустити у будь-якому разі»).
 3. **Перший старт потребує інтернету**: вбудований Python один раз
@@ -56,23 +56,26 @@ GitHub (<https://github.com/zasadiuk95alex-ui/SvitloDASH/releases/latest>),
 
 ```powershell
 # 1) release notes для НОВОЇ версії (копія попереднього файлу зі своїм текстом)
-#    docs\release-notes-<нова_версія>.md
+#    winget\release-notes-<нова_версія>.md
 # 2) токен GitHub зі скоупом repo
 $env:GH_TOKEN = 'ghp_...'
-# 3) одним викликом: bump -> збірка -> git commit/push/tag -> GitHub-реліз
+# 3) одним викликом: bump -> збірка -> winget-маніфести -> git commit/push/tag -> GitHub-реліз -> PR у winget
 npm run release:all -- --bump patch
 ```
 
 За кроками: піднімає `version` у `package.json`/`package-lock.json`
-(і fallback у `main.js`), збирає інсталятор (`npm run dist`), комітить у git
-лише файли цього релізу (`package.json`, `package-lock.json`, `main.js`,
-`docs\`), пушить гілку і тег `v<версія>` в `origin`, публікує GitHub-реліз
-з інсталятором. Після цього встановлені застосунки самі побачать нову
-версію при черговій перевірці GitHub.
+(і fallback у `main.js`), якщо бракує папки `winget\SvitloDash.Svitlo\<версія>\` —
+створює її копією попередньої, збирає інсталятор (`npm run dist`), вписує
+SHA256/URL у маніфести (`winget validate`), комітить у git лише файли цього
+релізу (`package.json`, `package-lock.json`, `main.js`, `winget\`), пушить
+гілку і тег `v<версія>` в `origin`, публікує GitHub-реліз та відкриває/
+оновлює PR у `microsoft/winget-pkgs`. Після цього встановлені застосунки
+самі побачать нову версію при черговій перевірці GitHub.
 
 Опції: `--bump minor|major` (замість `patch`), без `--bump` — версія з
 `package.json` як є; `--version X.Y.Z`; `--skip-build` (перевикористати
-готовий інсталятор), `--skip-git`, `--skip-publish`, `--dry-run`
+готовий інсталятор), `--skip-git`, `--skip-publish`, `--skip-winget`,
+`--update-pr <номер>` (оновити наявний PR у winget-pkgs), `--dry-run`
 (показати план, нічого не змінюючи). Запуск ідемпотентний: уже створені
 тег/реліз повторно не дублюються. Без `GH_TOKEN` скрипт зупиняється на
 перевірках, ще до збірки; брудне дерево git — теж (закомітьте зміни або
@@ -116,15 +119,54 @@ exe) і сам exe — їхні зміни, як і раніше, потребу
 при старті, застосунок сам повертається до вбудованої логіки, а помилка
 пишеться в `%APPDATA%\svitlo-win\app-content-error.log`.
 
-## macOS
+## Оновлення для macOS (той самий код, та сама версія)
 
-Для macOS — окремий нативний застосунок **SvitloDash (Swift)** у папці
-[`../macOS-swift/`](../macOS-swift/README.md): готовий DMG лежить
-asset'ом `SvitloDash.dmg` у релізах на GitHub, а дашборд і сервер у неї —
-спільні з Windows, із папки [`../update/`](../%D0%BE%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%BD%D1%8F/).
-Electron-пакет macOS прибрано: правка в `update/` одразу доступна
-обом платформам (живе оновлення з git — у застосунку кнопка оновлення
-у шапці дашборду).
+Windows і macOS-версії — один проєкт: `main.js`, `loading.html` і `server/`
+(дашборд, API, графіки) спільні, а версія береться лише з `package.json`
+(`main.js` читає її через `app.getVersion()`), тож bump версії на ПК
+автоматично дає ту саму версію і на Mac.
+
+### 1) На ПК: експорт Mac-пакета
+
+```powershell
+npm run mac:export -- --with-python
+# → dist-mac\Svitlo-2.3-mac-v<версія>.zip  (без --with-python — лише код, ~1.3 МБ;
+#   з --with-python — ще й готовий Python 3.11 під arm64+x64, Mac офлайн)
+```
+
+ZIP містить `main.js`, `loading.html`, `package.json` (з Mac-конфігом
+electron-builder), `server/` без Windows-`vendor/` і без runtime-даних,
+`build/icon.icns`, скрипти для Mac і `MAC-UPDATE.json` (версія + SHA256
+кожного файлу — звірити, що Mac отримав саме цю версію ПК).
+
+### 2) На Mac: перше збирання або оновлення
+
+```bash
+unzip Svitlo-2.3-mac-v<версія>.zip && cd Svitlo-2.3-mac-v<версія>
+
+./scripts/build-mac.sh          # перший раз: Python для Mac + vendor під macOS
+                                # + electron-builder --mac → dist/*.dmg (arm64+x64)
+./scripts/apply-mac-update.sh   # далі: live-оновлення встановленого .app
+                                # (аналог npm run live на ПК, без перезбірки)
+```
+
+`build-mac.sh` сам поставить залежності сервера саме під macOS у
+`server/vendor/`, збере `.app`/`.dmg` і підпише ad-hoc; застосунок не
+нотарізовано, тому перший запуск — правий клік → «Відкрити» (або
+`xattr -dr com.apple.quarantine`). Дані на Mac живуть, як на ПК, окремо
+від коду: `~/Library/Application Support/svitlo-win/` (БД там, не в бандлі).
+Зміни вбудованого Python, як і на Windows, потребують повної перезбірки.
+
+## Тестування
+
+```powershell
+node --check main.js; node --check preload.js; node --check scripts/release-all.mjs
+node ../tests/smoke.mjs   # з кореня репозиторію: версії, маркери функцій, скани секретів
+```
+
+Повна перевірка перед релізом — також компіляція Python сервера
+(`python -m py_compile ../update/app/*.py ../update/*.py`), старт сервера
+з перевіркою `/api/health` і збірка `npm run dist`.
 
 ## Збірка (із Windows або крос-збірка з macOS/Linux)
 
@@ -133,20 +175,23 @@ Electron-пакет macOS прибрано: правка в `update/` одраз
 ```powershell
 cd "Windows 11"
 npm install
-npm run dist        # → dist\SVITLO DASHA Setup 1.0.5.exe та portable .exe
+npm run dist        # → dist\SVITLO DASHA Setup 2.0.0.exe та portable .exe
 ```
 
 `resources/python/` — embeddable Python 3.11.9 amd64 (з python.org) +
-`get-pip.py`. Сервер і дашборд — **спільні для Mac і Windows**: лежать у
-корені репозиторію в папці `update/` (`app/`, `static/`,
-`bezsvitla_api.py`, `emergency_api.py`, `telegram_gpv.py`,
-`telegram_bot.py`, `serve.py`, `requirements.txt`, `data/seed/` +
-`data/queue_labels.json`) і потрапляють у застосунок через
-`extraResources` у `package.json` — правка в `update/` діє для обох
-платформ одразу. Залежності (`vendor/`) ставляться при першому запуску.
+`get-pip.py`; сервер лежить прямо в цьому проєкті в папці `server/`
+(зібрано з SvitloDash: `app/`, `static/`, `bezsvitla_api.py`,
+`emergency_api.py`, `telegram_gpv.py`, `requirements.txt`,
+`data/seed/` + `data/queue_labels.json`, плюс готовий `vendor/`
+із залежностями під cp311/win-amd64 для офлайн першого запуску)
+і потрапляє в застосунок через `extraResources` у `package.json`.
 Runtime-БД (`data/svitlo.db`, `telegram_bot.sqlite3`,
 `telegram_config.json` з токеном бота) у бандл НЕ кладуться —
 сервер створює їх сам у `%APPDATA%\svitlo-win\server\data`.
+
+Щоб оновити сервер із нової копії SvitloDash: скопіювати в `server/`
+перелічені файли з кореня SvitloDash (і не забути mount `/gerby`
+у `server/app/main.py` та папку `static/gerby/`).
 
 Розробка: `npm start` (Electron наживо; інтерфейс і сервер беруться прямо
 з файлів проєкту — `./server` тощо, правки підхоплюються

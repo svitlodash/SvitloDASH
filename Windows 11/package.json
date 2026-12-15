@@ -1,6 +1,6 @@
 {
   "name": "svitlo-win",
-  "version": "1.0.16",
+  "version": "2.0.0",
   "description": "SVITLO DASHA для Windows 11 — дашборд графіків відключень із віджетом у треї",
   "main": "main.js",
   "author": "SvitloDash",
@@ -15,7 +15,6 @@
     "live": "powershell -ExecutionPolicy Bypass -File scripts/apply-live.ps1 -Restart",
     "patch:builder": "powershell -ExecutionPolicy Bypass -File scripts/patch-builder-nsis.ps1",
     "release:publish": "node scripts/publish-release.mjs",
-    "release": "node scripts/release.mjs",
     "release:all": "node scripts/release-all.mjs",
     "dist": "electron-builder --win --x64",
     "dist:mac": "electron-builder --mac",

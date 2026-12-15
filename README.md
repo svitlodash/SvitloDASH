@@ -69,6 +69,7 @@
 
 | Версія | Що нового |
 |---|---|
+| [2.0.0](https://github.com/zasadiuk95alex-ui/SvitloDASH/releases/tag/v2.0.0) | Глобальне оновлення платформи: LAN-синхронізація прочитаності та очищення історії між Windows і Mac; ETag-кеш перевірки оновлень; smoke-тести; документація по всіх проєктах |
 | [1.0.13](https://github.com/zasadiuk95alex-ui/SvitloDASH/releases/tag/v1.0.13) | Встановлення оновлення в самому додатку (заміна файлів + кнопка перезавантаження); липка шапка; ретро-рамка бейджа версії |
 | [1.0.12](https://github.com/zasadiuk95alex-ui/SvitloDASH/releases/tag/v1.0.12) | Історію змін повернено до попередньої поведінки; клік по запису більше не видаляє його автоматично |
 | [1.0.11](https://github.com/zasadiuk95alex-ui/SvitloDASH/releases/tag/v1.0.11) | Застосунок перейменовано на SVITLO DASHA; чіткіші цифри версії в шапці |
@@ -79,6 +80,43 @@
 | [1.0.6](https://github.com/zasadiuk95alex-ui/SvitloDASH/releases/tag/v1.0.6) | Банери оновлень у дашборді, екран встановлення з прогресом, автозапуск після встановлення |
 
 Оновлення вже встановлених застосунків не потребують перевстановлення інсталятором: додаток сам завантажує пакет релізу з GitHub, замінює файли в себе й перезавантажується кнопкою на банері.
+
+## Технологічний стек
+
+| Компонент | Технології |
+|---|---|
+| Windows-застосунок | Electron 33, Node.js 20+, electron-builder 24 (NSIS + portable), Python 3.11 embeddable |
+| Mac (Swift) | Swift + AppKit + WKWebView (нативний застосунок у меню-барі) |
+| Сервер і дашборд | Python 3.11, FastAPI, uvicorn, APScheduler — спільна папка `update/` для обох платформ |
+| Документація | Markdown + статична HTML-сторінка історії версій (GitHub Pages, `docs/`) |
+
+> Мажорні версії Electron/electron-builder навмисно лишено перевіреними (33/24):
+> апгрейд до актуальних мажорів потребує окремого регресійного циклу на обох платформах.
+
+## Вимоги та налаштування
+
+- **Windows:** Windows 10/11 x64; для розробки — Node.js 20+.
+- **macOS:** macOS 13+, Xcode Command Line Tools (`xcode-select --install`), Python 3.10+.
+- **LAN-синхронізація (опційно):** файл `svitlo.local.env` у папці даних сервера
+  (`%APPDATA%\svitlo-win\server\` на Windows, `~/Library/Application Support/svitlo-win/server/` на Mac):
+
+| Змінна | Призначення |
+|---|---|
+| `SVITLO_SYNC_TOKEN` | Токен LAN-запитів синхронізації (заголовок `X-Svitlo-Sync-Token`) |
+| `SVITLO_SYNC_PEER_URL` | Адреса пристрою-піра, напр. `http://192.168.1.10:5678` |
+| `SVITLO_HOST` | Хост бінду сервера (`0.0.0.0` — слухає LAN) |
+| `GH_TOKEN` | Лише для релізів (скоуп `repo`) |
+
+## Тестування
+
+```powershell
+node tests/smoke.mjs   # узгодженість версій, маркери функцій, скан секретів у git
+```
+
+Повний набір перед релізом: `node --check` на всіх JS, компіляція Python
+(`python -m py_compile update/app/*.py update/*.py`), старт сервера та перевірка
+`/api/health` і `/api/readstate`, збірка `npm run dist`. Swift-збірка
+перевіряється на Mac (`macOS-swift/MAC/build_app.sh`).
 
 ## Для розробників
 
@@ -136,6 +174,10 @@ SvitloDASH/
 Повна інструкція — встановлення, редагування без переустановлення, оновлення для macOS, збірка та релізний ланцюжок:
 
 👉 [`Windows 11/README.md`](Windows%2011/README.md)
+
+## Ліцензія
+
+Пропрієтарне програмне забезпечення (усі права захищено). Публічної ліцензії з відкритим кодом немає — код репозиторію доступний для перегляду та власної збірки.
 
 ---
 
