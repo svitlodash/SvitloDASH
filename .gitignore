@@ -1,0 +1,28 @@
+# Залежності Node (ставляться через npm install при збірці)
+node_modules/
+
+# Артефакти збірок
+dist/
+*.dmg
+*.zip
+*.exe
+*.blockmap
+
+# Python-залежності сервера: ставляться при збірці (build-mac.sh)
+# або при першому запуску застосунку — у git не тримаємо.
+Windows 11/server/vendor/
+macOS/server/vendor/
+Windows 11/server/cache/
+macOS/server/cache/
+
+# Runtime-дані та кеші Python
+__pycache__/
+*.pyc
+*.db
+*.log
+
+# Системні файли ОС
+.DS_Store
+
+# Завантажений при збірці Python для macOS (build-mac.sh тягне сам)
+macOS/resources/
