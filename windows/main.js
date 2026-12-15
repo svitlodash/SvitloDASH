@@ -806,15 +806,32 @@ function notifyUpdateAvailable(latest) {
   } catch {}
 }
 // Інсталятор не може перезаписати запущений exe: стартуємо його окремим
-// процесом із затримкою — уже після того, як застосунок вийде. Відкрившись,
-// NSIS по фініші сам запускає встановлену копію (runAfterFinish у
-// package.json) — так користувач одразу бачить уже нову версію застосунку.
+// процесом уже після того, як застосунок повністю вийде. Фіксовані 2 с
+// були ненадійні: зупинка Python-сервера й вихід Electron могли тривати
+// довше, і NSIS помирав на заблокованих файлах ("закрилось — і все").
+// Тепер detached-PowerShell чекає, доки жодного процесу застосунку
+// не лишиться (до 30 с), і лише тоді запускає інсталятор із --updated
+// (режим оновлення electron-builder). Хід і помилки пишемо в
+// %APPDATA%\svitlo-win\updates\install-launch.log для діагностики.
+// Відкрившись, NSIS по фініші сам запускає встановлену копію
+// (runAfterFinish у package.json) — так користувач одразу бачить
+// уже нову версію застосунку.
 function installDownloadedUpdate(exePath) {
   if (process.platform === 'win32' && /\.exe$/i.test(exePath)) {
     const psPath = exePath.replace(/'/g, "''");
+    const procName = path.basename(process.execPath).replace(/\.exe$/i, '').replace(/'/g, "''");
+    const logPath = path.join(UPDATES_DIR(), 'install-launch.log').replace(/'/g, "''");
+    const script = [
+      `$log = '${logPath}'`,
+      `function Log($m) { try { Add-Content -Path $log -Value "$(Get-Date -Format o) $m" } catch {} }`,
+      `Log 'waiting for app exit...'`,
+      `$deadline = (Get-Date).AddSeconds(30)`,
+      `while ((Get-Process -Name '${procName}' -ErrorAction SilentlyContinue) -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 300 }`,
+      `Log 'app exited (or timeout), launching installer'`,
+      `try { Start-Process -FilePath '${psPath}' -ArgumentList '--updated'; Log 'installer started' } catch { Log ('FAILED: ' + $_.Exception.Message) }`,
+    ].join('; ');
     try {
-      spawn('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command',
-        `Start-Sleep -Seconds 2; Start-Process -FilePath '${psPath}'`],
+      spawn('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', script],
         { detached: true, stdio: 'ignore', windowsHide: true }).unref();
     } catch {}
     quitting = true;
