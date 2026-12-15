@@ -34,6 +34,7 @@ telegram_config.json
 google-services.json
 macOS-swift/data/*.db*
 macOS-swift/cache/
+update/server/vendor/
 update/vendor/
 update/cache/
 
