@@ -14433,6 +14433,17 @@ html[data-theme] body > header > button#refreshBtn#refreshBtn.apple-glass-btn:di
 #meta .meta-item{ padding-top:2px !important; padding-bottom:2px !important; }
 #meta .meta-val{ line-height:1.1 !important; }
 #meta .meta-lbl{ line-height:1.1 !important; }
+/* Іконки шапки — один дизайн, як у третьої кнопки (збереження):
+   ширина 48, біла іконка 22px, сильніша хроматична тінь. */
+html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn,
+html[data-theme] body > header > button#updateBtn#updateBtn#updateBtn{ width:48px !important; min-width:48px !important; }
+html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn{ color:#eafcff !important; }
+html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn svg,
+html[data-theme] body > header > button#updateBtn#updateBtn#updateBtn .material-symbols-rounded{
+  width:22px !important; height:22px !important; font-size:22px !important; color:#fff !important;
+  filter:drop-shadow(2px 2px 0 rgba(255,45,149,.55)) drop-shadow(-1.5px -1.5px 0 rgba(0,229,255,.45)) !important;
+}
+html[data-theme] body > header > button#updateBtn#updateBtn#updateBtn.is-available .material-symbols-rounded{ color:#ff2d95 !important; }
 /* Панель GTA SA прибрано: кнопки повернуто в шапку. */
 </style>
 <style id="day-fullwidth">
@@ -14581,7 +14592,7 @@ html[data-theme] body > header > button#updateBtn .material-symbols-rounded{
   font-size:20px !important;
   filter:drop-shadow(2px 2px 0 rgba(255,45,149,.45)) drop-shadow(-1.5px -1.5px 0 rgba(0,229,255,.40)) !important;
 }
-header button#updateBtn.is-available{color:#ff2d95 !important}
+body > header > button#updateBtn#updateBtn#updateBtn.is-available{color:#ff2d95 !important}
 header button#updateBtn.is-available::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#ff2d95;box-shadow:0 0 6px #ff2d95}
 header button#updateBtn.is-busy{opacity:.55;pointer-events:none}
 
