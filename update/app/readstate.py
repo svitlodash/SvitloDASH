@@ -28,7 +28,7 @@ from typing import Any
 from .config import DATA_DIR
 
 STORE_PATH = DATA_DIR / "readstate.json"
-KINDS = {"log", "viewed_today", "viewed_tomorrow"}
+KINDS = {"log", "viewed_today", "viewed_tomorrow", "history_cleared"}
 RETENTION_SECONDS = 7 * 24 * 3600
 
 _lock = threading.Lock()

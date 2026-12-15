@@ -4521,6 +4521,12 @@ function clearChangeHistory(){
     if(!confirm('Очистити всю історію змін по областях?')) return;
     localStorage.removeItem(UPDATE_LOG_KEY);
     localStorage.setItem('bz_update_log_cleared', '1');
+    try {
+      const clearedAt = Date.now();
+      localStorage.setItem('bz_update_log_cleared_at', String(clearedAt));
+      rsApi('/api/readstate', {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({marks:[{kind:'history_cleared', key:'all', date:'', ts:clearedAt}]})}).catch(function(){});
+    } catch(e){}
   } catch(e){ return; }
   _historyPanelCache = '';
   renderChangeHistory();
@@ -8720,6 +8726,7 @@ function rsCollectLocalMarks(){
       if(e && e.read) marks.push({kind:'log', key:rsLogKeyOfEntry(e), date:'', ts:(+e.readTs || +e.ts || now)});
     }
   } catch(e){}
+  try { const ca = +localStorage.getItem('bz_update_log_cleared_at') || 0; if(ca) marks.push({kind:'history_cleared', key:'all', date:'', ts:ca}); } catch(e){}
   return marks;
 }
 function rsPushLocalState(){
@@ -8760,6 +8767,18 @@ function rsApplyMarks(marks){
           }
           if(clearNewMark('tomorrow', m.key)) changed = true;
           if(clearUpdatedMark('tomorrow', m.key)) changed = true;
+        } else if(m.kind === 'history_cleared'){
+          const clearedAt = +m.ts || 0;
+          if(clearedAt){
+            const prevCleared = +localStorage.getItem('bz_update_log_cleared_at') || 0;
+            if(clearedAt > prevCleared){
+              try { localStorage.setItem('bz_update_log_cleared_at', String(clearedAt)); } catch(e){}
+              try { localStorage.setItem('bz_update_log_cleared', '1'); } catch(e){}
+              const log = loadUpdateLog().filter(e => (+e.ts || 0) > clearedAt);
+              saveUpdateLog(log);
+              changed = true;
+            }
+          }
         } else if(m.kind === 'log' && m.key){
           const grace = 15 * 60 * 1000;
           const log = loadUpdateLog();
@@ -8828,7 +8847,7 @@ function showUpdateLog(){
   const clearBtn = '<div style="display:flex;justify-content:flex-end;margin-bottom:10px;">' +
     '<button class="clear-log-btn" id="clearLogBtn" type="button" title="Очистити журнал оновлень" ' +
     'aria-label="Очистити журнал оновлень" ' +
-    'onclick="localStorage.removeItem(\'bz_update_log\'); localStorage.setItem(\'bz_update_log_cleared\',\'1\'); showUpdateLog();">' +
+    'onclick="clearChangeHistory(); showUpdateLog();">' +
     '<span class="material-symbols-rounded" aria-hidden="true" style="font-size:16px;">delete</span> Очистити</button></div>';
   const markAllBtn = log.length
     ? '<div style="display:flex;justify-content:flex-end;margin-bottom:10px;">' +
