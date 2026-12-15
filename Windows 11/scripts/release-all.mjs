@@ -163,6 +163,14 @@ if (bumped) {
     const mainNext = mainSrc.replace(/return '\d+\.\d+\.\d+';(\s*\/\/ fallback[^\n]*)/, `return '${target}';$1`);
     if (mainNext !== mainSrc) fs.writeFileSync(mainPath, mainNext);
     else console.log('УВАГА: fallback-версію в main.js не знайдено/не оновлено — перевірте вручну.');
+    // Штамп версії в дашборді: сервер читає його для бейджа (Mac без нової
+    // DMG інакше показує версію старого бандла з git-маркера).
+    const dashPath = path.join(root, '..', 'update', 'static', 'dashboard.html');
+    try {
+      const dashSrc = fs.readFileSync(dashPath, 'utf8');
+      const dashNext = dashSrc.replace(/app-version: \d+\.\d+\.\d+/, `app-version: ${target}`);
+      if (dashNext !== dashSrc) fs.writeFileSync(dashPath, dashNext);
+    } catch {}
   }
 }
 
@@ -216,7 +224,7 @@ if (skipMac) {
 // --- 3. Git: commit + push + tag --------------------------------------------------
 if (useGit) {
   const tag = `v${target}`;
-  const addPaths = ['package.json', 'package-lock.json', 'main.js', 'docs']
+  const addPaths = ['package.json', 'package-lock.json', 'main.js', 'docs', path.join('..', 'update', 'static', 'dashboard.html')]
     .filter((p) => fs.existsSync(path.join(root, p)));
   run('git add (лише файли релізу)', 'git', ['add', '--', ...addPaths]);
   if (!skipMac && fs.existsSync(path.join(gitRoot, 'macOS'))) {

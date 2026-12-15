@@ -11,6 +11,7 @@ import asyncio
 import json
 import logging
 import os
+import re
 import secrets
 import socket
 import time
@@ -257,15 +258,27 @@ def _app_version() -> str | None:
     """Версія застосунку для UI (бейдж у шапці дашборда).
 
     Показуємо старшу семантичну версію з усіх джерел (git-маркер,
-    SVITLO_VERSION від Electron/Swift, маркер .version, package.json).
-    Якщо старша версія — з git-маркера, додаємо "+<short sha>": бейдж
-    тоді змінюється з кожним застосованим комітом, навіть коли semver
-    у package.json не підіймали, — одразу видно, чи дійшло оновлення.
+    SVITLO_VERSION від Electron/Swift, маркер .version, package.json,
+    штамп app-version у самому dashboard.html). Штамп важливий для Mac:
+    старий Swift-бінарник пише в маркер версію свого бандла, а файли
+    дашборда git-оновлення замінює — штамп єдиний, що доїжджає без DMG.
+    Якщо старша версія збігається з маркером/штампом і є sha, додаємо
+    "+<short sha>": бейдж тоді змінюється з кожним застосованим комітом,
+    навіть коли semver у package.json не підіймали.
     """
     gsha, gver = _git_marker()
     candidates: list[str] = []
     if gver and gver[0].isdigit():
         candidates.append(gver)
+    stamp = ""
+    try:
+        with open(STATIC_DIR / "dashboard.html", encoding="utf-8", errors="ignore") as fh:
+            m = re.search(r"app-version:\s*(\d+\.\d+\.\d+)", fh.read(65536))
+            stamp = m.group(1) if m else ""
+    except OSError:
+        pass
+    if stamp:
+        candidates.append(stamp)
     env_ver = (os.getenv("SVITLO_VERSION") or "").strip()
     if env_ver and env_ver[0].isdigit():
         candidates.append(env_ver)
@@ -285,8 +298,8 @@ def _app_version() -> str | None:
     if not candidates:
         return None
     best = max(candidates, key=_ver_tuple)
-    if gsha and gver and _ver_tuple(gver) == _ver_tuple(best):
-        return f"{gver}+{gsha[:7]}"
+    if gsha and any(_ver_tuple(v) == _ver_tuple(best) for v in (gver, stamp) if v):
+        return f"{best}+{gsha[:7]}"
     return best
 
 
