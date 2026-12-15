@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SVITLO DASHA — історія версій</title>
+<meta name="description" content="SVITLO DASHA для Windows 11: дашборд графіків відключень світла. Завантаження та історія версій з описами змін.">
+<style>
+  :root{color-scheme:dark;--pink:#ff2d95;--cyan:#00e5ff;--amber:#ffb020;--text:#eaf6ff;--muted:#9fb4c8;--panel:#0b0f1e}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;background:#05070f;color:var(--text);
+       background-image:radial-gradient(90% 60% at 15% 0%,rgba(255,45,149,.18),transparent 60%),radial-gradient(80% 60% at 90% 10%,rgba(0,229,255,.14),transparent 60%)}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 20px 64px}
+  .logo{font-size:42px;font-weight:900;letter-spacing:.02em;text-shadow:2px 2px 0 rgba(255,45,149,.55),-2px -2px 0 rgba(0,229,255,.45)}
+  .logo .dash{color:var(--pink)}
+  .tag{color:var(--muted);margin:10px 0 26px;font-size:15px;line-height:1.6}
+  .btn{display:inline-block;background:linear-gradient(180deg,#ff2d95,#d61c74);color:#fff;text-decoration:none;font-weight:800;
+       padding:13px 22px;border-radius:10px;border:1.5px solid rgba(255,255,255,.35);box-shadow:3px 3px 0 rgba(0,229,255,.35)}
+  .btn:hover{transform:translate(-1px,-1px)}
+  .note{color:var(--muted);font-size:13px;line-height:1.6;margin-top:14px}
+  h2{margin:44px 0 14px;font-size:22px;text-shadow:2px 2px 0 rgba(255,45,149,.40),-2px -2px 0 rgba(0,229,255,.32)}
+  .ver{background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px),linear-gradient(180deg,rgba(10,14,24,.92),rgba(5,7,15,.92));
+       border:1.5px solid rgba(255,255,255,.28);border-radius:12px;padding:16px 18px;margin:0 0 12px;box-shadow:3px 3px 0 rgba(255,45,149,.30),-2px -2px 0 rgba(0,229,255,.22)}
+  .ver h3{margin:0 0 8px;font-size:16px}
+  .ver h3 a{color:var(--amber);text-decoration:none}
+  .ver h3 a:hover{text-decoration:underline}
+  .ver p{margin:4px 0;color:#cfe3f5;font-size:13.5px;line-height:1.65}
+  .ver .latest{display:inline-block;background:var(--pink);color:#fff;font-size:10px;font-weight:800;border-radius:4px;padding:2px 7px;margin-left:8px;vertical-align:2px}
+  footer{margin-top:44px;color:var(--muted);font-size:12px;line-height:1.7}
+  footer a{color:var(--cyan)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">⚡ SVITLO <span class="dash">DASHA</span></div>
+  <p class="tag">Дашборд графіків відключень світла для Windows 11: графіки на сьогодні й завтра по областях України, історія змін, JSON для Google Console — у застосунку в треї, що сам оновлюється з GitHub без перевстановлення.</p>
+  <a class="btn" href="https://github.com/zasadiuk95alex-ui/SvitloDASH/releases/latest">⬇ Завантажити останню версію</a>
+  <p class="note">Оновлення встановлених застосунків відбуваються прямо в додатку (завантаження пакета з GitHub → заміна файлів → кнопка «Перезавантажити додаток»). Інсталятор потрібен лише для першого встановлення.</p>
+
+  <h2>Історія версій</h2>
+
+  <div class="ver">
+    <h3><a href="https://github.com/zasadiuk95alex-ui/SvitloDASH/releases/tag/v1.0.13">v1.0.13</a><span class="latest">ОСТАННЯ</span></h3>
+    <p>Встановлення оновлення в самому додатку (завантаження пакета, заміна файлів, кнопка перезавантаження). Липка шапка при прокручуванні. Ретро-рамка бейджа версії з чіткими цифрами.</p>
+  </div>
+  <div class="ver">
+    <h3><a href="https://github.com/zasadiuk95alex-ui/SvitloDASH/releases/tag/v1.0.12">v1.0.12</a></h3>
+    <p>Повернуто попередню поведінку «Історії змін» (усі збережені записи, дедуплікація протягом 3 хвилин); клік по запису більше не видаляє його автоматично.</p>
+  </div>
+  <div class="ver">
+    <h3><a href="https://github.com/zasadiuk95alex-ui/SvitloDASH/releases/tag/v1.0.11">v1.0.11</a></h3>
+    <p>Застосунок перейменовано на SVITLO DASHA (інсталятор, exe, ярлики; папка проєкту — «Windows 11»). Чіткіші цифри версії в шапці.</p>
+  </div>
+  <div class="ver">
+    <h3><a href="https://github.com/zasadiuk95alex-ui/SvitloDASH/releases/tag/v1.0.10">v1.0.10</a></h3>
+    <p>Тиха установка оновлення після кліку «Оновити» (/S --updated) і автоматичний перезапуск нової версії; без кліку нічого не встановлюється.</p>
+  </div>
+  <div class="ver">
+    <h3><a href="https://github.com/zasadiuk95alex-ui/SvitloDASH/releases/tag/v1.0.9">v1.0.9</a></h3>
+    <p>Цифри версії в шапці стали чіткішими: більший жирний шрифт без нахилу й розмитого світіння.</p>
+  </div>
+  <div class="ver">
+    <h3><a href="https://github.com/zasadiuk95alex-ui/SvitloDASH/releases/tag/v1.0.8">v1.0.8</a></h3>
+    <p>Іконка оновлення з GitHub у шапці дашборду (з крапкою, коли версія доступна); перша перевірка — через хвилину після старту; у Тернопільській області прибрано порожні підгрупи 7.2 і 12.2.</p>
+  </div>
+  <div class="ver">
+    <h3><a href="https://github.com/zasadiuk95alex-ui/SvitloDASH/releases/tag/v1.0.7">v1.0.7</a></h3>
+    <p>Клік по запису історії копіював JSON області в буфер (поведінку згодом скасовано в 1.0.12 — запис тепер лишається в історії).</p>
+  </div>
+  <div class="ver">
+    <h3><a href="https://github.com/zasadiuk95alex-ui/SvitloDASH/releases/tag/v1.0.6">v1.0.6</a></h3>
+    <p>Оновлення видно прямо в дашборді: ретро-банер «Доступна версія» з кнопкою «Оновити», екран встановлення з прогресом, автозапуск нової версії після встановлення.</p>
+  </div>
+
+  <footer>
+    Код і документація: <a href="https://github.com/zasadiuk95alex-ui/SvitloDASH">github.com/zasadiuk95alex-ui/SvitloDASH</a><br>
+    Дані користувача застосунку зберігаються у <code>%APPDATA%\svitlo-win\</code> і не затираються оновленнями.
+  </footer>
+</div>
+</body>
+</html>
