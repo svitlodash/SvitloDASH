@@ -3381,6 +3381,7 @@ body > header .meta{ position:absolute; right:16px; top:50% !important; transfor
 
   <button class="icon-btn" id="soundBtn" title="Звук при змінах: увімкнено" aria-label="Звук при змінах: увімкнено"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c3.95-.49 7-3.85 7-8.77s-3.05-8.28-7-8.77z"/></svg></button>
   
+  <button class="icon-btn" id="updateBtn" title="Оновлення застосунку з GitHub" aria-label="Перевірити оновлення з GitHub"><span class="material-symbols-rounded" aria-hidden="true">system_update</span></button>
   <div class="meta" id="meta"></div>
 </header>
 <!-- Перемикач теми GTA SA прибрано: панель завжди в стилі SA -->
@@ -13580,6 +13581,7 @@ html[data-theme] body > header > button#historyBtn#historyBtn#historyBtn:active{
   html[data-theme] body > header > button#historyBtn#historyBtn#historyBtn{ transition:none !important; }
 }
 /* Кнопка звуку — та сама ретро LED-кнопка, що й решта шапки. */
+html[data-theme] body > header > button#updateBtn#updateBtn#updateBtn,
 html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn{
   width:42px !important; height:42px !important; min-width:42px !important;
   padding:0 !important;
@@ -13594,18 +13596,22 @@ html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn{
   color:#ffb020 !important;
   transition:transform .12s ease, box-shadow .12s ease, opacity .15s ease !important;
 }
+html[data-theme] body > header > button#updateBtn#updateBtn#updateBtn svg,
 html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn svg{
   width:20px !important; height:20px !important;
   filter:drop-shadow(2px 2px 0 rgba(255,45,149,.45)) drop-shadow(-1.5px -1.5px 0 rgba(0,229,255,.40)) !important;
 }
+html[data-theme] body > header > button#updateBtn#updateBtn#updateBtn:hover,
 html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn:hover{
   transform:translate(-1px,-1px) !important;
   box-shadow:4px 4px 0 rgba(255,45,149,.45), -3px -3px 0 rgba(0,229,255,.35), inset 0 1px 0 rgba(255,255,255,.22) !important;
 }
+html[data-theme] body > header > button#updateBtn#updateBtn#updateBtn:active,
 html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn:active{
   transform:translate(2px,2px) !important;
   box-shadow:1px 1px 0 rgba(255,45,149,.35), -1px -1px 0 rgba(0,229,255,.25), inset 0 2px 6px rgba(0,0,0,.45) !important;
 }
+html[data-theme] body > header > button#updateBtn#updateBtn#updateBtn:focus-visible,
 html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn:focus-visible{
   outline:2px solid #ffb020 !important; outline-offset:2px !important;
 }
@@ -13617,6 +13623,7 @@ html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn[aria-label*="
 html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn[aria-label*="вимкнено"] svg{
   filter:none !important;
 }
+[data-theme="light"] body > header > button#updateBtn#updateBtn#updateBtn,
 [data-theme="light"] body > header > button#soundBtn#soundBtn#soundBtn{
   color:#b45309 !important;
 }
@@ -13624,9 +13631,11 @@ html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn[aria-label*="
   color:rgba(15,23,42,.45) !important;
 }
 @media (max-width:640px){
+  html[data-theme] body > header > button#updateBtn#updateBtn#updateBtn,
   html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn{ width:38px !important; height:38px !important; min-width:38px !important; }
 }
 @media (prefers-reduced-motion: reduce){
+  html[data-theme] body > header > button#updateBtn#updateBtn#updateBtn,
   html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn{ transition:none !important; }
 }
 /* Лічильник областей — LED-табличка в тому самому ретро-стилі. */
@@ -14566,6 +14575,16 @@ html{scroll-behavior:smooth;transition:background-color .35s var(--ease-smooth),
 body::before{animation-duration:44s;animation-timing-function:var(--ease-inout)}
 .rs-now::before,.rs-now::after,#alertBanner .ab-dot{animation-timing-function:var(--ease-inout)}
 
+/* Кнопка оновлення з GitHub у шапці: базу (LED, неон, сканлайни) дає
+   ретро-блок кнопки звуку нижче; тут — лише 3D-тіінь іконки та стани. */
+html[data-theme] body > header > button#updateBtn .material-symbols-rounded{
+  font-size:20px !important;
+  filter:drop-shadow(2px 2px 0 rgba(255,45,149,.45)) drop-shadow(-1.5px -1.5px 0 rgba(0,229,255,.40)) !important;
+}
+header button#updateBtn.is-available{color:#ff2d95 !important}
+header button#updateBtn.is-available::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#ff2d95;box-shadow:0 0 6px #ff2d95}
+header button#updateBtn.is-busy{opacity:.55;pointer-events:none}
+
 /* Reduce Motion — одним місцем: декоративний рух вимкнено повністю,
    лишається лише миттєва зміна кольору/прозорості контролів. */
 @media (prefers-reduced-motion: reduce){
@@ -15006,7 +15025,14 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
 (function () {
   'use strict';
   var api = window.svitloUpdate;
-  if (!api) return;
+  var updateBtnEarly = document.getElementById('updateBtn');
+  if (!api) {
+    // Звичайний браузер: Electron-моста немає — кнопка відкриває релізи на GitHub.
+    if (updateBtnEarly) updateBtnEarly.addEventListener('click', function () {
+      window.open('https://github.com/zasadiuk95alex-ui/SvitloDASH/releases/latest', '_blank');
+    });
+    return;
+  }
   function $(id) { return document.getElementById(id); }
   var banner = $('updBanner'), overlay = $('updOverlay'), toast = $('updToast');
   if (!banner || !overlay || !toast) return;
@@ -15017,6 +15043,7 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
   var STEP_ORDER = ['download', 'verify', 'install'];
   var mode = null, modeLatest = null;
   var lastPctText = null;
+  var updateBtn = $('updateBtn'), lastState = null;
   var toastTimer = null, hideTimer = null;
 
   function fmtMb(mb) { return mb ? ' · ' + Math.round(mb) + ' МБ' : ''; }
@@ -15100,6 +15127,14 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
 
   function render(s, live) {
     if (!s || !s.status) return;
+    lastState = s;
+    if (updateBtn) {
+      updateBtn.classList.toggle('is-available', s.status === 'available' && !s.suppressed);
+      updateBtn.classList.toggle('is-busy', s.status === 'checking' || s.status === 'downloading' || s.status === 'installing');
+      if (s.status === 'available' && s.latest && !s.suppressed) updateBtn.title = 'Доступна версія v' + s.latest + ' — натисніть, щоб встановити';
+      else if (s.status === 'uptodate') updateBtn.title = 'Встановлено останню версію (v' + s.current + ')';
+      else updateBtn.title = 'Оновлення застосунку з GitHub';
+    }
     switch (s.status) {
       case 'checking':
         if (live && s.manual) showToast('Перевіряю оновлення на GitHub…');
@@ -15183,6 +15218,14 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
   closeBtn.addEventListener('click', function () {
     if (mode === 'available') api.dismiss(modeLatest).catch(function () {});
     hideBanner();
+  });
+
+  if (updateBtn) updateBtn.addEventListener('click', function () {
+    if (lastState && lastState.status === 'available' && lastState.latest && !lastState.suppressed) {
+      api.install().catch(function () {});
+    } else {
+      api.check().catch(function () {});
+    }
   });
 
   api.getState().then(function (s) { render(s, false); }, function () {});
