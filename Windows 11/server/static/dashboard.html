@@ -14939,6 +14939,9 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
   @keyframes updSlide { from { transform:translateX(-10%); } to { transform:translateX(285%); } }
   .upd-pct { font-size:13px; color:rgba(255,255,255,.8); margin-top:10px; min-height:19px; font-variant-numeric:tabular-nums; }
   .upd-note { font-size:11.5px; line-height:1.6; color:rgba(255,255,255,.55); max-width:420px; margin:18px auto 0; }
+  .upd-cl-panel{ text-align:center; }
+  .upd-cl-body{ white-space:pre-wrap; text-align:left; font-size:13px; line-height:1.65; color:var(--text); max-height:50vh; overflow-y:auto; margin:14px 0 18px; padding:14px 16px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.14); border-radius:10px; }
+  .upd-cl-actions{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
 
   .upd-toast {
     position:fixed; right:24px; bottom:24px; z-index:450; max-width:min(360px, calc(100vw - 32px));
@@ -14990,6 +14993,17 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
   </div>
 </div>
 <div class="upd-toast" id="updToast" hidden role="status"></div>
+<div class="upd-overlay" id="updChangelog" hidden role="dialog" aria-modal="true" aria-labelledby="updClTitle">
+  <div class="upd-panel upd-cl-panel">
+    <div class="upd-bolt" aria-hidden="true">⚡</div>
+    <div class="upd-ov-sub" id="updClTitle">Що нового</div>
+    <div class="upd-cl-body" id="updClBody"></div>
+    <div class="upd-cl-actions">
+      <button type="button" class="upd-btn upd-btn-primary" id="updClDownloadBtn">⬇ Завантажити оновлення</button>
+      <button type="button" class="upd-btn upd-btn-ghost" id="updClCloseBtn">Закрити</button>
+    </div>
+  </div>
+</div>
 <script id="retro-update">
 /* Ретро-оновлення застосунку: банер нової версії та екран встановлення.
    Працює лише в Electron (preload-міст window.svitloUpdate у main.js);
@@ -15018,6 +15032,8 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
   var mode = null, modeLatest = null;
   var lastPctText = null;
   var updateBtn = $('updateBtn'), lastState = null;
+  var clModal = $('updChangelog'), clTitle = $('updClTitle'), clBody = $('updClBody');
+  var clDownloadBtn = $('updClDownloadBtn'), clCloseBtn = $('updClCloseBtn');
   var toastTimer = null, hideTimer = null;
 
   function fmtMb(mb) { return mb ? ' · ' + Math.round(mb) + ' МБ' : ''; }
@@ -15118,10 +15134,15 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
       case 'available':
         hideOverlay();
         if (s.suppressed) { hideBanner(); break; }
+        var notesPreview = '';
+        try {
+          var firstNote = String(s.notes || '').split('\n').map(function (l) { return l.trim(); }).filter(function (l) { return l && !l.startsWith('Дашборд графіків') && !l.startsWith('**Що нового'); })[0] || '';
+          if (firstNote) notesPreview = ' ' + firstNote.replace(/^\s*-\s*/, '');
+        } catch(e) {}
         showBanner('available', s, {
           kicker: 'SVITLO DASH · ОНОВЛЕННЯ З GITHUB',
           title: 'Доступна версія v' + s.latest,
-          sub: 'Зараз встановлено v' + s.current + fmtMb(s.sizeMb) + '. Дані, черги та налаштування збережуться. Після кліку оновлення завантажиться у застосунок, файли заміняться, і лишиться натиснути «Перезавантажити додаток».',
+          sub: 'Зараз встановлено v' + s.current + fmtMb(s.sizeMb) + '. Дані, черги та налаштування збережуться. Після кліку оновлення завантажиться у застосунок, файли заміняться, і лишиться натиснути «Перезавантажити додаток».' + notesPreview,
           primary: '⬇ Оновити',
           secondary: 'Пізніше'
         });
@@ -15172,6 +15193,14 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
     }
   }
 
+  function openChangelog(s) {
+    if (!clModal || !s) return;
+    setText(clTitle, 'Що нового у v' + (s.latest || ''));
+    if (clBody) clBody.textContent = String(s.notes || '').trim() || 'Опис змін для цієї версії відсутній на GitHub.';
+    clModal.hidden = false;
+  }
+  function closeChangelog() { if (clModal) clModal.hidden = true; }
+
   primaryBtn.addEventListener('click', function () {
     if (primaryBtn.disabled) return;
     if (mode === 'manual') { api.openFolder().catch(function () {}); return; }
@@ -15181,6 +15210,7 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
       api.restart().catch(function () {});
       return;
     }
+    if (mode === 'available') { openChangelog(lastState); return; }
     primaryBtn.disabled = true;
     setText(primaryBtn, 'Завантажую…');
     var p;
@@ -15215,11 +15245,18 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
     if (lastState && lastState.status === 'ready') {
       api.restart().catch(function () {});
     } else if (lastState && lastState.status === 'available' && lastState.latest && !lastState.suppressed) {
-      api.install().catch(function () {});
+      openChangelog(lastState);
     } else {
       api.check().catch(function () {});
     }
   });
+
+  if (clDownloadBtn) clDownloadBtn.addEventListener('click', function () {
+    closeChangelog();
+    api.install().catch(function () {});
+  });
+  if (clCloseBtn) clCloseBtn.addEventListener('click', closeChangelog);
+  if (clModal) clModal.addEventListener('click', function (e) { if (e.target === clModal) closeChangelog(); });
 
   api.getState().then(function (s) { render(s, false); }, function () {});
   api.onState(function (s) { render(s, true); });

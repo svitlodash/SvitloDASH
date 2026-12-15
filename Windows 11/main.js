@@ -692,7 +692,7 @@ const UPDATES_DIR = () => path.join(userData, 'updates');
 //         manual (не-Windows: встановити вручну з папки updates) |
 //         uptodate | error. progress: 0..100, -1 — розмір невідомий.
 let updateState = {
-  status: 'idle', current: VERSION, latest: null, name: null, sizeMb: 0,
+  status: 'idle', current: VERSION, latest: null, name: null, notes: null, sizeMb: 0,
   progress: -1, downloaded: 0, total: 0, error: null,
   manual: false, suppressed: false,
 };
@@ -975,7 +975,7 @@ async function checkForGitHubUpdate({ interactive = false } = {}) {
     const latest = String(release.tag_name || '').replace(/^v/i, '').trim();
     if (!latest || !isNewerVersion(latest, VERSION)) {
       pendingRelease = null;
-      setUpdateState({ status: 'uptodate', latest: null, name: null, error: null, manual, suppressed: false });
+      setUpdateState({ status: 'uptodate', latest: null, name: null, notes: null, error: null, manual, suppressed: false });
       if (manual && !dashboardReady()) {
         await dialog.showMessageBox((mainWin && !mainWin.isDestroyed()) ? mainWin : undefined, {
           type: 'info', title: 'Оновлення з GitHub',
@@ -985,12 +985,13 @@ async function checkForGitHubUpdate({ interactive = false } = {}) {
       return updateState;
     }
     const asset = findUpdateAsset(release);
-    pendingRelease = { latest, asset };
+    const notes = String(release.body || '').trim().replace(/\r\n/g, '\n').slice(0, 6000) || null;
+    pendingRelease = { latest, asset, notes };
     // «Пізніше» на банері: тихо не нагадуємо про цю саму версію, доки
     // користувач сам не перевірить оновлення вручну.
     const suppressed = !manual && prefs.dismissedUpdateVersion === latest;
     setUpdateState({
-      status: 'available', latest,
+      status: 'available', latest, notes,
       name: asset ? asset.name : null,
       sizeMb: asset && asset.size ? asset.size / 1048576 : 0,
       progress: -1, error: null, manual, suppressed,
