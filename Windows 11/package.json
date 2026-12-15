@@ -1,6 +1,6 @@
 {
   "name": "svitlo-win",
-  "version": "1.0.14",
+  "version": "1.0.16",
   "description": "SVITLO DASHA для Windows 11 — дашборд графіків відключень із віджетом у треї",
   "main": "main.js",
   "author": "SvitloDash",
