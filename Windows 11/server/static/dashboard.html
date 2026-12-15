@@ -1022,7 +1022,6 @@ header button svg {
   .alert-banner .pill { display:inline-flex; align-items:center; gap:6px; border: 1px solid rgba(239,68,68,0.35); border-radius: 9999px; padding: 4px 10px; font-size: 12px; font-weight: 600; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
   .alert-banner > span:not(.pill) { color: var(--text) !important; font-size: 13px; line-height: 1.4; word-break: break-word; }
   #alertsDetailBtn { flex-shrink: 0 !important; align-self: center !important; margin-left: auto !important; }
-  .emg-ico { margin-left:4px; font-size:12px; cursor:help; }
 
   @media (max-width: 640px) {
     .alert-banner { padding: 12px 14px; gap: 8px; }
@@ -7759,9 +7758,6 @@ async function refresh(silent=false){
   // 3) Додаткові джерела — у фоні, паралельно; кожне оновлює сторінку щойно прийде
   refreshExtras(silent);
 
-  // Кнопка «З сайту» також перевіряє екстрені відключення (alerts.energy).
-  if(!silent) pollEmergencies(true);
-
   // Вчорашній графік міг ще не встигнути завантажитись — доганяємо у фоні.
   if(!DATA_YESTERDAY){
     ensureYesterdayData().then(d=>{ if(d){ try { renderAll(); } catch(e){} } });
@@ -9904,38 +9900,9 @@ setInterval(checkReminders, 30000);
 setInterval(() => { try { handleDayRollover(); } catch(e){} if (liveStamp) updateMeta(); }, 1000);
 setTimeout(checkReminders, 1500);
 
-// Екстрені відключення в реальному часі (кожні 15 с)
-let _knownEmg = null;   // Set slug-ів відомих екстренних (null = ще не ініціалізовано)
-let _emgDelta = null;   // {added, removed} — остання зміна кількості екстрених областей
-async function pollEmergencies(force){
-  try {
-    // Єдине джерело — alerts.energy через /api/emergencies
-    const resE = await fetch('/api/emergencies' + (force ? '?refresh=1' : ''), {cache:'no-store'}).catch(()=>null);
-    if(!resE || !resE.ok) return;
-    const je = await resE.json();
-    if(!je || !je.regions) return;
-    EMERG = je;
-    const idx = alertsIndex();
-    const slugs = Object.keys(idx.emg).sort();
-    const slugsKey = slugs.join(',');
-    if(_knownEmg === null){ _knownEmg = new Set(slugs); renderChartOnly(); return; }
-    const prevKey = [..._knownEmg].sort().join(',');
-    const added = slugs.filter(s=>!_knownEmg.has(s));
-    const removed = [..._knownEmg].filter(s=>!slugs.includes(s));
-    _knownEmg = new Set(slugs);
-    _emgDelta = (added.length || removed.length)
-      ? {added: added.length, removed: removed.length, addedSlugs: added, removedSlugs: removed}
-      : _emgDelta;
-    // якщо набір екстрених змінився — перемальовуємо список областей
-    if(slugsKey !== prevKey) renderChartOnly();
-    // Сповіщення про нові екстренні відключення вимкнено за запитом
-    // користувача: без тостів і браузерних сповіщень.
-  } catch(e){}
-}
-// кожні 15 секунд
-setInterval(pollEmergencies, 15000);
-// перший запуск через 2 с після завантаження
-setTimeout(pollEmergencies, 2000);
+/* Сповіщення про екстрені (аварійні) відключення прибрано за запитом
+   користувача: без опитування alerts.energy, без позначок екстрених
+   областей у списку та без тостів (див. також фільтр у deliverServerEvent). */
 
 
 // PWA (офлайн-режим)
@@ -10178,23 +10145,6 @@ window.addEventListener('focus', () => { handleDayRollover(); updateTomorrowIcon
 :is(#chart,#chartTomorrow) .bar-row.is-live::before{ background:#22c55e; box-shadow:0 0 10px rgba(34,197,94,.55); }
 :is(#chart,#chartTomorrow) .bar-row.is-live.is-dark-now::before{ background:transparent; box-shadow:none; }
 :is(#chart,#chartTomorrow) .bar-row.is-off::before{ background:transparent; box-shadow:none; }
-/* Світіння навколо рядків, де зараз діють екстрені відключення */
-:is(#chart,#chartTomorrow) .bar-row.has-emg{
-  border-color:rgba(239,68,68,.45) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.08),
-    0 0 0 1px rgba(239,68,68,.40),
-    0 0 22px rgba(239,68,68,.30),
-    0 10px 26px rgba(0,0,0,.28) !important;
-}
-:is(#chart,#chartTomorrow) .bar-row.has-emg:hover{
-  border-color:rgba(239,68,68,.70) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.12),
-    0 0 0 1px rgba(239,68,68,.55),
-    0 0 30px rgba(239,68,68,.42),
-    0 12px 28px rgba(0,0,0,.30) !important;
-}
 :is(#chart,#chartTomorrow) .bar-row:hover{
   transform:translateX(3px);
   background:linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.03));
@@ -13878,7 +13828,6 @@ html[data-theme] body > header .gta-vi{ height:40px !important; }
 const EVENT_ICON = {
   schedule: '🔄',
   schedule_tomorrow: '📅',
-  emergency: '🚨',
   reminder: '💡'
 };
 
@@ -13920,6 +13869,7 @@ function onServerEvent(raw){
 }
 
 function deliverServerEvent(data){
+  if (data.kind === 'emergency') return; // сповіщення про аварійні відключення прибрано
   const icon = EVENT_ICON[data.kind] || 'ℹ️';
   const title = data.title || '';
   showToast(((icon + ' ' + title).trim()));
@@ -13958,7 +13908,6 @@ function deliverServerEvent(data){
   // Дані перечитуємо одразу, не чекаючи наступного опитування.
   try {
     if((data.kind === 'schedule' || data.kind === 'schedule_tomorrow') && typeof pollSchedules === 'function') pollSchedules();
-    if(data.kind === 'emergency' && typeof pollEmergencies === 'function') pollEmergencies(true);
   } catch(e){}
 
   maybeHintNotifications();

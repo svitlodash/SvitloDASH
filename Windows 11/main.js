@@ -593,7 +593,7 @@ function showMain() {
 // --- Сповіщення про події (без віджета: головний процес слухає SSE) -------
 // Раніше тости показував віджет; тепер головний процес сам підписаний на
 // /api/events і показує Windows-сповіщення про події ВСІХ областей і черг.
-const EVENT_ICON_NOTIFY = { schedule: '🔄', schedule_tomorrow: '📅', emergency: '🚨', reminder: '💡' };
+const EVENT_ICON_NOTIFY = { schedule: '🔄', schedule_tomorrow: '📅', reminder: '💡' };
 let eventNotifyAbort = null;
 let eventNotifyStarted = false;
 const seenEventIds = new Set();
@@ -609,6 +609,7 @@ function notifyBodyForEvent(data) {
 }
 function showEventNotification(data) {
   if (!SHOW_NOTIFY_POPUPS) return;
+  if (data.kind === 'emergency') return; // сповіщення про аварійні відключення прибрано
   try {
     if (!Notification.isSupported()) return;
     const icon = EVENT_ICON_NOTIFY[data.kind] || 'ℹ️';

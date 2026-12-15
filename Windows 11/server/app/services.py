@@ -47,7 +47,6 @@ log = logging.getLogger("svitlo.services")
 # Типи подій для шини подій (SSE). Значення — те, що бачить клієнт.
 EVENT_SCHEDULE = "schedule"          # зміна графіка протягом дня
 EVENT_TOMORROW = "schedule_tomorrow" # опублікували графік на завтра
-EVENT_EMERGENCY = "emergency"        # аварійне/екстренне відключення
 EVENT_REMINDER = "reminder"          # нагадування про «мою чергу»
 
 
@@ -156,55 +155,6 @@ def emit_core_changes(before: dict[str, Any] | None,
             region=name,
             url=region.get("url") or None,
             dedupe_key=f"schedule|{day}|{slug}|{_schedule_content_key(region)}",
-        )
-        sent.append(name)
-    return sent
-
-
-def emit_emerg_changes(before: dict[str, Any] | None,
-                       after: dict[str, Any]) -> list[str]:
-    """Надсилає в Telegram початок/кінець аварійних відключень по областях."""
-    if not before:
-        return []
-
-    def state(doc: dict[str, Any]) -> dict[str, dict[str, Any]]:
-        result: dict[str, dict[str, Any]] = {}
-        for item in (doc.get("regions") or []):
-            if not isinstance(item, dict) or not item.get("slug"):
-                continue
-            slug = str(item["slug"])
-            result[slug] = {
-                "name": item.get("name") or REGION_NAMES_UK.get(slug, slug),
-                "level": int(item.get("level") or 1),
-            }
-        return result
-
-    old, new = state(before), state(after)
-    today = kyiv_now().strftime("%Y-%m-%d")
-    sent: list[str] = []
-    for slug in sorted(set(old) | set(new)):
-        was, now = old.get(slug), new.get(slug)
-        if (was or {}).get("level") == (now or {}).get("level"):
-            continue
-        info = now or was or {}
-        name = str(info.get("name") or REGION_NAMES_UK.get(slug, slug) or slug)
-        if now and (not was or now["level"] > was["level"]):
-            title = f"Аварійне відключення: {name}"
-            text = (f"🏘 {name}\n\n⚠️ Аварійне відключення"
-                    f" · рівень {now['level']}\nДжерело: alerts.energy")
-            suffix = f"on|{now['level']}"
-        elif not now:
-            title = f"Аварію завершено: {name}"
-            text = f"🏘 {name}\n\n✅ Аварію завершено — відключення знято."
-            suffix = "off"
-        else:
-            title = f"Рівень аварії знижено: {name}"
-            text = (f"🏘 {name}\n\n🔄 Рівень аварії знижено"
-                    f" до {now['level']}.")
-            suffix = f"down|{now['level']}"
-        notify_telegram(
-            EVENT_EMERGENCY, title, text, region=name, priority="high",
-            dedupe_key=f"emerg|{slug}|{suffix}|{today}",
         )
         sent.append(name)
     return sent
@@ -613,10 +563,6 @@ async def refresh_source(source: str, day: str = "today",
                 changed = emit_core_changes(previous, payload, day)
                 if changed:
                     log.info("Telegram: зміни графіка (%s): %s", day, ", ".join(changed))
-            elif source == "emerg":
-                changed = emit_emerg_changes(previous, payload)
-                if changed:
-                    log.info("Telegram: аварії: %s", ", ".join(changed))
             elif source == "yasno":
                 changed = emit_yasno_changes(previous, payload, day)
                 if changed:
