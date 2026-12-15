@@ -1,0 +1,26 @@
+PackageIdentifier: SvitloDash.Svitlo
+PackageVersion: 1.0.8
+InstallerType: nullsoft
+Scope: user
+InstallModes:
+  - interactive
+  - silent
+  - silentWithProgress
+UpgradeBehavior: install
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/zasadiuk95alex-ui/SvitloDASH/releases/download/v1.0.8/Svitlo.2.3.Setup.1.0.8.exe
+    InstallerSha256: FD9A941DBAE052C8344FD09D7145185D2A26A6BD1A43406F371050FC3FD355E8
+    InstallerSwitches:
+      Silent: /S
+      SilentWithProgress: /S
+      Upgrade: --updated
+    AppsAndFeaturesEntries:
+      - DisplayName: Svitlo 2.3 1.0.8
+        Publisher: SvitloDash
+        # ARP-ключ electron-builder пише без дужок і в нижньому регістрі;
+        # саме такий формат у працюючих NSIS-маніфестів (напр. Doist.Todoist).
+        ProductCode: 42468f3c-9002-531f-b030-5e5c9b4b9c1c
+        InstallerType: nullsoft
+ManifestType: installer
+ManifestVersion: 1.6.0

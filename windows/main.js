@@ -111,7 +111,7 @@ const VERSION = (() => {
     const v = app.getVersion();
     if (v && v !== '0.0.0') return v;
   } catch {}
-  return '1.0.7'; // fallback, якщо package.json поруч не знайдено
+  return '1.0.8'; // fallback, якщо package.json поруч не знайдено
 })();
 // SVITLO_PORT — необов'язкове перевизначення для паралельного dev-запуску/тестів.
 const PORT = (() => { const p = parseInt(process.env.SVITLO_PORT || '', 10); return Number.isInteger(p) && p > 0 ? p : 5678; })();
