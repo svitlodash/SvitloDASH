@@ -132,7 +132,7 @@ if (useGit) {
   const prefix = path.relative(gitRoot, root).replace(/\\/g, '/');
   const notesRel = `${prefix ? `${prefix}/` : ''}winget/release-notes-${target}.md`;
   const dirty = ((st.stdout || '').trim().split('\n').filter(Boolean))
-    .filter((l) => l.slice(3).trim().replace(/\\/g, '/') !== notesRel);
+    .filter((l) => l.slice(3).trim().replace(/^"(.*)"$/, '$1').replace(/\\/g, '/') !== notesRel);
   if (dirty.length && !dryRun) {
     throw new Error(`Робоче дерево git не чисте (${dirty.length} змін). Закомітьте або сховайте їх (git stash), або запустіть із --skip-git.\n${dirty.slice(0, 10).join('\n')}`);
   }
