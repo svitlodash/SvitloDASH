@@ -127,7 +127,6 @@ SvitloDASH/
 │   └── README.md              ← детальна інструкція користувача й розробника
 ├── update/                 ← спільний сервер і дашборд для Mac + Windows (правки тут діють для обох платформ)
 ├── macOS-swift/               ← нативний Swift-застосунок SvitloDash для macOS (код)
-├── iOS/                       ← нативний iOS-застосунок (SwiftData, автономні архівні дані)
 ├── Dockerfile                 ← сервер у Docker (код — із update/)
 └── docs/                      ← HTML-сторінка історії версій (GitHub Pages)
 ```
