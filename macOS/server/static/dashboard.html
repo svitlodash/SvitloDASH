@@ -15015,65 +15015,79 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
   var api = window.svitloUpdate;
   var updateBtnEarly = document.getElementById('updateBtn');
   if (!api) {
-    // Без Electron-містка (браузер / Swift WKWebView): перевіряємо релізи самі,
-    // як на Windows, — банер «Доступна версія», модалка «Що нового», завантаження пакета.
-    var RELEASES_API = 'https://api.github.com/repos/zasadiuk95alex-ui/SvitloDASH/releases/latest';
+    // Без Electron-містка (браузер / Swift WKWebView): слідкуємо за комітoм main на GitHub.
+    // Є новіший коміт → банер/модалка; «Встановити» → нативний застосунок міняє файли
+    // у своїй теці даних (Swift-міст apply-git-update) або браузер качає zipball;
+    // після встановлення кнопка стає «Оновити» (перезавантаження сторінки).
+    var COMMITS_API = 'https://api.github.com/repos/zasadiuk95alex-ui/SvitloDASH/commits/main';
+    var ZIPBALL_BASE = 'https://api.github.com/repos/zasadiuk95alex-ui/SvitloDASH/zipball/';
     var RELEASES_PAGE = 'https://github.com/zasadiuk95alex-ui/SvitloDASH/releases/latest';
+    var SHA_KEY = 'bz_app_gitsha';
     function elById(id) { return document.getElementById(id); }
     function fbToast(t) { try { if (window.showToast) window.showToast(t); } catch (e) {} }
-    function cmpVer(a, b) {
-      var pa = String(a || '').split('.').map(function (x) { return parseInt(x, 10) || 0; });
-      var pb = String(b || '').split('.').map(function (x) { return parseInt(x, 10) || 0; });
-      for (var i = 0; i < Math.max(pa.length, pb.length); i++) {
-        var d = (pa[i] || 0) - (pb[i] || 0);
-        if (d) return d > 0 ? 1 : -1;
+    function isNativeSwift() {
+      try { return !!(window.__SVITLO_NATIVE__ && window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.showNotification); } catch (e) { return false; }
+    }
+    function storedSha() { try { return localStorage.getItem(SHA_KEY) || ''; } catch (e) { return ''; } }
+    function storeSha(s) { try { if (s) localStorage.setItem(SHA_KEY, s); } catch (e) {} }
+    var pendingSha = '', pendingMsg = '', applying = false;
+
+    function setInstallButtons(mode) {
+      ['updClDownloadBtn', 'updPrimaryBtn'].forEach(function (id) {
+        var btn = elById(id); if (!btn) return;
+        if (mode === 'install') { btn.textContent = '⬇ Встановити оновлення'; btn.disabled = false; }
+        else if (mode === 'busy') { btn.textContent = 'Встановлюю…'; btn.disabled = true; }
+        else if (mode === 'refresh') { btn.textContent = '⟳ Оновити'; btn.disabled = false; }
+      });
+    }
+    function onInstallDone(ok) {
+      applying = false;
+      if (ok && pendingSha) {
+        storeSha(pendingSha);
+        setInstallButtons('refresh');
+        fbToast('Оновлення встановлено — натисніть «Оновити»');
+      } else {
+        setInstallButtons('install');
+        fbToast('Не вдалося встановити оновлення');
       }
-      return 0;
     }
-    async function currentVer() {
-      try {
-        var h = await (await fetch('/api/health', { cache: 'no-store' })).json();
-        if (h && h.version) return String(h.version);
-      } catch (e) {}
-      return window.__SVITLO_APP_VERSION__ || '1.0.13';
+    window.__svitloUpdateDone = function (ok) { onInstallDone(!!ok); };
+    function startInstall() {
+      if (!pendingSha || applying) return;
+      if (isNativeSwift()) {
+        applying = true;
+        setInstallButtons('busy');
+        try { window.webkit.messageHandlers.showNotification.postMessage({ type: 'apply-git-update', sha: pendingSha }); }
+        catch (e) { onInstallDone(false); }
+      } else {
+        window.open(ZIPBALL_BASE + pendingSha, '_blank');
+      }
     }
-    function pickAsset(assets) {
-      var list = assets || [];
-      var ua = navigator.userAgent || '', plat = navigator.platform || '';
-      var isWin = /Win/.test(plat) || /Windows/.test(ua);
-      var isMac = /Mac/.test(plat) || /Macintosh/.test(ua);
-      function find(re) { for (var i = 0; i < list.length; i++) if (re.test(list[i].name || '')) return list[i]; return null; }
-      if (isWin) return find(/Setup.*\.exe$/i) || find(/\.exe$/i);
-      if (isMac) return find(/arm64\.dmg$/i) || find(/-mac\.zip$/i) || find(/mac.*\.zip$/i);
-      return list[0] || null;
-    }
-    function openRelease(rel) {
-      var latest = String(rel.tag_name || '').replace(/^v/, '');
+    function openReleaseModal() {
       var clBody = elById('updClBody'), clTitle = elById('updClTitle');
       var clModal = elById('updChangelog'), clDownloadBtn = elById('updClDownloadBtn'), clCloseBtn = elById('updClCloseBtn');
-      if (!clModal || !clBody) { window.open(rel.html_url || RELEASES_PAGE, '_blank'); return; }
-      var asset = pickAsset(rel.assets);
-      var notes = String(rel.body || '').trim();
-      if (asset && /mac/i.test(asset.name) && /\.zip$/i.test(asset.name)) {
-        notes += '\n\nmacOS: розпакуйте завантажений пакет, зайдіть у папку та запустіть ./scripts/build-mac.sh — застосунок перезібрається (ваші дані збережуться).';
-      }
-      if (clTitle) clTitle.textContent = 'Що нового у v' + latest;
-      clBody.textContent = notes || 'Опис змін для цієї версії відсутній на GitHub.';
+      if (!clModal || !clBody) { window.open(RELEASES_PAGE, '_blank'); return; }
+      if (clTitle) clTitle.textContent = 'Оновлення доступне';
+      clBody.textContent = (pendingMsg || 'Опис змін відсутній на GitHub.') + '\n\nВстановлення замінить файли застосунку (дашборд і сервер) без перевстановлення; ваші дані збережуться.';
       clModal.hidden = false;
+      setInstallButtons('install');
       if (clDownloadBtn) clDownloadBtn.onclick = function () {
-        window.open(asset ? asset.browser_download_url : (rel.html_url || RELEASES_PAGE), '_blank');
-        clModal.hidden = true;
+        if (clDownloadBtn.textContent.indexOf('Оновити') >= 0) { location.reload(); return; }
+        startInstall();
       };
       if (clCloseBtn) clCloseBtn.onclick = function () { clModal.hidden = true; };
     }
-    function showUpdateBanner(latest, rel) {
+    function showUpdateBanner() {
       var banner = elById('updBanner'); if (!banner) return;
       var setT = function (id, t) { var e = elById(id); if (e) e.textContent = t; };
       setT('updKicker', 'Оновлення застосунку');
-      setT('updTitle', 'Доступна версія v' + latest);
-      setT('updSub', 'Натисніть, щоб переглянути, що нового, і оновити застосунок.');
+      setT('updTitle', 'Доступне оновлення з GitHub');
+      setT('updSub', 'Натисніть «Встановити», щоб замінити файли застосунку без перевстановлення.');
       var pb = elById('updPrimaryBtn'), sb = elById('updSecondaryBtn'), cb = elById('updCloseBtn');
-      if (pb) { pb.textContent = 'Що нового'; pb.disabled = false; pb.onclick = function () { banner.hidden = true; openRelease(rel); }; }
+      if (pb) { pb.textContent = 'Встановити'; pb.disabled = false; pb.onclick = function () {
+        if (pb.textContent.indexOf('Оновити') >= 0) { location.reload(); return; }
+        startInstall();
+      }; }
       if (sb) { sb.hidden = false; sb.textContent = 'Пізніше'; sb.disabled = false; sb.onclick = function () { banner.hidden = true; }; }
       if (cb) { cb.hidden = false; cb.onclick = function () { banner.hidden = true; }; }
       banner.hidden = false;
@@ -15081,14 +15095,23 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
     async function checkForUpdate(manual) {
       if (updateBtnEarly) { updateBtnEarly.disabled = true; updateBtnEarly.title = 'Перевіряю оновлення…'; }
       try {
-        var cur = await currentVer();
-        var rel = await (await fetch(RELEASES_API, { headers: { 'Accept': 'application/vnd.github+json' } })).json();
-        var latest = String((rel && rel.tag_name) || '').replace(/^v/, '');
-        if (!latest) throw new Error('no release');
-        if (cmpVer(latest, cur) > 0) {
-          if (manual) openRelease(rel); else showUpdateBanner(latest, rel);
+        var head = await (await fetch(COMMITS_API, { headers: { 'Accept': 'application/vnd.github+json' }, cache: 'no-store' })).json();
+        var sha = String((head && head.sha) || '');
+        if (!sha) throw new Error('no sha');
+        pendingMsg = head.commit && head.commit.message ? String(head.commit.message).trim() : '';
+        var stored = storedSha();
+        if (!stored) {
+          storeSha(sha);
+          if (manual) fbToast('Встановлено останню версію');
+          return;
+        }
+        if (sha !== stored) {
+          pendingSha = sha;
+          if (manual) openReleaseModal(); else showUpdateBanner();
         } else if (manual) {
-          fbToast('Встановлено останню версію (v' + cur + ')');
+          var hv = '';
+          try { hv = (await (await fetch('/api/health', { cache: 'no-store' })).json()).version || ''; } catch (e) {}
+          fbToast('Встановлено останню версію' + (hv ? ' (v' + hv + ')' : ''));
         }
       } catch (e) {
         if (manual) fbToast('Не вдалося перевірити оновлення');
