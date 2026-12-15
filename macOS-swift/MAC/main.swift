@@ -1547,7 +1547,7 @@ struct WebView: NSViewRepresentable {
                       let top = try? fm.contentsOfDirectory(at: ext, includingPropertiesForKeys: nil).first else {
                     done(false); return
                 }
-                let srcServer = top.appendingPathComponent("оновлення")
+                let srcServer = top.appendingPathComponent("update")
                 let support = ViewModel.dataDirectory
                 func copyTree(_ name: String) {
                     let src = srcServer.appendingPathComponent(name)

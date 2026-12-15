@@ -120,15 +120,15 @@ SvitloDASH/
 ├── Windows 11/                ← застосунок SVITLO DASHA для Windows
 │   ├── main.js                ← Electron-оболонка, трей, оновлення з GitHub
 │   ├── preload.js             ← міст оновлень для дашборду
-│   ├── (сервер і дашборд беруться з ../оновлення/ при збірці)
+│   ├── (сервер і дашборд беруться з ../update/ при збірці)
 │   ├── resources/python/      ← embeddable Python 3.11 для бандлу
 │   ├── scripts/               ← збірка, live-застосування правок, реліз (release-all.mjs)
 │   ├── winget/                ← маніфести winget і нотатки до релізів
 │   └── README.md              ← детальна інструкція користувача й розробника
-├── оновлення/                 ← спільний сервер і дашборд для Mac + Windows (правки тут діють для обох платформ)
+├── update/                 ← спільний сервер і дашборд для Mac + Windows (правки тут діють для обох платформ)
 ├── macOS-swift/               ← нативний Swift-застосунок SvitloDash для macOS (код)
 ├── iOS/                       ← нативний iOS-застосунок (SwiftData, автономні архівні дані)
-├── Dockerfile                 ← сервер у Docker (код — із оновлення/)
+├── Dockerfile                 ← сервер у Docker (код — із update/)
 └── docs/                      ← HTML-сторінка історії версій (GitHub Pages)
 ```
 

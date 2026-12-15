@@ -176,7 +176,7 @@ if (!fs.existsSync(icnsSrc)) {
 }
 copyInto(icnsSrc, path.join('build', 'icon.icns'));
 
-copyTree(path.join(root, '..', 'оновлення'), 'server', shouldSkipServer);
+copyTree(path.join(root, '..', 'update'), 'server', shouldSkipServer);
 
 for (const s of ['build-mac.sh', 'apply-mac-update.sh', 'make-icns.mjs']) {
   const p = path.join(root, 'scripts', s);

@@ -34,6 +34,8 @@ telegram_config.json
 google-services.json
 macOS-swift/data/*.db*
 macOS-swift/cache/
+update/vendor/
+update/cache/
 
 # Артефакти збірки Swift (MAC/build — тимчасові бінарники swiftc)
 macOS-swift/MAC/build/

@@ -112,7 +112,7 @@ Write-Host 'app\build\icon.png, app\icon.png'
 
 # --- 2) Сервер: проєкт\server -> %APPDATA%\svitlo-win\server -------------------
 New-Item -ItemType Directory -Force $LiveServerDir | Out-Null
-& robocopy.exe (Join-Path $ProjectDir '..\оновлення') $LiveServerDir /E /XD vendor data cache __pycache__ /XF *.pyc /NFL /NDL /NJH /NJS /R:2 /W:1 | Out-Null
+& robocopy.exe (Join-Path $ProjectDir '..\update') $LiveServerDir /E /XD vendor data cache __pycache__ /XF *.pyc /NFL /NDL /NJH /NJS /R:2 /W:1 | Out-Null
 if ($LASTEXITCODE -gt 7) { throw "robocopy сервера завершився з кодом $LASTEXITCODE" }
 Write-Host 'server\ (без vendor\ data\ cache\) -> %APPDATA%\svitlo-win\server\'
 # Скидаємо кеш байт-коду, щоб Python точно перечитав свіжі .py за mtime.

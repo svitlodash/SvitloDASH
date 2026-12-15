@@ -11,7 +11,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 ROOT="$(cd .. && pwd)"
 # Спільний сервер+дашборд для Mac і Windows — папка оновлення в корені репозиторію.
-SHARED="$ROOT/../оновлення"
+SHARED="$ROOT/../update"
 [ -d "$SHARED" ] || SHARED="$ROOT"
 APP_NAME="SvitloDash"
 BUNDLE="dist/${APP_NAME}.app"

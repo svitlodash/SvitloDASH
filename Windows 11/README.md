@@ -124,8 +124,8 @@ exe) і сам exe — їхні зміни, як і раніше, потребу
 Для macOS — окремий нативний застосунок **SvitloDash (Swift)** у папці
 [`../macOS-swift/`](../macOS-swift/README.md): готовий DMG лежить
 asset'ом `SvitloDash.dmg` у релізах на GitHub, а дашборд і сервер у неї —
-спільні з Windows, із папки [`../оновлення/`](../%D0%BE%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%BD%D1%8F/).
-Electron-пакет macOS прибрано: правка в `оновлення/` одразу доступна
+спільні з Windows, із папки [`../update/`](../%D0%BE%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%BD%D1%8F/).
+Electron-пакет macOS прибрано: правка в `update/` одразу доступна
 обом платформам (живе оновлення з git — у застосунку кнопка оновлення
 у шапці дашборду).
 
@@ -141,11 +141,11 @@ npm run dist        # → dist\SVITLO DASHA Setup 1.0.5.exe та portable .exe
 
 `resources/python/` — embeddable Python 3.11.9 amd64 (з python.org) +
 `get-pip.py`. Сервер і дашборд — **спільні для Mac і Windows**: лежать у
-корені репозиторію в папці `оновлення/` (`app/`, `static/`,
+корені репозиторію в папці `update/` (`app/`, `static/`,
 `bezsvitla_api.py`, `emergency_api.py`, `telegram_gpv.py`,
 `telegram_bot.py`, `serve.py`, `requirements.txt`, `data/seed/` +
 `data/queue_labels.json`) і потрапляють у застосунок через
-`extraResources` у `package.json` — правка в `оновлення/` діє для обох
+`extraResources` у `package.json` — правка в `update/` діє для обох
 платформ одразу. Залежності (`vendor/`) ставляться при першому запуску.
 Runtime-БД (`data/svitlo.db`, `telegram_bot.sqlite3`,
 `telegram_config.json` з токеном бота) у бандл НЕ кладуться —

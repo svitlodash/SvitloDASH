@@ -6,13 +6,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-COPY оновлення/requirements.txt ./
+COPY update/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY оновлення/app ./app
-COPY оновлення/static ./static
-COPY оновлення/bezsvitla_api.py оновлення/emergency_api.py оновлення/telegram_gpv.py оновлення/serve.py ./
-COPY оновлення/data/seed ./data/seed
+COPY update/app ./app
+COPY update/static ./static
+COPY update/bezsvitla_api.py update/emergency_api.py update/telegram_gpv.py update/serve.py ./
+COPY update/data/seed ./data/seed
 
 RUN mkdir -p /app/data
 

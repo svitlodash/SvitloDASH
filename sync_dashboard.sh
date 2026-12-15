@@ -1,9 +1,9 @@
 #!/bin/bash
 # Синхронізація дашборда в усі копії проєкту.
 #
-# Джерело істини: оновлення/static/dashboard.html (спільна папка Mac + Windows).
+# Джерело істини: update/static/dashboard.html (спільна папка Mac + Windows).
 # Копії: cordova www (dashboard.html, index.html з <base href>, app/assets),
-#        оновлення/static/app/assets, зібраний SvitloDash.app (Resources + Resources/static).
+#        update/static/app/assets, зібраний SvitloDash.app (Resources + Resources/static).
 # Наприкінці піднімає версію кешу в усіх sw.js, щоб клієнти не тримали стару сторінку.
 #
 #   ./sync_dashboard.sh            # синхронізувати
@@ -12,7 +12,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-SRC="оновлення/static/dashboard.html"
+SRC="update/static/dashboard.html"
 CORDOVA_BASE="${CORDOVA_BASE:-http://192.168.31.91:5678/}"
 CORDOVA="cordova-app/SvitloDash/www"
 MAC="macOS-swift/MAC/dist/SvitloDash.app/Contents/Resources"
@@ -32,7 +32,7 @@ copy_to() {
 echo "Копіюю:"
 copy_to "$CORDOVA/dashboard.html"
 copy_to "$CORDOVA/app/assets/dashboard.html"
-copy_to "оновлення/static/app/assets/dashboard.html"
+copy_to "update/static/app/assets/dashboard.html"
 copy_to "$MAC/dashboard.html"
 copy_to "$MAC/static/dashboard.html"
 copy_to "$MAC/static/app/assets/dashboard.html"
@@ -56,7 +56,7 @@ fi
 
 # --- 3. Версія кешу service worker -----------------------------------------
 echo "Кеш service worker:"
-for f in оновлення/static/sw.js "$CORDOVA/sw.js" "$MAC/sw.js" "$MAC/static/sw.js"; do
+for f in update/static/sw.js "$CORDOVA/sw.js" "$MAC/sw.js" "$MAC/static/sw.js"; do
   [ -f "$f" ] || continue
   python3 - "$f" <<'PY'
 import re, sys
