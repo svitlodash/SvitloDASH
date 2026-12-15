@@ -4331,16 +4331,28 @@ function logRegionKey(e){
 }
 function visibleLogEntries(log){
   try {
+    /* Показуємо лише актуальне: графік запису — сьогодні/завтра
+       (з допуском в один день для seed-записів, чий ts — час публікації
+       напередодні), і лише найновіший запис на область+день: списки
+       дублів тієї самої області за день панель лише засмічують.
+       Журнал у списку — від новіших до старіших, тож перший запис
+       на ключ і є актуальним. */
+    const minDate = kyivISOOffset(-1), maxDate = kyivISOOffset(1);
+    const dayFmt = new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Kyiv', year:'numeric', month:'2-digit', day:'2-digit'});
     const kept = [];
-    const keptTsByKey = new Map();
+    const seenKeys = new Set();
     for(const e of (log || [])){
       if(!e || typeof e !== 'object') continue;
-      const key = (e.day === 'tomorrow' ? 'tomorrow' : 'today') + '|' + logRegionKey(e);
       const ts = +e.ts || 0;
-      const prevTs = keptTsByKey.get(key);
-      if(ts && prevTs && Math.abs(prevTs - ts) < LOG_DEDUPE_WINDOW_MS) continue;
+      if(ts && minDate && maxDate){
+        const parts = dayFmt.format(new Date(ts)).split('-').map(Number);
+        const sched = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + (e.day === 'tomorrow' ? 1 : 0))).toISOString().slice(0, 10);
+        if(sched < minDate || sched > maxDate) continue;
+      }
+      const key = (e.day === 'tomorrow' ? 'tomorrow' : 'today') + '|' + logRegionKey(e);
+      if(seenKeys.has(key)) continue;
+      seenKeys.add(key);
       kept.push(e);
-      if(ts) keptTsByKey.set(key, ts);
     }
     return kept;
   } catch(e){ return log || []; }
