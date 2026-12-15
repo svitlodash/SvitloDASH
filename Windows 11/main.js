@@ -741,6 +741,17 @@ let updateState = {
 let pendingRelease = null; // { latest, asset } останньої перевірки з новою версією
 let pendingGit = null; // { sha, message } доступного живого git-оновлення
 let updateCheckInFlight = false;
+let _lastUpdateCheckAt = 0;
+let _updateRetryTimer = null;
+function scheduleUpdateRetry(atMs) {
+  if (_updateRetryTimer) { clearTimeout(_updateRetryTimer); _updateRetryTimer = null; }
+  const delay = Math.min(Math.max((atMs || 0) - Date.now(), 5000), 3600000);
+  _updateRetryTimer = setTimeout(() => {
+    _updateRetryTimer = null;
+    checkForGitHubUpdate({ interactive: false }).catch(() => {});
+  }, delay);
+  _updateRetryTimer.unref?.();
+}
 let updateInstallInFlight = false;
 let trayUpdateLabel = '';
 
@@ -830,21 +841,46 @@ async function downloadToFile(url, dest, onProgress) {
   }
   return received;
 }
-async function fetchLatestRelease() {
-  const res = await fetch(GITHUB_LATEST_URL, {
-    headers: { 'User-Agent': 'SvitloDash-Updater', Accept: 'application/vnd.github+json' },
+// ETag-кеш для GitHub API: умовні запити (304) не витрачають
+// неавторизований ліміт 60/год — саме через його вичерпання перевірка
+// падала в HTTP 403 («Не вдалося оновити»). Кеш: userData/update-cache.json.
+const updateCachePath = () => path.join(userData, 'update-cache.json');
+let _updateHttpCache = null;
+function loadUpdateHttpCache() {
+  if (_updateHttpCache) return _updateHttpCache;
+  try { _updateHttpCache = JSON.parse(fs.readFileSync(updateCachePath(), 'utf8')) || {}; } catch { _updateHttpCache = {}; }
+  return _updateHttpCache;
+}
+function saveUpdateHttpCache() {
+  try { fs.writeFileSync(updateCachePath(), JSON.stringify(_updateHttpCache || {})); } catch {}
+}
+async function fetchGithubJson(url) {
+  const cache = loadUpdateHttpCache();
+  const entry = cache[url];
+  const headers = { 'User-Agent': 'SvitloDash-Updater', Accept: 'application/vnd.github+json' };
+  if (entry && entry.etag) headers['If-None-Match'] = entry.etag;
+  const res = await fetch(url, {
+    headers,
     signal: AbortSignal.timeout(20000),
   });
-  if (!res.ok) throw new Error(`GitHub -> HTTP ${res.status}`);
-  return res.json();
+  if (res.status === 304 && entry) return entry.body;
+  if (!res.ok) {
+    const e = new Error(`GitHub -> HTTP ${res.status}`);
+    e.status = res.status;
+    e.resetAt = +(res.headers.get('x-ratelimit-reset') || 0) * 1000 || 0;
+    e.retryAfter = +(res.headers.get('retry-after') || 0) * 1000 || 0;
+    throw e;
+  }
+  const body = await res.json();
+  const etag = res.headers.get('etag');
+  if (etag) { cache[url] = { etag, body }; saveUpdateHttpCache(); }
+  return body;
+}
+async function fetchLatestRelease() {
+  return fetchGithubJson(GITHUB_LATEST_URL);
 }
 async function fetchMainCommit() {
-  const res = await fetch(GITHUB_COMMITS_URL, {
-    headers: { 'User-Agent': 'SvitloDash-Updater', Accept: 'application/vnd.github+json' },
-    signal: AbortSignal.timeout(20000),
-  });
-  if (!res.ok) throw new Error(`GitHub -> HTTP ${res.status}`);
-  const head = await res.json();
+  const head = await fetchGithubJson(GITHUB_COMMITS_URL);
   return {
     sha: String((head && head.sha) || ''),
     message: head && head.commit && head.commit.message ? String(head.commit.message).trim() : '',
@@ -1051,6 +1087,10 @@ async function applyUpdateAndRestart() {
 // запустили вручну з трея.
 async function checkForGitHubUpdate({ interactive = false } = {}) {
   if (updateCheckInFlight) return updateState;
+  // Ручні кліки не спалюють GitHub-ліміт: повторна ручна перевірка
+  // раніше ніж за 60 с після попередньої — просто поточний стан.
+  if (interactive && _lastUpdateCheckAt && Date.now() - _lastUpdateCheckAt < 60000) return updateState;
+  _lastUpdateCheckAt = Date.now();
   updateCheckInFlight = true;
   const manual = interactive;
   try {
@@ -1109,6 +1149,16 @@ async function checkForGitHubUpdate({ interactive = false } = {}) {
     if (!suppressed) notifyUpdateAvailable(`Версія ${latest}`);
     return updateState;
   } catch (e) {
+    // Ліміт GitHub API (403/429): тихо лишаємо попередній стан (available
+    // не збиваємо), плануємо автоповтор на момент скидання ліміту.
+    if (e && (e.status === 403 || e.status === 429)) {
+      const retryAt = e.resetAt && e.resetAt > Date.now() ? e.resetAt
+        : (e.retryAfter ? Date.now() + e.retryAfter : Date.now() + 15 * 60 * 1000);
+      appendInstallLog(`update check rate-limited (HTTP ${e.status}), retry at ${new Date(retryAt).toISOString()}`);
+      setUpdateState({ status: updateState.status === 'available' ? 'available' : 'uptodate', error: null, manual: false });
+      scheduleUpdateRetry(retryAt);
+      return updateState;
+    }
     const message = `Не вдалося перевірити оновлення: ${e && e.message || e}`;
     setUpdateState({ status: 'error', error: message, manual });
     if (manual && !dashboardReady()) {
