@@ -15015,7 +15015,7 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
     </ol>
     <div class="upd-bar" id="updBar" aria-hidden="true"><i id="updBarFill"></i></div>
     <div class="upd-pct" id="updPct" aria-live="polite"></div>
-    <p class="upd-note">Після завантаження застосунок закриється сам, оновлення встановиться тихо без майстра встановлення, а потім нова версія запуститься автоматично. Дані, черги та налаштування збережуться.</p>
+    <p class="upd-note">Файли оновлення заміняться прямо в застосунку, після чого з'явиться кнопка «Перезавантажити додаток» — натисніть її, і застосунок відкриється вже новим. Дані, черги та налаштування збережуться.</p>
   </div>
 </div>
 <div class="upd-toast" id="updToast" hidden role="status"></div>
@@ -15132,9 +15132,10 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
     if (!s || !s.status) return;
     lastState = s;
     if (updateBtn) {
-      updateBtn.classList.toggle('is-available', s.status === 'available' && !s.suppressed);
+      updateBtn.classList.toggle('is-available', (s.status === 'available' && !s.suppressed) || s.status === 'ready');
       updateBtn.classList.toggle('is-busy', s.status === 'checking' || s.status === 'downloading' || s.status === 'installing');
-      if (s.status === 'available' && s.latest && !s.suppressed) updateBtn.title = 'Доступна версія v' + s.latest + ' — натисніть, щоб встановити';
+      if (s.status === 'ready' && s.latest) updateBtn.title = 'Версію v' + s.latest + ' завантажено — натисніть, щоб перезавантажити додаток';
+      else if (s.status === 'available' && s.latest && !s.suppressed) updateBtn.title = 'Доступна версія v' + s.latest + ' — натисніть, щоб встановити';
       else if (s.status === 'uptodate') updateBtn.title = 'Встановлено останню версію (v' + s.current + ')';
       else updateBtn.title = 'Оновлення застосунку з GitHub';
     }
@@ -15149,8 +15150,18 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
         showBanner('available', s, {
           kicker: 'SVITLO DASH · ОНОВЛЕННЯ З GITHUB',
           title: 'Доступна версія v' + s.latest,
-          sub: 'Зараз встановлено v' + s.current + fmtMb(s.sizeMb) + '. Дані, черги та налаштування збережуться. Після кліку оновлення встановиться тихо (без майстра встановлення) і застосунок відкриється вже новим сам.',
+          sub: 'Зараз встановлено v' + s.current + fmtMb(s.sizeMb) + '. Дані, черги та налаштування збережуться. Після кліку оновлення завантажиться у застосунок, файли заміняться, і лишиться натиснути «Перезавантажити додаток».',
           primary: '⬇ Оновити',
+          secondary: 'Пізніше'
+        });
+        break;
+      case 'ready':
+        hideOverlay();
+        showBanner('ready', s, {
+          kicker: 'SVITLO DASH · ОНОВЛЕННЯ ГОТОВЕ',
+          title: 'Версію v' + s.latest + ' завантажено',
+          sub: 'Файли оновлення готові прямо в застосунку. Натисніть «Перезавантажити додаток» — файли заміняться і застосунок відкриється вже новим. Дані, черги та налаштування збережуться.',
+          primary: '↻ Перезавантажити додаток',
           secondary: 'Пізніше'
         });
         break;
@@ -15193,6 +15204,12 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
   primaryBtn.addEventListener('click', function () {
     if (primaryBtn.disabled) return;
     if (mode === 'manual') { api.openFolder().catch(function () {}); return; }
+    if (mode === 'ready') {
+      primaryBtn.disabled = true;
+      setText(primaryBtn, 'Перезавантажую…');
+      api.restart().catch(function () {});
+      return;
+    }
     primaryBtn.disabled = true;
     setText(primaryBtn, 'Завантажую…');
     var p;
@@ -15224,7 +15241,9 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
   });
 
   if (updateBtn) updateBtn.addEventListener('click', function () {
-    if (lastState && lastState.status === 'available' && lastState.latest && !lastState.suppressed) {
+    if (lastState && lastState.status === 'ready') {
+      api.restart().catch(function () {});
+    } else if (lastState && lastState.status === 'available' && lastState.latest && !lastState.suppressed) {
       api.install().catch(function () {});
     } else {
       api.check().catch(function () {});

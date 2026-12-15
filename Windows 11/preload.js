@@ -12,6 +12,8 @@ contextBridge.exposeInMainWorld('svitloUpdate', {
   check: () => ipcRenderer.invoke('update:check'),
   // Завантажити інсталятор і встановити (з ретро-екраном прогресу в дашборді).
   install: () => ipcRenderer.invoke('update:install'),
+  // Файли оновлення готові: замінити їх і перезавантажити додаток кнопкою на банері.
+  restart: () => ipcRenderer.invoke('update:restart'),
   // «Пізніше»: запам'ятати версію, щоб тихо не нагадувати про неї знову.
   dismiss: (version) => ipcRenderer.invoke('update:dismiss', version),
   openReleases: () => ipcRenderer.invoke('update:open-releases'),

@@ -547,7 +547,9 @@ function buildTrayMenu() {
   // Пункт оновлення — динамічний: доступна версія / прогрес завантаження
   // видно просто в меню трея, без відкриття вікна.
   const st = updateState;
-  const updateItem = st.status === 'downloading'
+  const updateItem = st.status === 'ready'
+    ? { label: `Перезавантажити додаток (v${st.latest})…`, click: () => { showMain(); applyUpdateAndRestart().catch(() => {}); } }
+    : st.status === 'downloading'
     ? { label: `Завантажую оновлення ${st.latest}… ${Math.max(0, st.progress)}%`, click: () => showMain() }
     : (st.status === 'available' && st.latest && !st.suppressed)
       ? { label: `Оновити до ${st.latest}…`, click: () => { showMain(); installGitHubUpdate().catch(() => {}); } }
@@ -685,7 +687,8 @@ const TRAY_TOOLTIP = 'SVITLO DASHA — Без світла';
 const UPDATES_DIR = () => path.join(userData, 'updates');
 // Єдине джерело правди про оновлення для рендерера, трея і тостів:
 // status: idle | checking | available | downloading | installing |
-//         manual (завантажено, встановити вручну з папки updates) |
+//         ready (файли готові в застосунку, лишилось перезавантажити) |
+//         manual (не-Windows: встановити вручну з папки updates) |
 //         uptodate | error. progress: 0..100, -1 — розмір невідомий.
 let updateState = {
   status: 'idle', current: VERSION, latest: null, name: null, sizeMb: 0,
@@ -806,113 +809,153 @@ function notifyUpdateAvailable(latest) {
     n.show();
   } catch {}
 }
-// Тиха установка після кліку користувача «Оновити»: окремий worker-
-// PowerShell чекає повного виходу застосунку (до 30 с), запускає
-// інсталятор тихо (/S --updated; для інсталяції в Program Files —
-// з підвищенням UAC), чекає завершення і за потреби сам запускає
-// нову версію. Хід і помилки — у %APPDATA%\svitlo-win\updates\
-// install-launch.log. Без кліку користувача нічого не встановлюється.
+// Встановлення оновлення — у самому застосунку: завантажений zip релізу
+// розпаковується в updates/, файли замінюються наживо (loose-режим +
+// userData/server), а застосунок перезапускається кнопкою на банері.
+// Без кліку користувача нічого не встановлюється. Хід і помилки —
+// у %APPDATA%\svitlo-win\updates\install-launch.log.
 // ВАЖЛИВО: worker створюємо через WMI (Win32_Process.Create), а не
 // spawn із застосунку: дочірній PowerShell, заспавнений із Electron,
-// гине разом із виходом головного процесу (перевірено) — саме через
-// це після завантаження «нічого не відбувалось».
-async function installDownloadedUpdate(exePath) {
-  if (process.platform === 'win32' && /\.exe$/i.test(exePath)) {
-    const psPath = exePath.replace(/'/g, "''");
-    const exeBase = path.basename(process.execPath);
-    const procNames = [...new Set([exeBase.replace(/\.exe$/i, ''), 'Svitlo 2.3', 'SVITLO DASHA'])]
-      .map((n) => `'${n.replace(/'/g, "''")}'`).join(',');
-    const logPath = path.join(UPDATES_DIR(), 'install-launch.log').replace(/'/g, "''");
-    const perMachine = /Program Files|\\Windows\\/i.test(process.execPath);
-    const dirs = [
-      path.dirname(process.execPath),
-      path.join(process.env.LOCALAPPDATA || '', 'Programs', 'SVITLO DASHA'),
-      path.join(process.env.LOCALAPPDATA || '', 'Programs', 'Svitlo 2.3'),
-      'C:\\Program Files\\SVITLO DASHA',
-      'C:\\Program Files\\Svitlo 2.3',
-    ];
-    const candSet = [];
-    for (const d of dirs) for (const n of ['SVITLO DASHA.exe', exeBase]) {
-      const p = path.join(d, n);
-      if (!candSet.includes(p)) candSet.push(p);
+// гине разом із виходом головного процесу (перевірено).
+let readyExtractDir = null; // папка застосунку з розпакованого пакета оновлення
+let readyVersion = null;
+function appendInstallLog(m) {
+  try { fs.appendFileSync(path.join(UPDATES_DIR(), 'install-launch.log'), `${new Date().toISOString()} ${m}\n`); } catch {}
+}
+function findExtractedAppDir(extractRoot) {
+  const candidates = [path.join(extractRoot, 'Windows 11'), extractRoot];
+  try {
+    for (const top of fs.readdirSync(extractRoot, { withFileTypes: true })) {
+      if (!top.isDirectory()) continue;
+      candidates.push(path.join(extractRoot, top.name, 'Windows 11'), path.join(extractRoot, top.name));
     }
-    const candidates = candSet.map((p) => `'${p.replace(/'/g, "''")}'`).join(',');
-    const verb = perMachine ? ' -Verb RunAs' : '';
-    const workerLines = [
-      `$log = '${logPath}'`,
-      `function Log($m) { try { Add-Content -Path $log -Value "$(Get-Date -Format o) $m" } catch {} }`,
-      `Log 'waiting for app exit...'`,
-      `$deadline = (Get-Date).AddSeconds(30)`,
-      `$procNames = @(${procNames})`,
-      `while ($true) {`,
-      `  $running = $false`,
-      `  foreach ($n in $procNames) { if (Get-Process -Name $n -ErrorAction SilentlyContinue) { $running = $true } }`,
-      `  if (-not $running) { break }`,
-      `  if ((Get-Date) -ge $deadline) { break }`,
-      `  Start-Sleep -Milliseconds 300`,
-      `}`,
-      `Log 'app exited (or timeout), launching installer silently (elevated=${perMachine})'`,
-      `$silent = $false`,
-      `try {`,
-      `  $p = Start-Process -FilePath '${psPath}' -ArgumentList '/S','--updated'${verb} -PassThru`,
-      `  $silent = $true`,
-      `  Log ('installer started pid=' + $p.Id)`,
-      `  $waitDeadline = (Get-Date).AddMinutes(15)`,
-      `  while ((Get-Process -Id $p.Id -ErrorAction SilentlyContinue) -and (Get-Date) -lt $waitDeadline) { Start-Sleep -Milliseconds 500 }`,
-      `  Log 'installer process finished'`,
-      `} catch {`,
-      `  Log ('silent FAILED: ' + $_.Exception.Message)`,
-      `  try { Start-Process -FilePath '${psPath}' -ArgumentList '--updated'; Log 'fallback interactive installer started' } catch { Log ('fallback FAILED: ' + $_.Exception.Message) }`,
-      `}`,
-      `if ($silent) {`,
-      `  Start-Sleep -Seconds 1`,
-      `  $already = $false`,
-      `  foreach ($n in $procNames) { if (Get-Process -Name $n -ErrorAction SilentlyContinue) { $already = $true } }`,
-      `  if ($already) { Log 'app already relaunched by installer' }`,
-      `  else {`,
-      `    $target = @(${candidates}) | Where-Object { Test-Path $_ } | Select-Object -First 1`,
-      `    if ($target) { try { Start-Process -FilePath $target; Log ('relaunched app: ' + $target) } catch { Log ('relaunch FAILED: ' + $_.Exception.Message) } }`,
-      `    else { Log 'installed exe not found for relaunch' }`,
-      `  }`,
-      `}`,
-    ];
-    const workerPath = path.join(UPDATES_DIR(), 'install-worker.ps1');
-    const appendLog = (m) => { try { fs.appendFileSync(logPath.replace(/''/g, "'"), `${new Date().toISOString()} ${m}\n`); } catch {} };
-    let spawned = false;
+  } catch {}
+  return candidates.find((c) => {
+    try { return fs.existsSync(path.join(c, 'package.json')) && fs.existsSync(path.join(c, 'main.js')); } catch { return false; }
+  }) || null;
+}
+async function extractUpdateZip(zipPath, destDir) {
+  try { await fsp.rm(destDir, { recursive: true, force: true }); } catch {}
+  await fsp.mkdir(destDir, { recursive: true });
+  const script = `Expand-Archive -LiteralPath '${String(zipPath).replace(/'/g, "''")}' -DestinationPath '${String(destDir).replace(/'/g, "''")}' -Force`;
+  const encoded = Buffer.from(script, 'utf16le').toString('base64');
+  await new Promise((resolve, reject) => {
+    let done = false;
+    let child = null;
+    const finish = (e) => { if (!done) { done = true; e ? reject(e) : resolve(); } };
+    const timer = setTimeout(() => { try { child && child.kill(); } catch {} finish(new Error('розпакування перевищило час очікування')); }, 300000);
     try {
-      fs.writeFileSync(workerPath, workerLines.join('\n') + '\n');
-      const workerPs = workerPath.replace(/'/g, "''");
-      const createScript = `$r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = 'powershell -NoProfile -ExecutionPolicy Bypass -File "${workerPs}"' }; Write-Output $r.ReturnValue`;
-      const encoded = Buffer.from(createScript, 'utf16le').toString('base64');
-      spawned = await new Promise((resolve) => {
-        let done = false;
-        const finish = (ok) => { if (!done) { done = true; resolve(ok); } };
-        const timer = setTimeout(() => finish(false), 8000);
-        try {
-          const child = spawn('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encoded],
-            { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
-          let out = '';
-          child.stdout.on('data', (d) => { out += d; });
-          child.on('error', () => { clearTimeout(timer); finish(false); });
-          child.on('close', () => { clearTimeout(timer); finish(/(^|\D)0(\D|$)/.test(out.trim())); });
-        } catch { clearTimeout(timer); finish(false); }
-      });
-      appendLog(`worker spawn via WMI: ${spawned ? 'OK' : 'FAILED'}`);
-    } catch (e) {
-      appendLog(`worker spawn FAILED: ${e && e.message || e}`);
-    }
-    if (!spawned) {
-      try {
-        spawn('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', workerPath],
-          { stdio: 'ignore', windowsHide: true }).unref();
-        appendLog('worker fallback: direct powershell -File spawn');
-      } catch {}
-    }
-    quitting = true;
-    app.quit();
-    return;
+      child = spawn('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encoded],
+        { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+    } catch (e) { clearTimeout(timer); finish(e); return; }
+    let err = '';
+    child.stderr.on('data', (d) => { err += d; });
+    child.on('error', (e) => { clearTimeout(timer); finish(e); });
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      code === 0 ? finish(null) : finish(new Error(`Expand-Archive завершився з кодом ${code}: ${String(err).slice(0, 300)}`));
+    });
+  });
+  return findExtractedAppDir(destDir);
+}
+async function spawnWorkerViaWmi(workerPath) {
+  const workerPs = String(workerPath).replace(/'/g, "''");
+  const createScript = `$r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = 'powershell -NoProfile -ExecutionPolicy Bypass -File "${workerPs}"' }; Write-Output $r.ReturnValue`;
+  const encoded = Buffer.from(createScript, 'utf16le').toString('base64');
+  const ok = await new Promise((resolve) => {
+    let done = false;
+    const finish = (v) => { if (!done) { done = true; resolve(v); } };
+    const timer = setTimeout(() => finish(false), 8000);
+    try {
+      const child = spawn('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encoded],
+        { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+      let out = '';
+      child.stdout.on('data', (d) => { out += d; });
+      child.on('error', () => { clearTimeout(timer); finish(false); });
+      child.on('close', () => { clearTimeout(timer); finish(/(^|\D)0(\D|$)/.test(out.trim())); });
+    } catch { clearTimeout(timer); finish(false); }
+  });
+  appendInstallLog(`worker spawn via WMI: ${ok ? 'OK' : 'FAILED'}`);
+  if (!ok) {
+    try {
+      spawn('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', workerPath],
+        { stdio: 'ignore', windowsHide: true }).unref();
+      appendInstallLog('worker fallback: direct powershell -File spawn');
+    } catch {}
   }
-  shell.openPath(path.dirname(exePath)).catch(() => {});
+  return ok;
+}
+// Кнопка «Перезавантажити додаток»: воркер чекає виходу застосунку,
+// замінює файли (loose app + resources/server + userData/server без
+// vendor/data/cache + app-content), потім запускає застосунок знову.
+async function applyUpdateAndRestart() {
+  if (!readyExtractDir) return updateState;
+  const srcApp = readyExtractDir;
+  const newVersion = String(updateState.latest || readyVersion || '').replace(/'/g, "''");
+  setUpdateState({ status: 'installing', progress: 100 });
+  const installDir = path.dirname(process.execPath);
+  const resourcesDir = path.join(installDir, 'resources');
+  const userServerDir = path.join(userData, 'server');
+  const appContentDir = path.join(userData, 'app-content');
+  const perMachine = /Program Files|\\Windows\\/i.test(process.execPath);
+  const procNames = [...new Set([path.basename(process.execPath).replace(/\.exe$/i, ''), 'Svitlo 2.3', 'SVITLO DASHA'])]
+    .map((n) => `'${n.replace(/'/g, "''")}'`).join(',');
+  const esc = (p) => String(p).replace(/'/g, "''");
+  const logPath = path.join(UPDATES_DIR(), 'install-launch.log');
+  const workerLines = [
+    `$log = '${esc(logPath)}'`,
+    `function Log($m) { try { Add-Content -Path $log -Value "$(Get-Date -Format o) $m" } catch {} }`,
+    `Log 'restart requested: worker start'`,
+    `$needElev = ${perMachine ? '$true' : '$false'}`,
+    `if ($needElev) {`,
+    `  $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)`,
+    `  if (-not $isAdmin) {`,
+    `    Log 'not elevated, relaunching worker elevated...'`,
+    `    try { Start-Process -FilePath 'powershell' -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File', $PSCommandPath -Verb RunAs; Log 'elevated worker started'; exit }`,
+    `    catch { Log ('elevation FAILED: ' + $_.Exception.Message) }`,
+    `  }`,
+    `}`,
+    `Log 'waiting for app exit...'`,
+    `$deadline = (Get-Date).AddSeconds(30)`,
+    `$procNames = @(${procNames})`,
+    `while ($true) {`,
+    `  $running = $false`,
+    `  foreach ($n in $procNames) { if (Get-Process -Name $n -ErrorAction SilentlyContinue) { $running = $true } }`,
+    `  if (-not $running) { break }`,
+    `  if ((Get-Date) -ge $deadline) { break }`,
+    `  Start-Sleep -Milliseconds 300`,
+    `}`,
+    `Log 'replacing app files in place...'`,
+    `$srcApp = '${esc(srcApp)}'`,
+    `$resDir = '${esc(resourcesDir)}'`,
+    `$liveApp = Join-Path $resDir 'app'`,
+    `New-Item -ItemType Directory -Force $liveApp | Out-Null`,
+    `New-Item -ItemType Directory -Force (Join-Path $liveApp 'build') | Out-Null`,
+    `foreach ($f in @('main.js','preload.js','loading.html','package.json')) { Copy-Item (Join-Path $srcApp $f) (Join-Path $liveApp $f) -Force }`,
+    `Copy-Item (Join-Path $srcApp 'build\\icon.png') (Join-Path $liveApp 'build\\icon.png') -Force`,
+    `Copy-Item (Join-Path $srcApp 'build\\icon.png') (Join-Path $liveApp 'icon.png') -Force`,
+    `$asar = Join-Path $resDir 'app.asar'`,
+    `if (Test-Path $asar) { $bak = Join-Path $resDir ('app.asar.bak-' + (Get-Date -Format 'yyyyMMdd-HHmmss')); Move-Item $asar $bak -Force; Log ('app.asar backed up: ' + $bak) }`,
+    `Log 'replacing resources/server...'`,
+    `& robocopy.exe (Join-Path $srcApp 'server') (Join-Path $resDir 'server') /E /XD __pycache__ /XF *.pyc /NFL /NDL /NJH /NJS /R:2 /W:1 | Out-Null`,
+    `if ($LASTEXITCODE -gt 7) { Log ('robocopy resources/server exit=' + $LASTEXITCODE) }`,
+    `Log 'replacing user server (keeping vendor/data/cache)...'`,
+    `& robocopy.exe (Join-Path $srcApp 'server') '${esc(userServerDir)}' /E /XD vendor data cache __pycache__ /XF *.pyc /NFL /NDL /NJH /NJS /R:2 /W:1 | Out-Null`,
+    `if ($LASTEXITCODE -gt 7) { Log ('robocopy userServer exit=' + $LASTEXITCODE) }`,
+    `$appContent = '${esc(appContentDir)}'`,
+    `New-Item -ItemType Directory -Force $appContent | Out-Null`,
+    `foreach ($f in @('main.js','preload.js','loading.html')) { Copy-Item (Join-Path $srcApp $f) (Join-Path $appContent $f) -Force }`,
+    `Copy-Item (Join-Path $srcApp 'build\\icon.png') (Join-Path $appContent 'icon.png') -Force`,
+    `[IO.File]::WriteAllText((Join-Path $appContent '.version'), '${newVersion}')`,
+    `Log 'files replaced, relaunching app...'`,
+    `try { Start-Process -FilePath '${esc(process.execPath)}'; Log 'app relaunched' } catch { Log ('relaunch FAILED: ' + $_.Exception.Message) }`,
+  ];
+  const workerPath = path.join(UPDATES_DIR(), 'install-worker.ps1');
+  try { fs.writeFileSync(workerPath, workerLines.join('\n') + '\n'); } catch (e) { appendInstallLog(`worker write FAILED: ${e && e.message || e}`); }
+  await spawnWorkerViaWmi(workerPath);
+  quitting = true;
+  app.quit();
+  return updateState;
 }
 // Перевірка: лише оновлює стан (і, відповідно, ретро-банер у дашборді).
 // Системні діалоги лишилися тільки як запасний шлях, коли дашборд іще не
@@ -968,21 +1011,22 @@ async function checkForGitHubUpdate({ interactive = false } = {}) {
   }
 }
 
-// За кнопкою «Оновити»: завантажує інсталятор (стан downloading живить
-// ретро-екран прогресу), перевіряє розмір і в стані installing тихо
-// встановлює його (/S --updated) та перезапускає застосунок сам.
+// За кнопкою «Оновити»: завантажує zip релізу з GitHub (стан downloading
+// живить ретро-екран прогресу), розпаковує його в застосунку (installing)
+// і переходить у стан ready — далі лише кнопка перезавантаження, яка
+// замінює файли та перезапускає застосунок (applyUpdateAndRestart).
 async function installGitHubUpdate() {
   if (updateInstallInFlight) return updateState;
   updateInstallInFlight = true;
   try {
     if (!pendingRelease) await checkForGitHubUpdate({ interactive: false });
     const pending = pendingRelease || {};
-    const { latest, asset } = pending;
-    if (!latest || !asset || !asset.browser_download_url) {
+    const { latest } = pending;
+    if (!latest || !isNewerVersion(latest, VERSION)) {
       setUpdateState({
         status: 'error', latest: latest || null,
         error: latest
-          ? `Реліз ${latest} знайдено, але в ньому немає інсталятора для цієї платформи.`
+          ? `Вже встановлено останню версію (${VERSION}).`
           : 'Немає доступної версії для встановлення.',
         manual: true,
       });
@@ -994,35 +1038,32 @@ async function installGitHubUpdate() {
     }
     const updatesDir = UPDATES_DIR();
     await fsp.mkdir(updatesDir, { recursive: true });
-    const dest = path.join(updatesDir, path.basename(asset.name));
-    const existing = await fsp.stat(dest).catch(() => null);
-    if (existing && asset.size && existing.size === asset.size) {
-      setUpdateState({ status: 'downloading', latest, name: asset.name, progress: 100, downloaded: asset.size, total: asset.size, error: null, suppressed: false });
-    } else {
-      setUpdateState({ status: 'downloading', latest, name: asset.name, progress: 0, downloaded: 0, total: asset.size || 0, error: null, suppressed: false });
-      try { tray && tray.setToolTip(`SVITLO DASHA — завантажую оновлення ${latest}: 0%`); } catch {}
-      await downloadToFile(asset.browser_download_url, dest, (pct, received, total) => {
-        setUpdateState({ status: 'downloading', latest, progress: pct, downloaded: received || 0, total: total || asset.size || 0 });
-        if (pct >= 0) { try { tray && tray.setToolTip(`SVITLO DASHA — завантажую оновлення ${latest}: ${pct}%`); } catch {} }
-        if (!dashboardReady()) setLoadingStatus(`Завантажую оновлення ${latest}${pct >= 0 ? `: ${pct}%` : '…'}`);
-      });
-      if (asset.size) {
-        const st = await fsp.stat(dest).catch(() => null);
-        if (!st || st.size !== asset.size) throw new Error(`розмір файлу не збігається з GitHub (${st ? st.size : 0} з ${asset.size} байт)`);
-      }
-    }
-    try { tray && tray.setToolTip(TRAY_TOOLTIP); } catch {}
-    if (process.platform !== 'win32' || !/\.exe$/i.test(dest)) {
-      setUpdateState({ status: 'manual', latest, progress: 100 });
-      shell.openPath(updatesDir).catch(() => {});
+    const zipDest = path.join(updatesDir, `update-${latest}.zip`);
+    const extractDir = path.join(updatesDir, `extracted-${latest}`);
+    if (readyVersion === latest && readyExtractDir && fs.existsSync(path.join(readyExtractDir, 'package.json'))) {
+      setUpdateState({ status: 'ready', latest, name: path.basename(zipDest), progress: 100, error: null, suppressed: false });
       return updateState;
     }
-    // Тиха установка після кліку користувача: застосунок закривається,
-    // інсталятор ставиться без майстра (/S --updated), потім нова
-    // версія запускається автоматично.
-    setUpdateState({ status: 'installing', latest, progress: 100 });
-    await new Promise((r) => setTimeout(r, 700));
-    await installDownloadedUpdate(dest);
+    // Встановлення — у самому застосунку: качаємо zip релізу з GitHub,
+    // розпаковуємо, звіряємо версію і показуємо кнопку перезавантаження.
+    const zipUrl = `https://codeload.github.com/${GITHUB_REPO}/zip/refs/tags/v${latest}`;
+    setUpdateState({ status: 'downloading', latest, name: path.basename(zipDest), progress: 0, downloaded: 0, total: 0, error: null, suppressed: false });
+    try { tray && tray.setToolTip(`SVITLO DASHA — завантажую оновлення ${latest}…`); } catch {}
+    await downloadToFile(zipUrl, zipDest, (pct, received, total) => {
+      setUpdateState({ status: 'downloading', latest, progress: pct, downloaded: received || 0, total: total || 0 });
+      if (pct >= 0) { try { tray && tray.setToolTip(`SVITLO DASHA — завантажую оновлення ${latest}: ${pct}%`); } catch {} }
+      if (!dashboardReady()) setLoadingStatus(`Завантажую оновлення ${latest}${pct >= 0 ? `: ${pct}%` : '…'}`);
+    });
+    try { tray && tray.setToolTip(TRAY_TOOLTIP); } catch {}
+    setUpdateState({ status: 'installing', latest, name: path.basename(zipDest), progress: 100 });
+    const appDir = await extractUpdateZip(zipDest, extractDir);
+    if (!appDir) throw new Error('не вдалося розпакувати пакет оновлення');
+    let pkgVer = '';
+    try { pkgVer = String((JSON.parse(fs.readFileSync(path.join(appDir, 'package.json'), 'utf8')) || {}).version || ''); } catch {}
+    if (pkgVer !== latest) throw new Error(`у пакеті версія ${pkgVer || '?'} замість ${latest}`);
+    readyExtractDir = appDir;
+    readyVersion = latest;
+    setUpdateState({ status: 'ready', latest, progress: 100, error: null, suppressed: false });
     return updateState;
   } catch (e) {
     try { tray && tray.setToolTip(TRAY_TOOLTIP); } catch {}
@@ -1037,6 +1078,7 @@ async function installGitHubUpdate() {
 ipcMain.handle('update:get-state', () => updateState);
 ipcMain.handle('update:check', () => checkForGitHubUpdate({ interactive: true }));
 ipcMain.handle('update:install', () => installGitHubUpdate());
+ipcMain.handle('update:restart', () => applyUpdateAndRestart());
 ipcMain.handle('update:dismiss', (_event, version) => {
   if (version) { prefs.dismissedUpdateVersion = String(version); savePrefs(prefs); }
   setUpdateState({ suppressed: true, manual: false });
