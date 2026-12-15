@@ -581,7 +581,7 @@ function createTray() {
 }
 
 function showMain() {
-  if (!mainWin) createMainWindow();
+  if (!mainWin || mainWin.isDestroyed()) createMainWindow();
   if (!serverReady) { mainWin.show(); return; }
   if (mainWin.webContents.getURL() !== `http://127.0.0.1:${PORT}/`) {
     mainWin.loadURL(`http://127.0.0.1:${PORT}/`);
@@ -1107,7 +1107,7 @@ if (!gotLock) {
     // цикл сам перепідключається і чекатиме сервер, доки він підніметься.
     startEventNotify();
     const ok = await startServer(setLoadingStatus);
-    if (ok) {
+    if (ok && mainWin && !mainWin.isDestroyed()) {
       mainWin.loadURL(`http://127.0.0.1:${PORT}/`);
     } else {
       setLoadingStatus('Сервер не стартував. Деталі — у server.log. Застосунок сам спробує перезапустити сервер, або перезапустіть застосунок із трея.');
