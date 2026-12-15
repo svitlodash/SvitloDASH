@@ -16,7 +16,7 @@ Installers:
       SilentWithProgress: /S
       Upgrade: --updated
     AppsAndFeaturesEntries:
-      - DisplayName: Svitlo 2.3 1.0.11
+      - DisplayName: SVITLO DASHA 1.0.11
         Publisher: SvitloDash
         # ARP-ключ electron-builder пише без дужок і в нижньому регістрі;
         # саме такий формат у працюючих NSIS-маніфестів (напр. Doist.Todoist).

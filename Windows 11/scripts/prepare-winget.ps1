@@ -42,7 +42,8 @@ $utf8NoBom = New-Object System.Text.UTF8Encoding $false
 Get-ChildItem $manifestDir -Filter '*.yaml' | ForEach-Object {
   $yaml = [IO.File]::ReadAllText($_.FullName, [Text.Encoding]::UTF8).TrimStart([char]0xFEFF)
   $yaml = [regex]::Replace($yaml, '(?m)^(\s*PackageVersion:\s*).*$', "`${1}$Version")
-  $yaml = [regex]::Replace($yaml, '(?m)^(\s*- DisplayName:\s*(?:Svitlo 2\.3|SVITLO DASHA)\s+).*$', "`${1}$Version")
+  $yaml = [regex]::Replace($yaml, '(?m)^(\s*- DisplayName:\s*).*$', "`${1}SVITLO DASHA $Version")
+  $yaml = [regex]::Replace($yaml, '(?m)^(\s*PackageName:\s*).*$', "`${1}SVITLO DASHA")
   if ($_.Name -eq 'SvitloDash.Svitlo.installer.yaml') {
     $yaml = [regex]::Replace($yaml, '(?m)^(\s*InstallerUrl:\s*).*$', "`${1}$url")
     $yaml = [regex]::Replace($yaml, '(?m)^(\s*InstallerSha256:\s*).*$', "`${1}$hash")
