@@ -3745,13 +3745,14 @@ const REGION_TEMPLATES = {
   "kharkivska-oblast": "{r}RegionGroups{a}{b}",
 };
 
-// Підписи "n" для черг, де потрібне додаткове пояснення
-const QUEUE_LABELS = {
-  "ternopilska-oblast": {
-    "7.2":  "7.2 (1.2#Pd)",
-    "12.2": "12.2 (6.2#Pd)",
-  },
+// Черги, яких не має бути ані в JSON, ані в групах застосунку:
+// у Тернопільській області прибираємо порожні підгрупи 7.2 і 12.2 —
+// фільтр у normalizeDayData.
+const EXCLUDED_REGION_QUEUES = {
+  "ternopilska-oblast": ["7.2", "12.2"],
 };
+// Підписи "n" для черг, де потрібне додаткове пояснення
+const QUEUE_LABELS = {};
 /* Автозаповнення поля «Назва черги (n)» поточними назвами області (JSON-мапа).
    Якщо користувач уже редагував поле — не перезаписуємо при автооновленнях. */
 let _queueLabelDirty = false;
@@ -4644,24 +4645,42 @@ function regionDateISO(r){
    півночі або після збою скрейпу «Сьогодні» показує вчорашній графік,
    а «Завтра» — сьогоднішній. Такі області лишаємо в списку, але без
    графіка (сірий стан), доки не прийде знімок на потрібну дату. */
+/* Прибирає EXCLUDED_REGION_QUEUES із будь-якого знімка даних (today /
+   tomorrow / yesterday): єдиний фільтр і для груп у застосунку, і для JSON. */
+function withoutExcludedQueues(data){
+  if(!(data && Array.isArray(data.regions))) return data;
+  let changed = false;
+  const regions = data.regions.map(r=>{
+    const excluded = r && EXCLUDED_REGION_QUEUES[r.slug];
+    if(!excluded || !Array.isArray(r.queues)) return r;
+    const keptQueues = r.queues.filter(q => !excluded.includes(String(q && q.queue).trim()));
+    if(keptQueues.length === r.queues.length) return r;
+    changed = true;
+    return {...r, queues: keptQueues};
+  });
+  return changed ? {...data, regions} : data;
+}
 function normalizeDayData(day, data){
   if(!(data && Array.isArray(data.regions))) return data;
+  data = withoutExcludedQueues(data);
   const expected = kyivISOOffset(day === 'tomorrow' ? 1 : 0);
   if(!expected) return data;
   let changed = false;
   const regions = data.regions.map(r=>{
-    if(!r || !r.published) return r;
-    const d = regionDateISO(r);
+    if(!r) return r;
+    let out = r;
+    if(!out.published) return out;
+    const d = regionDateISO(out);
     if(d && d !== expected){
       changed = true;
       return {
-        ...r, published:false, queues:[],
+        ...out, published:false, queues:[],
         staleDate:d,
         note: 'Дані за ' + fmtDate(d) + ' — не для ' +
               (day === 'tomorrow' ? 'завтра' : 'сьогодні') + '.',
       };
     }
-    return r;
+    return out;
   });
   return changed ? {...data, regions} : data;
 }
@@ -6367,7 +6386,7 @@ async function ensureYesterdayData(){
       const res = await fetch('/api/yesterday', {cache:'no-store'});
       if(res.ok){
         const j = await res.json();
-        if(j && j.regions && j.regions.length){ DATA_YESTERDAY = j; return j; }
+        if(j && j.regions && j.regions.length){ DATA_YESTERDAY = withoutExcludedQueues(j); return DATA_YESTERDAY; }
       }
     } catch(e){}
     if(attempt < 7) await new Promise(r=>setTimeout(r, 5000));
@@ -6802,9 +6821,10 @@ function buildGoogleJson(todayRegion, tomorrowRegion, standalone, yesterdayRegio
   const yDayKey     = dayKeyOf(yesterdayRegion && yesterdayRegion.date, null);
   // Черги — об’єднання днів (черга може з’явитися лише в одному з днів).
   const queueNums = [];
+  const excludedNums = EXCLUDED_REGION_QUEUES[base.slug] || [];
   const addQueues = (r)=>{
     if(!r) return;
-    (r.queues||[]).forEach(q=>{ if(!queueNums.includes(q.queue)) queueNums.push(q.queue); });
+    (r.queues||[]).forEach(q=>{ if(!queueNums.includes(q.queue) && !excludedNums.includes(String(q.queue).trim())) queueNums.push(q.queue); });
   };
   addQueues(yesterdayRegion);
   addQueues(todayRegion);
@@ -6818,6 +6838,7 @@ function buildGoogleJson(todayRegion, tomorrowRegion, standalone, yesterdayRegio
   let list = isFallback
     ? FALLBACK_QUEUES
     : Array.from(new Set([...(hasSubQueues ? FALLBACK_QUEUES : []), ...queueNums]));
+  if(excludedNums.length) list = list.filter(num => !excludedNums.includes(String(num).trim()));
   const labels = QUEUE_LABELS[base.slug] || {};
   // Редаговане поле "n": або шаблон ({q} → номер черги), або JSON-мапа.
   const nRaw = (($('queueLabelInput') && $('queueLabelInput').value) || '').trim();
