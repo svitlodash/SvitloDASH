@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e3a5f"/>
+      <stop offset="55%" stop-color="#0f1d33"/>
+      <stop offset="100%" stop-color="#070b14"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#5ac8fa" stop-opacity="0.55"/>
+      <stop offset="60%" stop-color="#5ac8fa" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#5ac8fa" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bolt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#bfe9ff"/>
+      <stop offset="100%" stop-color="#5ac8fa"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="18"/>
+      <feOffset dx="0" dy="14"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.45"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="squircle">
+      <rect width="1024" height="1024" rx="230" ry="230"/>
+    </clipPath>
+  </defs>
+
+  <rect width="1024" height="1024" rx="230" ry="230" fill="url(#bg)"/>
+
+  <!-- subtle glass highlight -->
+  <ellipse cx="360" cy="220" rx="420" ry="260" fill="#ffffff" opacity="0.07" clip-path="url(#squircle)"/>
+
+  <!-- glow behind bolt -->
+  <rect width="1024" height="1024" rx="230" ry="230" fill="url(#glow)" clip-path="url(#squircle)"/>
+
+  <!-- lightning bolt -->
+  <path filter="url(#shadow)"
+        d="M610 150 L360 520 L490 520 L420 880 L700 470 L560 470 Z"
+        fill="url(#bolt)" stroke="#ffffff" stroke-opacity="0.35" stroke-width="6" stroke-linejoin="round"/>
+
+  <!-- inner highlight edge -->
+  <path d="M610 150 L360 520 L490 520 L420 880 L700 470 L560 470 Z"
+        fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="3" stroke-linejoin="round"/>
+</svg>

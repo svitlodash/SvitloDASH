@@ -1,0 +1,45 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# SQLite та runtime-дані
+data/*
+!data/seed/
+!data/seed/*.json
+cache/
+
+# Старі згенеровані файли
+*.log
+.DS_Store
+
+# Xcode / iOS
+iOS/build/
+iOS/build-device/
+iOS/DerivedData/
+**/xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+
+# Згенеровані архіви
+*.ipa
+
+# Великі бінарники/дистрибутиви (не комітимо)
+SvitloDash.dmg
+windows.zip
+MAC/dist/
+MAC/build/
+
+# Локальний знімок (дублікат проєкту)
+ShOnY/
+
+# Локальні runtime-файли
+server.log
+.server.pid
+svitlo.local.env
+
+# Windows bundled runtime / build artifacts
+windows/resources/python/
+windows/node_modules/
+windows/build/
+windows/dist/

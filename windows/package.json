@@ -1,0 +1,59 @@
+{
+  "name": "svitlo-win",
+  "version": "1.0.0",
+  "description": "Svitlo 2.3 для Windows 11 — дашборд графіків відключень із віджетом у треї",
+  "main": "main.js",
+  "author": "SvitloDash",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "ua.svitlo.dashboard",
+    "productName": "Svitlo 2.3",
+    "files": [
+      "main.js",
+      "preload.js",
+      "widget.html",
+      "widget.css",
+      "widget.js",
+      "loading.html",
+      "build/icon.png",
+      "package.json"
+    ],
+    "extraResources": [
+      { "from": "../app", "to": "server/app" },
+      { "from": "../static", "to": "server/static" },
+      { "from": "../data/seed", "to": "server/data/seed" },
+      { "from": "../data/queue_labels.json", "to": "server/data/queue_labels.json" },
+      { "from": "../bezsvitla_api.py", "to": "server/bezsvitla_api.py" },
+      { "from": "../emergency_api.py", "to": "server/emergency_api.py" },
+      { "from": "../telegram_gpv.py", "to": "server/telegram_gpv.py" },
+      { "from": "../requirements.txt", "to": "server/requirements.txt" },
+      { "from": "resources/python", "to": "python" }
+    ],
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Svitlo 2.3"
+    },
+    "directories": {
+      "output": "dist"
+    }
+  }
+}

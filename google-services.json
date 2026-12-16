@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "259217843495",
+    "project_id": "svitlo-98c4e",
+    "storage_bucket": "svitlo-98c4e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:259217843495:android:467a21adc054ac1e007502",
+        "android_client_info": {
+          "package_name": "com.svitlo.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA-5hfxti153BM_hs0AGGpZIyJIr_TSCNc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

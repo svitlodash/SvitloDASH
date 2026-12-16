@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Svitlo 2.3 — віджет</title>
+<link rel="stylesheet" href="widget.css">
+</head>
+<body>
+  <div id="widget">
+    <header id="dragbar">
+      <span class="brand"><span class="bolt">⚡</span> SVITLO<span class="dash">DASH</span></span>
+      <span class="spacer"></span>
+      <button id="btnOpen" class="hbtn" title="Відкрити дашборд" aria-label="Відкрити дашборд">⤢</button>
+      <button id="btnHide" class="hbtn" title="Сховати віджет" aria-label="Сховати віджет">×</button>
+    </header>
+
+    <div id="headline" class="state-unknown">Завантаження…</div>
+    <div id="subline"></div>
+
+    <div id="scale" aria-hidden="true"></div>
+    <div id="scaleHours"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+
+    <div id="detail"></div>
+
+    <div class="seg" role="tablist" aria-label="День">
+      <button id="btnToday" class="segbtn active" role="tab">Сьогодні</button>
+      <button id="btnTomorrow" class="segbtn" role="tab">Завтра</button>
+    </div>
+  </div>
+  <script src="widget.js"></script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+/* Віджет Windows — той самий ретро LED-стиль, що й веб-дашборд. */
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  font-family:ui-monospace,"SF Mono",Consolas,monospace;
+  color:#fff;overflow:hidden;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px),
+    linear-gradient(160deg, rgba(255,45,149,.18), rgba(0,229,255,.08) 55%, #0a0e18 100%);
+  -webkit-user-select:none;user-select:none;
+}
+#widget{
+  height:100%;display:flex;flex-direction:column;gap:10px;
+  padding:12px 14px 14px;
+  border:1.5px solid rgba(255,255,255,.28);border-radius:10px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15);
+}
+header{
+  display:flex;align-items:center;gap:8px;
+  -webkit-app-region:drag;
+}
+.brand{font-weight:800;letter-spacing:.08em;font-size:13px;text-shadow:2px 2px 0 rgba(255,45,149,.45),-1.5px -1.5px 0 rgba(0,229,255,.35)}
+.brand .bolt{color:#ffb020}
+.brand .dash{color:#ff2d95}
+.spacer{flex:1}
+.hbtn{
+  -webkit-app-region:no-drag;
+  width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;
+  font-family:inherit;font-size:15px;color:#fff;cursor:pointer;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.03));
+  border:1.5px solid rgba(255,255,255,.28);border-radius:8px;
+  box-shadow:3px 3px 0 rgba(255,45,149,.38),-2px -2px 0 rgba(0,229,255,.28);
+  transition:transform .12s ease, box-shadow .12s ease;
+}
+.hbtn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 rgba(255,45,149,.45),-3px -3px 0 rgba(0,229,255,.35)}
+.hbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(255,45,149,.35),-1px -1px 0 rgba(0,229,255,.25)}
+#headline{
+  font-size:19px;font-weight:800;letter-spacing:.04em;line-height:1.25;
+}
+#headline.state-on{color:#4ade80;text-shadow:2px 2px 0 rgba(255,45,149,.35),-1.5px -1.5px 0 rgba(0,229,255,.30)}
+#headline.state-off{color:#ff6482;text-shadow:2px 2px 0 rgba(255,45,149,.40),-1.5px -1.5px 0 rgba(0,229,255,.30)}
+#headline.state-unknown{color:rgba(255,255,255,.75)}
+#subline{font-size:13px;color:rgba(255,255,255,.92);min-height:17px;line-height:1.35}
+#scale{display:flex;gap:3px;height:38px;margin-top:2px}
+#scale .cell{
+  flex:1;border-radius:5px;border:1px solid rgba(255,255,255,.18);
+  background:linear-gradient(180deg,#67e8f9,#0891b2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
+}
+#scale .cell.off{background:linear-gradient(180deg,#fb7185,#e11d48);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+#scale .cell.now{outline:2px solid #fff;outline-offset:1px}
+#scaleHours{display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,.55);margin-top:-4px}
+#detail{
+  font-size:12.5px;line-height:1.55;color:rgba(207,237,255,.85);white-space:pre-line;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, rgba(10,14,24,.92), rgba(5,7,15,.92));
+  border:1.5px solid rgba(255,255,255,.22);border-radius:8px;padding:8px 10px;
+  box-shadow:3px 3px 0 rgba(255,45,149,.30),-2px -2px 0 rgba(0,229,255,.22);
+  flex:1;
+}
+.seg{display:flex;gap:8px}
+.segbtn{
+  flex:1;height:34px;cursor:pointer;
+  font-family:inherit;font-size:13px;font-weight:800;letter-spacing:.06em;color:#fff;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.03));
+  border:1.5px solid rgba(255,255,255,.28);border-radius:8px;
+  box-shadow:3px 3px 0 rgba(255,45,149,.38),-2px -2px 0 rgba(0,229,255,.28);
+  transition:transform .12s ease, box-shadow .12s ease, opacity .15s ease;
+}
+.segbtn:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:4px 4px 0 rgba(255,45,149,.45),-3px -3px 0 rgba(0,229,255,.35)}
+.segbtn:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(255,45,149,.35),-1px -1px 0 rgba(0,229,255,.25)}
+.segbtn.active{background:linear-gradient(180deg, rgba(255,45,149,.35), rgba(255,45,149,.12));text-shadow:2px 2px 0 rgba(255,45,149,.40),-1.5px -1.5px 0 rgba(0,229,255,.32)}
+.segbtn:disabled{opacity:.4;cursor:default}

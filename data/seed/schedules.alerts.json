@@ -1,0 +1,860 @@
+{
+  "generated_at": "2026-10-19T13:38:54+0300",
+  "source": "alerts.energy",
+  "regions": [
+    {
+      "name": "Автономна Республіка Крим",
+      "category": "O",
+      "level": 1,
+      "katottg": "UA01000000000013043",
+      "parent_katottg": null,
+      "full_name": "Автономна Республіка Крим",
+      "slug": "avtonomna-respublika-krym"
+    },
+    {
+      "name": "Вінницька",
+      "category": "O",
+      "level": 1,
+      "katottg": "UA05000000000010236",
+      "parent_katottg": null,
+      "full_name": "Вінницька область",
+      "slug": "vinnytska-oblast"
+    },
+    {
+      "name": "Волинська",
+      "category": "O",
+      "level": 1,
+      "katottg": "UA07000000000024379",
+      "parent_katottg": null,
+      "full_name": "Волинська область",
+      "slug": "volynska-oblast"
+    },
+    {
+      "name": "Дніпропетровська",
+      "category": "O",
+      "level": 1,
+      "katottg": "UA12000000000090473",
+      "parent_katottg": null,
+      "full_name": "Дніпропетровська область",
+      "slug": "dnipropetrovska-oblast"
+    },
+    {
+      "name": "Донецька",
+      "category": "O",
+      "level": 1,
+      "katottg": "UA14000000000091971",
+      "parent_katottg": null,
+      "full_name": "Донецька область",
+      "slug": "donetska-oblast"
+    },
+    {
+      "name": "Житомирська",
+      "category": "O",
+      "level": 1,
+      "katottg": "UA18000000000041385",
+      "parent_katottg": null,
+      "full_name": "Житомирська область",
+      "slug": "zhytomyrska-oblast"
+    },
+    {
+      "name": "Закарпатська",
+      "category": "O",
+      "level": 1,
+      "katottg": "UA21000000000011690",
+      "parent_katottg": null,
+      "full_name": "Закарпатська область",
+      "slug": "zakarpatska-oblast"
+    },
+    {
+      "name": "Запорізька",
+      "category": "O",
+      "level": 1,
+      "katottg": "UA23000000000064947",
+      "parent_katottg": null,
+      "full_name": "Запорізька область",
+      "slug": "zaporizka-oblast"
+    },
+    {
+      "name": "Івано-Франківська",
+      "category": "O",
+      "level": 1,
+      "katottg": "UA26000000000069363",
+      "parent_katottg": null,
+      "full_name": "Івано-Франківська область",
+      "slug": "ivano-frankivska-oblast"
+    },
+    {
+      "name": "Київська",
+      "category": "O",
+      "level": 1,
+      "katottg": "UA32000000000030281",
+      "parent_katottg": null,
+      "full_name": "Київська область",
+      "slug": "kyivska-oblast"
+    },
+    {
+      "name": "Кіровоградська",
+      "category": "O",
+      "level": 1,
+      "katottg": "UA35000000000016081",
+      "parent_katottg": null,
+      "full_name": "Кіровоградська область",
+      "slug": "kirovogradska-oblast"
+    },
+    {
+      "name": "Луганська",
+      "category": "O",
+      "level": 1,
+      "katottg": "UA44000000000018893",
+      "parent_katottg": null,
+      "full_name": "Луганська область",
+      "slug": "luganska-oblast"
+    },
+    {
+      "name": "Львівська",
+      "category": "O",
+      "level": 1,
+      "katottg": "UA46000000000026241",
+      "parent_katottg": null,
+      "full_name": "Львівська область",
+      "slug": "lvivska-oblast"
+    },
+    {
+      "name": "Миколаївська",
+      "category": "O",
+      "level": 1,
+      "katottg": "UA48000000000039575",
+      "parent_katottg": null,
+      "full_name": "Миколаївська область",
+      "slug": "mikolayivska-oblast"
+    },
+    {
+      "name": "Одеська",
+      "category": "O",
+      "level": 1,
+      "katottg": "UA51000000000030770",
+      "parent_katottg": null,
+      "full_name": "Одеська область",
+      "slug": "odeska-oblast"
+    },
+    {
+      "name": "Полтавська",
+      "category": "O",
+      "level": 1,
+      "katottg": "UA53000000000028050",
+      "parent_katottg": null,
+      "full_name": "Полтавська область",
+      "slug": "poltavska-oblast"
+    },
+    {
+      "name": "Рівненська",
+      "category": "O",
+      "level": 1,
+      "katottg": "UA56000000000066151",
+      "parent_katottg": null,
+      "full_name": "Рівненська область",
+      "slug": "rivnenska-oblast"
+    },
+    {
+      "name": "Сумська",
+      "category": "O",
+      "level": 1,
+      "katottg": "UA59000000000057109",
+      "parent_katottg": null,
+      "full_name": "Сумська область",
+      "slug": "sumska-oblast"
+    },
+    {
+      "name": "Тернопільська",
+      "category": "O",
+      "level": 1,
+      "katottg": "UA61000000000060328",
+      "parent_katottg": null,
+      "full_name": "Тернопільська область",
+      "slug": "ternopilska-oblast"
+    },
+    {
+      "name": "Харківська",
+      "category": "O",
+      "level": 1,
+      "katottg": "UA63000000000041885",
+      "parent_katottg": null,
+      "full_name": "Харківська область",
+      "slug": "kharkivska-oblast"
+    },
+    {
+      "name": "Херсонська",
+      "category": "O",
+      "level": 1,
+      "katottg": "UA65000000000030969",
+      "parent_katottg": null,
+      "full_name": "Херсонська область",
+      "slug": "khersonska-oblast"
+    },
+    {
+      "name": "Хмельницька",
+      "category": "O",
+      "level": 1,
+      "katottg": "UA68000000000099709",
+      "parent_katottg": null,
+      "full_name": "Хмельницька область",
+      "slug": "khmelnytska-oblast"
+    },
+    {
+      "name": "Черкаська",
+      "category": "O",
+      "level": 1,
+      "katottg": "UA71000000000010357",
+      "parent_katottg": null,
+      "full_name": "Черкаська область",
+      "slug": "cherkaska-oblast"
+    },
+    {
+      "name": "Чернівецька",
+      "category": "O",
+      "level": 1,
+      "katottg": "UA73000000000044923",
+      "parent_katottg": null,
+      "full_name": "Чернівецька область",
+      "slug": "chernivecka-oblast"
+    },
+    {
+      "name": "Чернігівська",
+      "category": "O",
+      "level": 1,
+      "katottg": "UA74000000000025378",
+      "parent_katottg": null,
+      "full_name": "Чернігівська область",
+      "slug": "chernigivska-oblast"
+    },
+    {
+      "name": "Київ",
+      "category": "K",
+      "level": 1,
+      "katottg": "UA80000000000093317",
+      "parent_katottg": null,
+      "full_name": "місто Київ (спеціальний статус)",
+      "slug": "kyiv"
+    },
+    {
+      "name": "Севастополь",
+      "category": "K",
+      "level": 1,
+      "katottg": "UA85000000000065278",
+      "parent_katottg": null,
+      "full_name": "місто Севастополь (спеціальний статус)",
+      "slug": "sevastopol"
+    }
+  ],
+  "areas": [
+    {
+      "name": "м. Київ",
+      "slug": "kyiv",
+      "level": 2,
+      "label": "Погодинні графіки відключень",
+      "dataState": "available",
+      "scheduledQueues": 72,
+      "supplierCount": 2,
+      "updated": "2026-10-19T10:28:19.193Z"
+    },
+    {
+      "name": "Житомирська область",
+      "slug": "zhytomyrska-oblast",
+      "level": 2,
+      "label": "Погодинні графіки відключень",
+      "dataState": "available",
+      "scheduledQueues": 24,
+      "supplierCount": 2,
+      "updated": "2026-10-19T10:28:32.720Z"
+    },
+    {
+      "name": "Київська область",
+      "slug": "kyivska-oblast",
+      "level": 2,
+      "label": "Погодинні графіки відключень",
+      "dataState": "available",
+      "scheduledQueues": 24,
+      "supplierCount": 2,
+      "updated": "2026-10-19T10:31:23.726Z"
+    },
+    {
+      "name": "Полтавська область",
+      "slug": "poltavska-oblast",
+      "level": 2,
+      "label": "Погодинні графіки відключень",
+      "dataState": "available",
+      "scheduledQueues": 24,
+      "supplierCount": 2,
+      "updated": "2026-10-19T10:28:27.531Z"
+    },
+    {
+      "name": "Харківська область",
+      "slug": "kharkivska-oblast",
+      "level": 2,
+      "label": "Погодинні графіки відключень",
+      "dataState": "available",
+      "scheduledQueues": 24,
+      "supplierCount": 2,
+      "updated": "2026-10-19T10:28:16.971Z"
+    },
+    {
+      "name": "Черкаська область",
+      "slug": "cherkaska-oblast",
+      "level": 2,
+      "label": "Погодинні графіки відключень",
+      "dataState": "available",
+      "scheduledQueues": 24,
+      "supplierCount": 2,
+      "updated": "2026-10-19T10:29:39.551Z"
+    },
+    {
+      "name": "Чернігівська область",
+      "slug": "chernigivska-oblast",
+      "level": 2,
+      "label": "Погодинні графіки відключень",
+      "dataState": "available",
+      "scheduledQueues": 24,
+      "supplierCount": 2,
+      "updated": "2026-10-19T10:29:02.574Z"
+    },
+    {
+      "name": "Сумська область",
+      "slug": "sumska-oblast",
+      "level": 2,
+      "label": "Погодинні графіки відключень",
+      "dataState": "available",
+      "scheduledQueues": 11,
+      "supplierCount": 2,
+      "updated": "2026-10-19T10:00:00.000Z"
+    },
+    {
+      "name": "Автономна Республіка Крим",
+      "slug": "avtonomna-respublika-krym",
+      "level": 0,
+      "label": "Немає підтверджених актуальних даних",
+      "dataState": "unknown",
+      "scheduledQueues": 0,
+      "supplierCount": 2,
+      "updated": null
+    },
+    {
+      "name": "Вінницька область",
+      "slug": "vinnytska-oblast",
+      "level": 0,
+      "label": "Немає підтверджених актуальних даних",
+      "dataState": "unknown",
+      "scheduledQueues": 0,
+      "supplierCount": 2,
+      "updated": null
+    },
+    {
+      "name": "Волинська область",
+      "slug": "volynska-oblast",
+      "level": 0,
+      "label": "Немає підтверджених актуальних даних",
+      "dataState": "unknown",
+      "scheduledQueues": 0,
+      "supplierCount": 2,
+      "updated": null
+    },
+    {
+      "name": "Дніпропетровська область",
+      "slug": "dnipropetrovska-oblast",
+      "level": 0,
+      "label": "У доступних графіках немає планових відключень",
+      "dataState": "available",
+      "scheduledQueues": 0,
+      "supplierCount": 3,
+      "updated": "2026-10-19T00:00:00.000Z"
+    },
+    {
+      "name": "Донецька область",
+      "slug": "donetska-oblast",
+      "level": 0,
+      "label": "Немає підтверджених актуальних даних",
+      "dataState": "unknown",
+      "scheduledQueues": 0,
+      "supplierCount": 2,
+      "updated": null
+    },
+    {
+      "name": "Закарпатська область",
+      "slug": "zakarpatska-oblast",
+      "level": 0,
+      "label": "Немає підтверджених актуальних даних",
+      "dataState": "unknown",
+      "scheduledQueues": 0,
+      "supplierCount": 2,
+      "updated": null
+    },
+    {
+      "name": "Запорізька область",
+      "slug": "zaporizka-oblast",
+      "level": 0,
+      "label": "Немає підтверджених актуальних даних",
+      "dataState": "unknown",
+      "scheduledQueues": 0,
+      "supplierCount": 2,
+      "updated": null
+    },
+    {
+      "name": "Івано-Франківська область",
+      "slug": "ivano-frankivska-oblast",
+      "level": 0,
+      "label": "Немає підтверджених актуальних даних",
+      "dataState": "unknown",
+      "scheduledQueues": 0,
+      "supplierCount": 2,
+      "updated": null
+    },
+    {
+      "name": "Кіровоградська область",
+      "slug": "kirovogradska-oblast",
+      "level": 0,
+      "label": "Немає підтверджених актуальних даних",
+      "dataState": "unknown",
+      "scheduledQueues": 0,
+      "supplierCount": 2,
+      "updated": null
+    },
+    {
+      "name": "Луганська область",
+      "slug": "luganska-oblast",
+      "level": 0,
+      "label": "Немає підтверджених актуальних даних",
+      "dataState": "unknown",
+      "scheduledQueues": 0,
+      "supplierCount": 2,
+      "updated": null
+    },
+    {
+      "name": "Львівська область",
+      "slug": "lvivska-oblast",
+      "level": 0,
+      "label": "Немає підтверджених актуальних даних",
+      "dataState": "unknown",
+      "scheduledQueues": 0,
+      "supplierCount": 2,
+      "updated": null
+    },
+    {
+      "name": "Миколаївська область",
+      "slug": "mikolayivska-oblast",
+      "level": 0,
+      "label": "Немає підтверджених актуальних даних",
+      "dataState": "unknown",
+      "scheduledQueues": 0,
+      "supplierCount": 2,
+      "updated": null
+    },
+    {
+      "name": "Одеська область",
+      "slug": "odeska-oblast",
+      "level": 0,
+      "label": "Немає підтверджених актуальних даних",
+      "dataState": "unknown",
+      "scheduledQueues": 0,
+      "supplierCount": 2,
+      "updated": null
+    },
+    {
+      "name": "Рівненська область",
+      "slug": "rivnenska-oblast",
+      "level": 0,
+      "label": "Немає підтверджених актуальних даних",
+      "dataState": "unknown",
+      "scheduledQueues": 0,
+      "supplierCount": 2,
+      "updated": null
+    },
+    {
+      "name": "Тернопільська область",
+      "slug": "ternopilska-oblast",
+      "level": 0,
+      "label": "Немає підтверджених актуальних даних",
+      "dataState": "unknown",
+      "scheduledQueues": 0,
+      "supplierCount": 2,
+      "updated": null
+    },
+    {
+      "name": "Херсонська область",
+      "slug": "khersonska-oblast",
+      "level": 0,
+      "label": "Немає підтверджених актуальних даних",
+      "dataState": "unknown",
+      "scheduledQueues": 0,
+      "supplierCount": 2,
+      "updated": null
+    },
+    {
+      "name": "Хмельницька область",
+      "slug": "khmelnytska-oblast",
+      "level": 0,
+      "label": "Немає підтверджених актуальних даних",
+      "dataState": "unknown",
+      "scheduledQueues": 0,
+      "supplierCount": 2,
+      "updated": null
+    },
+    {
+      "name": "Чернівецька область",
+      "slug": "chernivecka-oblast",
+      "level": 0,
+      "label": "Немає підтверджених актуальних даних",
+      "dataState": "unknown",
+      "scheduledQueues": 0,
+      "supplierCount": 2,
+      "updated": null
+    }
+  ],
+  "emergencies": [
+    {
+      "katottg": "UA53000000000028050",
+      "end": null,
+      "type": "electricity",
+      "level": 2,
+      "start": "2026-06-30T03:14:35.113Z"
+    },
+    {
+      "katottg": "UA07000000000024379",
+      "end": null,
+      "type": "electricity",
+      "level": 2,
+      "start": "2026-06-30T03:15:05.113Z"
+    },
+    {
+      "katottg": "UA68000000000099709",
+      "type": "electricity",
+      "end": null,
+      "level": 3,
+      "start": "2026-06-29T12:06:10.114Z"
+    },
+    {
+      "katottg": "UA51000000000030770",
+      "end": null,
+      "type": "electricity",
+      "level": 2,
+      "start": "2026-06-29T21:05:25.600Z"
+    },
+    {
+      "type": "electricity",
+      "end": null,
+      "katottg": "UA35000000000016081",
+      "level": 2,
+      "start": "2026-06-30T03:14:40.112Z"
+    }
+  ],
+  "notices": {
+    "breaking": {
+      "title": "Зросло споживання: обмеження 16:00-22:00",
+      "excerpt": "Споживання електроенергії зросло на 4,5%. Негода знеструмила близько 140 населених пунктів. Обмежте користування потужними електроприладами 16:00-22:00.",
+      "thumbnail": "/uploads/media/2026-10-19/media_1792394488855.jpg",
+      "slug": "zroslo-spozhyvannia-obmezhennia-1600-2200",
+      "categories": [
+        "Споживання",
+        "Відключення"
+      ],
+      "author": "ukrenergo",
+      "dateSlug": "2026-10-19",
+      "updatedAt": "2026-10-19T07:21:52.216Z",
+      "createdAt": "2026-10-19T07:21:52.216Z"
+    },
+    "list": [
+      {
+        "title": "Інформація про відключення 19 жовтня",
+        "excerpt": "Завтра, 19 жовтня, у кількох областях України застосують обмеження споживання: графіки потужності для промисловості та погодинні відключення.",
+        "thumbnail": "/assets/images/posters/ukrenergo.png",
+        "slug": "informaciia-pro-vidkliuchennia-19-zhovtnia",
+        "categories": [
+          "відключення",
+          "обмеження споживання"
+        ],
+        "author": "ukrenergo",
+        "dateSlug": "2026-10-18",
+        "updatedAt": "2026-10-18T17:20:15.640Z",
+        "createdAt": "2026-10-18T17:20:15.640Z"
+      },
+      {
+        "title": "Вимушені обмеження та погодинні відключення 18 жовтня",
+        "excerpt": "Завтра, 18 жовтня, 06:00-23:59 застосують обмеження потужності для промисловості й бізнесу та погодинні відключення для всіх категорій у частині областей.",
+        "thumbnail": "/assets/images/posters/ukrenergo.png",
+        "slug": "vymusheni-obmezhennia-ta-pohodynni-vidkliuchennia-18-zhovtnia",
+        "categories": [
+          "відключення",
+          "обмеження потужності"
+        ],
+        "author": "ukrenergo",
+        "dateSlug": "2026-10-17",
+        "updatedAt": "2026-10-17T17:00:11.896Z",
+        "createdAt": "2026-10-17T17:00:11.896Z"
+      },
+      {
+        "title": "Інформація про вимушені відключення 17 жовтня",
+        "excerpt": "Завтра, 17 жовтня, вимушено застосують обмеження: графіки обмеження потужності для промисловості та бізнесу й погодинні відключення в частині областей.",
+        "thumbnail": "/assets/images/posters/ukrenergo.png",
+        "slug": "informatsiia-pro-vymusheni-vidkliuchennia-17-zhovtnia",
+        "categories": [
+          "відключення",
+          "обмеження потужності"
+        ],
+        "author": "ukrenergo",
+        "dateSlug": "2026-10-16",
+        "updatedAt": "2026-10-16T18:01:10.330Z",
+        "createdAt": "2026-10-16T18:01:10.330Z"
+      },
+      {
+        "title": "Аварійні відключення електроенергії через обстріли",
+        "excerpt": "Через наслідки російських обстрілів у кількох областях запроваджені аварійні відключення. Попередні графіки не діють, енергетики відновлюють.",
+        "thumbnail": "/assets/images/posters/ukrenergo.png",
+        "slug": "avarijni-vidkliuchennia-elektroenerhii-cherez-obstrily",
+        "categories": [
+          "аварійні відключення",
+          "електроенергія"
+        ],
+        "author": "ukrenergo",
+        "dateSlug": "2026-10-16",
+        "updatedAt": "2026-10-16T16:38:50.962Z",
+        "createdAt": "2026-10-16T16:38:50.962Z"
+      },
+      {
+        "title": "Укренерго завершила реструктуризацію облігацій сталого розвитку",
+        "excerpt": "НЕК «Укренерго» завершила реструктуризацію облігацій сталого розвитку: вимога за єврооблігаціями з $1086 млн зменшена до $494,75 млн.",
+        "thumbnail": "/uploads/media/2026-10-16/media_1792165602929.jpg",
+        "slug": "ukrenergo-zavershyla-restrukturizatsiyu-obligatsiy-stalogo-rozvytku",
+        "categories": [
+          "облігації",
+          "реструктуризація"
+        ],
+        "author": "ukrenergo",
+        "dateSlug": "2026-10-16",
+        "updatedAt": "2026-10-16T15:46:59.960Z",
+        "createdAt": "2026-10-16T15:46:59.960Z"
+      },
+      {
+        "title": "Масштабні знеструмлення після дронової атаки «Укренерго»",
+        "excerpt": "Після російської дронової атаки на магістральну мережу НЕК «Укренерго» фіксуються масштабні знеструмлення у м. Рівне та довколишніх районах.",
+        "thumbnail": "/uploads/media/2026-10-16/media_1792162234825.jpg",
+        "slug": "mashtabni-znestrumlennya-pislya-dronovoyi-ataki-ukrenergo",
+        "categories": [
+          "знеструмлення",
+          "дронова атака"
+        ],
+        "author": "ukrenergo",
+        "dateSlug": "2026-10-16",
+        "updatedAt": "2026-10-16T14:50:50.060Z",
+        "createdAt": "2026-10-16T14:50:50.060Z"
+      },
+      {
+        "title": "Аварійні відключення в Києві та Київщині",
+        "excerpt": "Через складну ситуацію в енергосистемі через російські обстріли в окремих районах Києва та Київщини застосовані аварійні відключення. Раніше оголошені графіки не діють.",
+        "thumbnail": "/assets/images/posters/ukrenergo.png",
+        "slug": "avariini-vidkliuchennia-v-kyievi-ta-kyivshchyni",
+        "categories": [
+          "відключення",
+          "енергосистема"
+        ],
+        "author": "ukrenergo",
+        "dateSlug": "2026-10-16",
+        "updatedAt": "2026-10-16T08:43:04.249Z",
+        "createdAt": "2026-10-16T08:43:04.249Z"
+      },
+      {
+        "title": "Обмеження споживання електроенергії 16:00-22:00",
+        "excerpt": "Споживання відповідає сезонним показникам, негода знеструмила 12 населених пунктів. З 16:00 до 22:00 обмежте потужні електроприлади.",
+        "thumbnail": "/uploads/media/2026-10-16/media_1792135104383.jpg",
+        "slug": "obmezhennia-spozhyvannia-elektroenergii-16-00-22-00",
+        "categories": [
+          "енергосистема",
+          "відключення"
+        ],
+        "author": "ukrenergo",
+        "dateSlug": "2026-10-16",
+        "updatedAt": "2026-10-16T07:18:42.030Z",
+        "createdAt": "2026-10-16T07:18:42.030Z"
+      },
+      {
+        "title": "Масштабне знеструмлення через російську атаку",
+        "excerpt": "Внаслідок чергової російської атаки на об’єкт критичної енергетичної інфраструктури у Києві та області відбулось масштабне знеструмлення. Оцінка наслідків і роботи стартують після відбою повітряної тривоги.",
+        "thumbnail": "/uploads/media/2026-10-15/media_1792092501048.jpg",
+        "slug": "mashtabne-znestrumlennia-cherez-rosiisku-ataku",
+        "categories": [
+          "знеструмлення",
+          "атака"
+        ],
+        "author": "ukrenergo",
+        "dateSlug": "2026-10-15",
+        "updatedAt": "2026-10-15T19:28:32.127Z",
+        "createdAt": "2026-10-15T19:28:32.127Z"
+      },
+      {
+        "title": "Масовані атаки та збільшення тривалості тривог",
+        "excerpt": "Віталій Зайченко: ворог застосовує балістику й реактивні ударні дрони та суттєво збільшує тривалість повітряних тривог.",
+        "thumbnail": "/uploads/media/2026-10-15/media_1792065796525.jpg",
+        "slug": "masovani-ataky-ta-zbilshennia-trivalosti-tryvog",
+        "categories": [
+          "атаки",
+          "енергетика",
+          "тривоги"
+        ],
+        "author": "ukrenergo",
+        "dateSlug": "2026-10-15",
+        "updatedAt": "2026-10-15T12:03:31.822Z",
+        "createdAt": "2026-10-15T12:03:31.822Z"
+      }
+    ],
+    "authors": [
+      {
+        "author": "ukrenergo",
+        "total": 10,
+        "notices": [
+          {
+            "title": "Інформація про відключення 19 жовтня",
+            "excerpt": "Завтра, 19 жовтня, у кількох областях України застосують обмеження споживання: графіки потужності для промисловості та погодинні відключення.",
+            "thumbnail": "/assets/images/posters/ukrenergo.png",
+            "slug": "informaciia-pro-vidkliuchennia-19-zhovtnia",
+            "categories": [
+              "відключення",
+              "обмеження споживання"
+            ],
+            "author": "ukrenergo",
+            "dateSlug": "2026-10-18",
+            "updatedAt": "2026-10-18T17:20:15.640Z",
+            "createdAt": "2026-10-18T17:20:15.640Z"
+          },
+          {
+            "title": "Вимушені обмеження та погодинні відключення 18 жовтня",
+            "excerpt": "Завтра, 18 жовтня, 06:00-23:59 застосують обмеження потужності для промисловості й бізнесу та погодинні відключення для всіх категорій у частині областей.",
+            "thumbnail": "/assets/images/posters/ukrenergo.png",
+            "slug": "vymusheni-obmezhennia-ta-pohodynni-vidkliuchennia-18-zhovtnia",
+            "categories": [
+              "відключення",
+              "обмеження потужності"
+            ],
+            "author": "ukrenergo",
+            "dateSlug": "2026-10-17",
+            "updatedAt": "2026-10-17T17:00:11.896Z",
+            "createdAt": "2026-10-17T17:00:11.896Z"
+          },
+          {
+            "title": "Інформація про вимушені відключення 17 жовтня",
+            "excerpt": "Завтра, 17 жовтня, вимушено застосують обмеження: графіки обмеження потужності для промисловості та бізнесу й погодинні відключення в частині областей.",
+            "thumbnail": "/assets/images/posters/ukrenergo.png",
+            "slug": "informatsiia-pro-vymusheni-vidkliuchennia-17-zhovtnia",
+            "categories": [
+              "відключення",
+              "обмеження потужності"
+            ],
+            "author": "ukrenergo",
+            "dateSlug": "2026-10-16",
+            "updatedAt": "2026-10-16T18:01:10.330Z",
+            "createdAt": "2026-10-16T18:01:10.330Z"
+          },
+          {
+            "title": "Аварійні відключення електроенергії через обстріли",
+            "excerpt": "Через наслідки російських обстрілів у кількох областях запроваджені аварійні відключення. Попередні графіки не діють, енергетики відновлюють.",
+            "thumbnail": "/assets/images/posters/ukrenergo.png",
+            "slug": "avarijni-vidkliuchennia-elektroenerhii-cherez-obstrily",
+            "categories": [
+              "аварійні відключення",
+              "електроенергія"
+            ],
+            "author": "ukrenergo",
+            "dateSlug": "2026-10-16",
+            "updatedAt": "2026-10-16T16:38:50.962Z",
+            "createdAt": "2026-10-16T16:38:50.962Z"
+          },
+          {
+            "title": "Укренерго завершила реструктуризацію облігацій сталого розвитку",
+            "excerpt": "НЕК «Укренерго» завершила реструктуризацію облігацій сталого розвитку: вимога за єврооблігаціями з $1086 млн зменшена до $494,75 млн.",
+            "thumbnail": "/uploads/media/2026-10-16/media_1792165602929.jpg",
+            "slug": "ukrenergo-zavershyla-restrukturizatsiyu-obligatsiy-stalogo-rozvytku",
+            "categories": [
+              "облігації",
+              "реструктуризація"
+            ],
+            "author": "ukrenergo",
+            "dateSlug": "2026-10-16",
+            "updatedAt": "2026-10-16T15:46:59.960Z",
+            "createdAt": "2026-10-16T15:46:59.960Z"
+          },
+          {
+            "title": "Масштабні знеструмлення після дронової атаки «Укренерго»",
+            "excerpt": "Після російської дронової атаки на магістральну мережу НЕК «Укренерго» фіксуються масштабні знеструмлення у м. Рівне та довколишніх районах.",
+            "thumbnail": "/uploads/media/2026-10-16/media_1792162234825.jpg",
+            "slug": "mashtabni-znestrumlennya-pislya-dronovoyi-ataki-ukrenergo",
+            "categories": [
+              "знеструмлення",
+              "дронова атака"
+            ],
+            "author": "ukrenergo",
+            "dateSlug": "2026-10-16",
+            "updatedAt": "2026-10-16T14:50:50.060Z",
+            "createdAt": "2026-10-16T14:50:50.060Z"
+          },
+          {
+            "title": "Аварійні відключення в Києві та Київщині",
+            "excerpt": "Через складну ситуацію в енергосистемі через російські обстріли в окремих районах Києва та Київщини застосовані аварійні відключення. Раніше оголошені графіки не діють.",
+            "thumbnail": "/assets/images/posters/ukrenergo.png",
+            "slug": "avariini-vidkliuchennia-v-kyievi-ta-kyivshchyni",
+            "categories": [
+              "відключення",
+              "енергосистема"
+            ],
+            "author": "ukrenergo",
+            "dateSlug": "2026-10-16",
+            "updatedAt": "2026-10-16T08:43:04.249Z",
+            "createdAt": "2026-10-16T08:43:04.249Z"
+          },
+          {
+            "title": "Обмеження споживання електроенергії 16:00-22:00",
+            "excerpt": "Споживання відповідає сезонним показникам, негода знеструмила 12 населених пунктів. З 16:00 до 22:00 обмежте потужні електроприлади.",
+            "thumbnail": "/uploads/media/2026-10-16/media_1792135104383.jpg",
+            "slug": "obmezhennia-spozhyvannia-elektroenergii-16-00-22-00",
+            "categories": [
+              "енергосистема",
+              "відключення"
+            ],
+            "author": "ukrenergo",
+            "dateSlug": "2026-10-16",
+            "updatedAt": "2026-10-16T07:18:42.030Z",
+            "createdAt": "2026-10-16T07:18:42.030Z"
+          },
+          {
+            "title": "Масштабне знеструмлення через російську атаку",
+            "excerpt": "Внаслідок чергової російської атаки на об’єкт критичної енергетичної інфраструктури у Києві та області відбулось масштабне знеструмлення. Оцінка наслідків і роботи стартують після відбою повітряної тривоги.",
+            "thumbnail": "/uploads/media/2026-10-15/media_1792092501048.jpg",
+            "slug": "mashtabne-znestrumlennia-cherez-rosiisku-ataku",
+            "categories": [
+              "знеструмлення",
+              "атака"
+            ],
+            "author": "ukrenergo",
+            "dateSlug": "2026-10-15",
+            "updatedAt": "2026-10-15T19:28:32.127Z",
+            "createdAt": "2026-10-15T19:28:32.127Z"
+          },
+          {
+            "title": "Масовані атаки та збільшення тривалості тривог",
+            "excerpt": "Віталій Зайченко: ворог застосовує балістику й реактивні ударні дрони та суттєво збільшує тривалість повітряних тривог.",
+            "thumbnail": "/uploads/media/2026-10-15/media_1792065796525.jpg",
+            "slug": "masovani-ataky-ta-zbilshennia-trivalosti-tryvog",
+            "categories": [
+              "атаки",
+              "енергетика",
+              "тривоги"
+            ],
+            "author": "ukrenergo",
+            "dateSlug": "2026-10-15",
+            "updatedAt": "2026-10-15T12:03:31.822Z",
+            "createdAt": "2026-10-15T12:03:31.822Z"
+          }
+        ]
+      }
+    ],
+    "navigation": {
+      "prev": null,
+      "next": null
+    }
+  }
+}
