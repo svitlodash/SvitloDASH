@@ -24,7 +24,7 @@ BRANCH_DEFAULT = "main"
 # Які префікси з репо відповідають локальній теці сервера (ROOT).
 # Репо має структуру: update/<server files>, Windows 11/..., macOS-swift/...
 # Ми оновлюємо лише серверну частину (те, що у lansync allowlist).
-REPO_PREFIX = "update/"
+REPO_PREFIX = ""
 
 _jobs: dict[str, dict[str, Any]] = {}
 _jobs_lock = threading.Lock()
@@ -209,7 +209,7 @@ def _read_local_version(root: Path) -> str:
 
 def _read_remote_version(repo: str, sha: str, token: str = "") -> str:
     # читаємо лише dashboard.html (raw) перші 64KB — дешево
-    url = f"https://raw.githubusercontent.com/{repo}/{sha}/update/static/dashboard.html"
+    url = f"https://raw.githubusercontent.com/{repo}/{sha}/{REPO_PREFIX}static/dashboard.html"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "SvitloDash-Updater", "Range": "bytes=0-65535"})
         with urllib.request.urlopen(req, timeout=15) as resp:
