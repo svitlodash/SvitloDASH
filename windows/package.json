@@ -1,6 +1,6 @@
 {
   "name": "svitlo-win",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Svitlo 2.3 для Windows 11 — дашборд графіків відключень із віджетом у треї",
   "main": "main.js",
   "author": "SvitloDash",
@@ -16,7 +16,7 @@
   },
   "build": {
     "appId": "ua.svitlo.dashboard",
-    "productName": "Svitlo 2.3",
+    "productName": "SvitloDash",
     "files": [
       "main.js",
       "preload.js",
@@ -28,20 +28,65 @@
       "package.json"
     ],
     "extraResources": [
-      { "from": "../app", "to": "server/app" },
-      { "from": "../static", "to": "server/static" },
-      { "from": "../data/seed", "to": "server/data/seed" },
-      { "from": "../data/queue_labels.json", "to": "server/data/queue_labels.json" },
-      { "from": "../bezsvitla_api.py", "to": "server/bezsvitla_api.py" },
-      { "from": "../emergency_api.py", "to": "server/emergency_api.py" },
-      { "from": "../telegram_gpv.py", "to": "server/telegram_gpv.py" },
-      { "from": "../requirements.txt", "to": "server/requirements.txt" },
-      { "from": "resources/python", "to": "python" }
+      {
+        "from": "../app",
+        "to": "server/app"
+      },
+      {
+        "from": "../static",
+        "to": "server/static"
+      },
+      {
+        "from": "../data/seed",
+        "to": "server/data/seed"
+      },
+      {
+        "from": "../bezsvitla_api.py",
+        "to": "server/bezsvitla_api.py"
+      },
+      {
+        "from": "../emergency_api.py",
+        "to": "server/emergency_api.py"
+      },
+      {
+        "from": "../telegram_gpv.py",
+        "to": "server/telegram_gpv.py"
+      },
+      {
+        "from": "../requirements.txt",
+        "to": "server/requirements.txt"
+      },
+      {
+        "from": "resources/python",
+        "to": "python"
+      },
+      {
+        "from": "../serve.py",
+        "to": "server/serve.py"
+      },
+      {
+        "from": "../lan_update.py",
+        "to": "server/lan_update.py"
+      },
+      {
+        "from": "../telegram_bot.py",
+        "to": "server/telegram_bot.py"
+      }
     ],
     "win": {
       "target": [
-        { "target": "nsis", "arch": ["x64"] },
-        { "target": "portable", "arch": ["x64"] }
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
       ],
       "icon": "build/icon.png"
     },
