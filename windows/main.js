@@ -1243,23 +1243,25 @@ async function checkForGitHubUpdate({ interactive = false } = {}) {
       // повторну перевірку, решту помилок проброшуємо в зовнішній catch.
       try {
         const head = await fetchMainCommit();
-        if (head.sha) {
+        if (head.sha && /^[0-9a-f]{7,40}$/i.test(String(head.sha))) {
           const applied = readAppliedGitSha();
-          // Маркера ще немає: файли пристрою можуть відставати від HEAD
-          // (наприклад, щойно оновилися релізом, чий сервер старіший за main) —
-          // не «приймаємо» HEAD мовчки, а пропонуємо оновлення; після
-          // встановлення воркер запише маркер прийнятим комітом.
+          // ��થ� � �����: 䠩�� ������ ������ �?��⠢�� �?� HEAD
+          // (���ਪ���, 鮩�� ��������� ५?���, 稩 �ࢥ� ���?訩 �� main) -
+          // �� <�਩���> HEAD ���窨, � �ய���� ���������; �?��
+          // ��⠭������� ��થ� ����� ��થ� �਩��⨬ ���?⮬.
           if (head.sha !== applied) {
-            pendingGit = { sha: head.sha, message: head.message };
+            pendingGit = { sha: String(head.sha), message: head.message };
             const gitSuppressed = !manual && prefs.dismissedGitSha === head.sha;
             setUpdateState({
-              status: 'available', source: 'git', gitSha: head.sha, latest: VERSION,
-              name: `git-${head.sha.slice(0, 12)}`, notes: head.message || null,
+              status: 'available', source: 'git', gitSha: String(head.sha), latest: VERSION,
+              name: `git-${String(head.sha).slice(0, 12)}`, notes: head.message || null,
               sizeMb: 0, progress: -1, error: null, manual, suppressed: gitSuppressed,
             });
-            if (!gitSuppressed) notifyUpdateAvailable('Доступне оновлення з GitHub (новий коміт main)');
+            if (!gitSuppressed) notifyUpdateAvailable('����㯭� ��������� � GitHub (����� ���?� main)');
             return updateState;
           }
+        } else if (head.sha) {
+          appendInstallLog(`git update check: ignored invalid head sha: ${String(head.sha).slice(0, 80)}`);
         }
       } catch (gitErr) {
         // Не ковтаємо мовчки: раніше будь-яка помилка git-перевірки
@@ -1368,7 +1370,10 @@ async function installGitHubUpdate() {
     // Тег/хеш — із мережі: лише безпечні символи, щоб шлях не виходив за updates/.
     const safeTag = String(tag).replace(/[^A-Za-z0-9._-]/g, '_');
     if (isGit && !/^[0-9a-f]{7,40}$/i.test(String(gitPending.sha))) {
-      throw new Error('невалідний sha оновлення');
+      const bad = String(gitPending && gitPending.sha || '');
+      pendingGit = null;
+      setUpdateState({ status: 'error', source: 'git', gitSha: null, error: `�����?���� sha ���������: ${bad.slice(0, 40) || '(�����)'}`, manual: true, suppressed: false });
+      return updateState;
     }
     const readyKey = isGit ? `git:${gitPending.sha}` : latest;
     const updatesDir = UPDATES_DIR();
