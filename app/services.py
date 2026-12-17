@@ -804,6 +804,39 @@ async def refresh_telegram(day: str = "today") -> dict[str, Any]:
                     touched = True
         except Exception:
             log.warning("Vinnytsia GH3 override failed", exc_info=True)
+
+    # Mykolaiv (MKOE API) direct parser from svitlo-watcher logic
+    if "mykolaivska-oblast" in idx and want:
+        try:
+            from .mykolaiv_mkoe import fetch_mykolaiv_schedule
+            tomorrow_want = (datetime.fromisoformat(want) + timedelta(days=1)).date().isoformat()
+            mko = await asyncio.to_thread(fetch_mykolaiv_schedule, want, tomorrow_want)
+            mko_q = (mko or {}).get("queues") or {}
+            if mko_q:
+                slug = "mykolaivska-oblast"
+                before = regions[idx[slug]]
+                merged = dict(before)
+                day_key = "tomorrow" if day == "tomorrow" else "today"
+                by_q = {q.get("queue"): dict(q) for q in (before.get("queues") or []) if isinstance(q, dict) and q.get("queue")}
+                for qn, qdays in mko_q.items():
+                    slots = qdays.get(day_key) or []
+                    qq = by_q.get(qn, {"queue": qn})
+                    qq = dict(qq)
+                    qq["queue"] = qn
+                    qq["slots"] = slots
+                    by_q[qn] = qq
+                merged["queues"] = list(by_q.values())
+                merged["date"] = want
+                merged["published"] = True
+                if _schedule_content_key(merged) != _schedule_content_key(before) or _schedule_time_key(merged) != _schedule_time_key(before):
+                    if slug not in updated:
+                        updated.append(slug)
+                    touched = True
+                regions[idx[slug]] = merged
+                if not touched:
+                    touched = True
+        except Exception:
+            log.warning("Mykolaiv MKOE override failed", exc_info=True)
     payload = dict(base)
     payload["regions"] = regions
     if touched:
