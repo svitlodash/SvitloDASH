@@ -3409,7 +3409,7 @@ body > header .meta{ position:absolute; right:16px; top:50% !important; transfor
 
   <button class="icon-btn" id="soundBtn" title="Звук при змінах: увімкнено" aria-label="Звук при змінах: увімкнено"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" style="display:block"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c3.95-.49 7-3.85 7-8.77s-3.05-8.28-7-8.77z"/></svg></button>
   
-  <button class="icon-btn" id="lanBtn" title="Підключення по LAN" aria-label="Підключення по LAN"><svg class="icon-lan" viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true" style="display:block"><path d="M6.5 1h3v2h-1v2h3.25c.69 0 1.25.56 1.25 1.25V9h1v4h-4V9h1V7H9v2h1v4H6V9h1V7H4v2h1v4H1V9h1V6.25C2 5.56 2.56 5 3.25 5H6.5V3h-1V1h1zm-4.5 9v2h2v-2H2zm5 0v2h2v-2H7zm5 0v2h2v-2h-2z"/></svg></button>
+  <button class="icon-btn" id="lanBtn" title="Перевірити нові коміти з GitHub" aria-label="Перевірити нові коміти з GitHub"><svg class="icon-lan" viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true" style="display:block"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38l-.01-1.33c-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.5 7.5 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></button>
   <button class="icon-btn" id="lanUpdateBtn" title="Оновити дані з іншого ПК по LAN" aria-label="Оновити дані з іншого ПК по LAN"><svg class="icon-lan-update" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" style="display:block"><path d="M12 2a1 1 0 0 1 1 1v8.59l2.3-2.3a1 1 0 1 1 1.4 1.42l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.42L11 11.59V3a1 1 0 0 1 1-1z"/><path d="M5 17a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"/><path d="M7 7a5 5 0 0 1 10 0 1 1 0 1 1-2 0 3 3 0 0 0-6 0 1 1 0 0 1-2 0z" opacity=".55"/></svg></button>
   <div class="meta" id="meta"></div>
 </header>
@@ -15478,25 +15478,22 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
 </div>
 
 <div class="upd-overlay" id="lanModal" hidden role="dialog" aria-modal="true" aria-labelledby="lanModalTitle">
-  <div class="upd-panel upd-cl-panel" style="max-width:520px;width:min(520px,calc(100vw - 32px));padding:18px 18px 16px;">
+  <div class="upd-panel upd-cl-panel" style="max-width:620px;width:min(620px,calc(100vw - 32px));padding:18px 18px 16px;">
     <button type="button" class="upd-close" id="lanModalClose" aria-label="Закрити" style="position:absolute;top:10px;right:10px;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="display:block"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-    <div class="upd-ov-sub" id="lanModalTitle" style="margin-bottom:10px;">Мережа LAN</div>
-    <div id="lanStatus" style="font-size:12px;line-height:1.5;color:rgba(255,255,255,.78);padding:10px 12px;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:rgba(255,255,255,.04);margin-bottom:10px;">Готово до пошуку.</div>
+    <div class="upd-ov-sub" id="lanModalTitle" style="margin-bottom:10px;">Оновлення з GitHub</div>
+    <div id="lanStatus" style="font-size:12px;line-height:1.5;color:rgba(255,255,255,.78);padding:10px 12px;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:rgba(255,255,255,.04);margin-bottom:10px;">Натисніть «Перевірити», щоб знайти нові коміти на GitHub.</div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-      <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.72;">Пристрої в мережі</div>
-      <button type="button" class="upd-btn upd-btn-ghost" id="lanRescanBtn" style="padding:7px 10px;font-size:11px;">Сканувати ще раз</button>
+      <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.72;">Статус репозиторію</div>
+      <button type="button" class="upd-btn upd-btn-ghost" id="lanRescanBtn" style="padding:7px 10px;font-size:11px;">Перевірити ще раз</button>
     </div>
-    <div id="lanDeviceList" style="max-height:220px;overflow:auto;border:1px solid rgba(255,255,255,.1);border-radius:8px;background:rgba(0,0,0,.18);padding:6px;min-height:56px;">
-      <div style="padding:10px 8px;font-size:12px;opacity:.7;">Натисніть «Сканувати ще раз», щоб знайти пристрої.</div>
+    <div id="lanDeviceList" style="max-height:260px;overflow:auto;border:1px solid rgba(255,255,255,.1);border-radius:8px;background:rgba(0,0,0,.18);padding:10px;min-height:56px;">
+      <div style="padding:6px 2px;font-size:12px;opacity:.7;">Тут з’явиться список змін з GitHub (нові коміти/файли).</div>
     </div>
-    <div style="margin-top:12px;">
-      <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.72;margin-bottom:6px;">Ручне підключення (IP)</div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <input id="lanManualIp" type="text" inputmode="decimal" placeholder="192.168.1.50:5678" style="flex:1;min-width:0;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:#fff;font:inherit;font-size:13px;outline:none;" />
-        <button type="button" class="upd-btn upd-btn-primary" id="lanManualConnectBtn" style="padding:10px 14px;">Ок</button>
-      </div>
-      <div style="margin-top:6px;font-size:11px;opacity:.6;line-height:1.4;">Якщо автовиявлення заблоковане фаєрволом, введіть IP пристрою вручну.</div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <button type="button" class="upd-btn upd-btn-primary" id="lanManualConnectBtn" style="padding:10px 14px;">⬇ Завантажити і застосувати</button>
+      <span id="lanManualHint" style="font-size:11px;opacity:.65;line-height:1.4;">Застосує зміни з GitHub на цьому сервері.</span>
     </div>
+    <input id="lanManualIp" type="hidden" value="" />
   </div>
 </div>
 <script id="retro-update">
@@ -15510,7 +15507,7 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
   var api = window.svitloUpdate;
   var lanBtnEarly = document.getElementById('lanBtn');
   if (!api) {
-    // LAN-підключення: пошук пристроїв у локальній мережі та підключення до піра.
+    // Пошук нових комітів/оновлень з GitHub (замість LAN-пошуку пристроїв).
     function elById(id) { return document.getElementById(id); }
     function fbToast(t) { try { if (window.showToast) window.showToast(t); } catch (e) {} }
     function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
@@ -15519,13 +15516,12 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
     var lanStatus = elById('lanStatus');
     var lanDeviceList = elById('lanDeviceList');
     var lanRescanBtn = elById('lanRescanBtn');
-    var lanManualIp = elById('lanManualIp');
     var lanManualConnectBtn = elById('lanManualConnectBtn');
     var lanModalClose = elById('lanModalClose');
-    var lanScanning = false;
-    var lanPairTimer = null;
-    var lanPairCode = null;
-    var lanPairPeer = null;
+    var gitChecking = false;
+    var gitApplying = false;
+    var gitPollTimer = null;
+    var lastGitPlan = null;
 
     function setLanStatus(text, tone) {
       if (!lanStatus) return;
@@ -15537,157 +15533,136 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
     function openLanModal() {
       if (!lanModal) return;
       lanModal.hidden = false;
-      refreshLanStatus();
-      scanLanDevices();
+      checkGitUpdates();
     }
     function closeLanModal() {
-      if (lanPairTimer) { clearTimeout(lanPairTimer); lanPairTimer = null; }
-      lanPairCode = null; lanPairPeer = null;
+      if (gitPollTimer) { clearTimeout(gitPollTimer); gitPollTimer = null; }
+      gitApplying = false;
       if (lanModal) lanModal.hidden = true;
     }
 
-    async function refreshLanStatus() {
-      try {
-        var r = await fetch('/api/lan-update/status', {cache:'no-store'});
-        var d = await r.json();
-        if (d && d.ok && d.peerUrl) {
-          var name = d.peerName || d.peerUrl;
-          var online = d.peerOnline ? 'онлайн' : 'офлайн';
-          setLanStatus('Підключено до: ' + name + ' (' + online + ')', d.peerOnline ? 'ok' : '');
-        } else {
-          setLanStatus('Пристрій не підключено. Виконайте пошук або введіть IP.', '');
-        }
-      } catch (e) {
-        setLanStatus('Не вдалося отримати стан LAN.', 'err');
-      }
-    }
-
-    function renderLanDevices(devices) {
+    function renderGitPlan(plan) {
       if (!lanDeviceList) return;
-      if (!devices || !devices.length) {
-        lanDeviceList.innerHTML = '<div style="padding:10px 8px;font-size:12px;opacity:.72;line-height:1.5;">Пристрої не знайдено. Переконайтеся, що інший ПК у тій самій мережі та застосунок запущено, або введіть IP вручну.</div>';
+      if (!plan || plan.ok === false) {
+        lanDeviceList.innerHTML = '<div style="padding:8px 2px;font-size:12px;color:#fecaca;">Помилка: ' + esc((plan && (plan.error || plan.detail)) || 'невідома помилка') + '</div>';
         return;
       }
-      lanDeviceList.innerHTML = devices.map(function(dev){
-        var name = esc(dev.hostname || dev.ip || 'Пристрій');
-        var ip = esc(dev.ip || '');
-        var port = esc(String(dev.port || 5678));
-        var url = esc(dev.url || ('http://' + (dev.ip||'') + ':' + (dev.port||5678)));
-        var ver = dev.version ? (' · v' + esc(String(dev.version))) : '';
-        return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.07);">' +
-          '<div style="min-width:0;">' +
-            '<div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+name+'</div>' +
-            '<div style="font-size:11px;opacity:.68;margin-top:2px;">'+ip+':'+port+ver+'</div>' +
-          '</div>' +
-          '<button type="button" class="upd-btn upd-btn-primary lan-connect-btn" data-url="'+url+'" data-name="'+name+'" style="padding:8px 10px;font-size:11px;flex:none;">Підключитися</button>' +
-        '</div>';
-      }).join('');
-      Array.prototype.forEach.call(lanDeviceList.querySelectorAll('.lan-connect-btn'), function(btn){
-        btn.addEventListener('click', function(){
-          var url = btn.getAttribute('data-url') || '';
-          var name = btn.getAttribute('data-name') || url;
-          connectLanPeer(url, name);
+      var changed = plan.changed || [];
+      var added = plan.added || [];
+      var removed = plan.removed || [];
+      var total = Number(plan.totalFiles || (changed.length + added.length + removed.length));
+      var lines = [];
+      lines.push('<div style="font-size:12px;line-height:1.6;margin-bottom:8px;">' +
+        '<div><b>Репозиторій:</b> ' + esc(plan.repo || '') + ' / ' + esc(plan.branch || '') + '</div>' +
+        '<div><b>Локальна версія:</b> ' + esc(plan.localVersion || '—') + ' &nbsp; <b>Віддалена:</b> ' + esc(plan.remoteVersion || '—') + '</div>' +
+        '<div><b>Віддалений коміт:</b> ' + esc(plan.remoteShort || (plan.remoteSha || '').slice(0,7) || '—') + '</div>' +
+      '</div>');
+      if (plan.upToDate || total === 0) {
+        lines.push('<div style="padding:10px 8px;font-size:13px;color:#b7f7d8;">Нових комітів/змін не знайдено. Встановлена актуальна версія.</div>');
+        lanDeviceList.innerHTML = lines.join('');
+        return;
+      }
+      lines.push('<div style="padding:8px 0;font-size:12px;"><b>Знайдено змін:</b> ' + total + ' (змінено: ' + changed.length + ', додано: ' + added.length + ', видалено: ' + removed.length + ')</div>');
+      function section(title, arr, mapFn) {
+        if (!arr || !arr.length) return;
+        lines.push('<div style="margin-top:8px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.72;">' + esc(title) + ' (' + arr.length + ')</div>');
+        arr.slice(0, 60).forEach(function(item){
+          lines.push('<div style="font-size:12px;line-height:1.5;padding:2px 0;word-break:break-word;color:#7ddcff;">· ' + esc(mapFn(item)) + '</div>');
         });
-      });
+        if (arr.length > 60) lines.push('<div style="font-size:12px;opacity:.7;">… і ще ' + (arr.length - 60) + '</div>');
+      }
+      section('Змінені файли', changed, function(x){ return x.path || String(x); });
+      section('Нові файли', added, function(x){ return x.path || String(x); });
+      section('Видалені файли', removed, function(x){ return String(x); });
+      lanDeviceList.innerHTML = lines.join('');
     }
 
-    async function scanLanDevices() {
-      if (lanScanning) return;
-      lanScanning = true;
-      if (lanRescanBtn) { lanRescanBtn.disabled = true; lanRescanBtn.textContent = 'Пошук…'; }
-      setLanStatus('Пошук пристроїв у локальній мережі…', '');
-      if (lanDeviceList) lanDeviceList.innerHTML = '<div style="padding:10px 8px;font-size:12px;opacity:.72;">Пошук пристроїв…</div>';
+    async function checkGitUpdates() {
+      if (gitChecking) return;
+      gitChecking = true;
+      if (lanRescanBtn) { lanRescanBtn.disabled = true; lanRescanBtn.textContent = 'Перевірка…'; }
+      setLanStatus('Перевіряю нові коміти на GitHub…', '');
+      if (lanDeviceList) lanDeviceList.innerHTML = '<div style="padding:10px 8px;font-size:12px;opacity:.72;">Перевірка GitHub…</div>';
       try {
-        var r = await fetch('/api/lan-update/discover', {method:'POST', cache:'no-store'});
+        var r = await fetch('/api/git-update/check', {method:'POST', cache:'no-store'});
         var d = await r.json();
-        var devices = (d && d.devices) ? d.devices : [];
-        renderLanDevices(devices);
-        if (devices.length) setLanStatus('Знайдено: ' + devices.length + '. Оберіть пристрій для підключення.', '');
-        else setLanStatus('Пристрої не знайдено. Можна ввести IP вручну.', '');
+        lastGitPlan = d;
+        renderGitPlan(d);
+        if (d && d.ok && !d.upToDate && (d.totalFiles || 0) > 0) {
+          setLanStatus('Є оновлення з GitHub: ' + d.totalFiles + ' файл(ів). Можна застосувати.', 'ok');
+          if (lanManualConnectBtn) { lanManualConnectBtn.disabled = false; lanManualConnectBtn.style.display = ''; lanManualConnectBtn.textContent = '⬇ Завантажити і застосувати'; lanManualConnectBtn.onclick = null; }
+        } else if (d && d.ok) {
+          setLanStatus('Оновлень немає. Актуальний коміт: ' + (d.remoteShort || ''), 'ok');
+          if (lanManualConnectBtn) { lanManualConnectBtn.disabled = true; lanManualConnectBtn.style.display = ''; lanManualConnectBtn.textContent = '⬇ Завантажити і застосувати'; lanManualConnectBtn.onclick = null; }
+        } else {
+          setLanStatus('Не вдалося перевірити GitHub: ' + ((d && (d.error || d.detail)) || 'помилка'), 'err');
+          if (lanManualConnectBtn) { lanManualConnectBtn.disabled = true; lanManualConnectBtn.style.display = ''; }
+        }
       } catch (e) {
-        if (lanDeviceList) lanDeviceList.innerHTML = '<div style="padding:10px 8px;font-size:12px;color:#fecaca;">Помилка пошуку: '+esc(String(e && e.message || e))+'</div>';
-        setLanStatus('Помилка пошуку пристроїв.', 'err');
+        if (lanDeviceList) lanDeviceList.innerHTML = '<div style="padding:10px 8px;font-size:12px;color:#fecaca;">Помилка: '+esc(String(e && e.message || e))+'</div>';
+        setLanStatus('Помилка перевірки GitHub.', 'err');
+        if (lanManualConnectBtn) { lanManualConnectBtn.disabled = true; lanManualConnectBtn.style.display = ''; }
       } finally {
-        lanScanning = false;
-        if (lanRescanBtn) { lanRescanBtn.disabled = false; lanRescanBtn.textContent = 'Сканувати ще раз'; }
+        gitChecking = false;
+        if (lanRescanBtn) { lanRescanBtn.disabled = false; lanRescanBtn.textContent = 'Перевірити ще раз'; }
       }
     }
 
-    function normalizePeerUrl(raw) {
-      var v = String(raw || '').trim();
-      if (!v) return '';
-      if (!/^https?:\/\//i.test(v)) v = 'http://' + v;
-      v = v.replace(/\/+$/, '');
-      return v;
-    }
-
-    async function connectLanPeer(peerUrl, peerName) {
-      peerUrl = normalizePeerUrl(peerUrl);
-      if (!peerUrl) { setLanStatus('Вкажіть IP-адресу пристрою.', 'err'); return; }
-      if (lanPairTimer) { clearTimeout(lanPairTimer); lanPairTimer = null; }
-      setLanStatus('Підключення до ' + (peerName || peerUrl) + '…', '');
+    async function pollGitApply(jobId) {
       try {
-        // Спочатку перевіримо доступність
-        try {
-          await fetch('/api/lan-update/ping', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({peer_url: peerUrl})});
-        } catch (e) { /* ping необовʼязковий; продовжимо pair */ }
-
-        var r = await fetch('/api/lan-update/pair', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({peer_url: peerUrl})});
-        var d = await r.json().catch(function(){ return {}; });
-        if (!r.ok || d.ok === false) throw new Error(d.detail || d.error || ('HTTP ' + r.status));
-        lanPairCode = d.code;
-        lanPairPeer = peerUrl;
-        setLanStatus('Запит надіслано до ' + (peerName || peerUrl) + '. Підтвердіть підключення на іншому пристрої…', '');
-        pollLanPair();
-      } catch (e) {
-        // Фолбек: просто зберегти peer URL напряму (корисно коли pair endpoint недоступний)
-        try {
-          var r2 = await fetch('/api/lan-update/check', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({peer_url: peerUrl})});
-          if (r2.ok) {
-            setLanStatus('Підключено до ' + (peerName || peerUrl) + '.', 'ok');
-            fbToast('LAN: пір збережено');
-            return;
-          }
-        } catch (e2) {}
-        setLanStatus('Не вдалося підключитися: ' + String(e && e.message || e), 'err');
-      }
-    }
-
-    async function pollLanPair() {
-      if (!lanPairCode || !lanPairPeer) return;
-      try {
-        var r = await fetch('/api/lan-update/pair-check', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({peer_url: lanPairPeer, code: lanPairCode})});
-        var d = await r.json().catch(function(){ return {}; });
-        if (d && d.status === 'connected') {
-          lanPairCode = null;
-          var name = d.peerHostname || d.peerUrl || lanPairPeer;
-          setLanStatus('Підключено до ' + name + '.', 'ok');
-          fbToast('LAN: підключено до ' + name);
-          lanPairPeer = null;
-          refreshLanStatus();
+        var r = await fetch('/api/git-update/progress/' + encodeURIComponent(jobId), {cache:'no-store'});
+        var d = await r.json();
+        var st = d && (d.state || d.status) || 'running';
+        var msg = (d && (d.message || d.step)) || st;
+        if (d && d.total) msg += ' (' + (d.done || 0) + '/' + d.total + ')';
+        setLanStatus('Застосування оновлення: ' + msg, '');
+        if (st === 'done' || st === 'success' || d.done === true) {
+          setLanStatus('Оновлення застосовано. Перезавантажте застосунок/сервер.', 'ok');
+          if (lanManualConnectBtn) { lanManualConnectBtn.disabled = false; lanManualConnectBtn.textContent = 'Перезавантажити сторінку'; lanManualConnectBtn.onclick = function(){ location.reload(); }; }
+          gitApplying = false;
           return;
         }
-        if (d && (d.status === 'rejected' || d.status === 'expired')) {
-          setLanStatus('Підключення ' + (d.status === 'rejected' ? 'відхилено' : 'прострочено') + '.', 'err');
-          lanPairCode = null; lanPairPeer = null;
+        if (st === 'error' || st === 'failed') {
+          setLanStatus('Помилка застосування: ' + ((d && (d.error || d.message)) || 'невідомо'), 'err');
+          if (lanManualConnectBtn) { lanManualConnectBtn.disabled = false; lanManualConnectBtn.textContent = '⬇ Завантажити і застосувати'; lanManualConnectBtn.onclick = null; }
+          gitApplying = false;
           return;
         }
+      } catch (e) { }
+      gitPollTimer = setTimeout(function(){ pollGitApply(jobId); }, 1200);
+    }
+
+    async function applyGitUpdates() {
+      if (gitApplying) return;
+      if (!lastGitPlan || !lastGitPlan.ok || lastGitPlan.upToDate) { setLanStatus('Спочатку перевірте оновлення.', 'err'); return; }
+      gitApplying = true;
+      if (lanManualConnectBtn) { lanManualConnectBtn.disabled = true; lanManualConnectBtn.textContent = 'Застосування…'; lanManualConnectBtn.onclick = null; }
+      setLanStatus('Запускаю застосування оновлення з GitHub…', '');
+      try {
+        var r = await fetch('/api/git-update/apply', {method:'POST', cache:'no-store'});
+        var d = await r.json();
+        if (!d || d.ok === false) {
+          setLanStatus('Не вдалося застосувати: ' + ((d && (d.error || d.detail)) || 'помилка'), 'err');
+          if (lanManualConnectBtn) { lanManualConnectBtn.disabled = false; lanManualConnectBtn.textContent = '⬇ Завантажити і застосувати'; }
+          gitApplying = false;
+          return;
+        }
+        if (d.upToDate) { setLanStatus('Оновлень немає.', 'ok'); gitApplying = false; return; }
+        var jobId = d.jobId;
+        if (!jobId) { setLanStatus('Оновлення запущено.', 'ok'); gitApplying = false; return; }
+        pollGitApply(jobId);
       } catch (e) {
-        // тиха помилка — повторимо
+        setLanStatus('Помилка запуску оновлення: ' + String(e && e.message || e), 'err');
+        if (lanManualConnectBtn) { lanManualConnectBtn.disabled = false; lanManualConnectBtn.textContent = '⬇ Завантажити і застосувати'; }
+        gitApplying = false;
       }
-      lanPairTimer = setTimeout(pollLanPair, 2000);
     }
 
     // Wiring
     if (lanBtnEarly) lanBtnEarly.addEventListener('click', openLanModal);
     if (lanModalClose) lanModalClose.addEventListener('click', closeLanModal);
-    if (lanRescanBtn) lanRescanBtn.addEventListener('click', scanLanDevices);
-    if (lanManualConnectBtn) lanManualConnectBtn.addEventListener('click', function(){
-      connectLanPeer(lanManualIp ? lanManualIp.value : '', (lanManualIp ? lanManualIp.value : ''));
-    });
-    if (lanManualIp) lanManualIp.addEventListener('keydown', function(e){
-      if (e.key === 'Enter') { e.preventDefault(); connectLanPeer(lanManualIp.value, lanManualIp.value); }
-    });
+    if (lanRescanBtn) lanRescanBtn.addEventListener('click', checkGitUpdates);
+    if (lanManualConnectBtn) lanManualConnectBtn.addEventListener('click', applyGitUpdates);
     if (lanModal) lanModal.addEventListener('click', function(e){ if (e.target === lanModal) closeLanModal(); });
     document.addEventListener('keydown', function(e){
       if (e.key === 'Escape' && lanModal && !lanModal.hidden) closeLanModal();
