@@ -770,6 +770,40 @@ async def refresh_telegram(day: str = "today") -> dict[str, Any]:
                     touched = True
         except Exception:
             log.warning("LOE Lviv override failed", exc_info=True)
+
+    # Vinnytsia (GH3 OE_OUTAGE_DATA) direct parser from svitlo-watcher logic
+    if "vinnytska-oblast" in idx and want:
+        try:
+            from .vinnytsia_gpv import fetch_vinnytsia_schedule
+            tomorrow_want = (datetime.fromisoformat(want) + timedelta(days=1)).date().isoformat()
+            voe = await asyncio.to_thread(fetch_vinnytsia_schedule, want, tomorrow_want)
+            voe_q = (voe or {}).get("queues") or {}
+            if voe_q:
+                slug = "vinnytska-oblast"
+                before = regions[idx[slug]]
+                merged = dict(before)
+                day_key = "tomorrow" if day == "tomorrow" else "today"
+                by_q = {q.get("queue"): dict(q) for q in (before.get("queues") or []) if isinstance(q, dict) and q.get("queue")}
+                for qn, qdays in voe_q.items():
+                    slots = qdays.get(day_key) or []
+                    qq = by_q.get(qn, {"queue": qn})
+                    qq = dict(qq)
+                    qq["queue"] = qn
+                    qq["slots"] = slots
+                    by_q[qn] = qq
+                merged["queues"] = list(by_q.values())
+                merged["date"] = want
+                merged["published"] = True
+                if _schedule_content_key(merged) != _schedule_content_key(before) or _schedule_time_key(merged) != _schedule_time_key(before):
+                    if slug not in updated:
+                        updated.append(slug)
+                    touched = True
+                    regions[idx[slug]] = merged
+                else:
+                    regions[idx[slug]] = merged
+                    touched = True
+        except Exception:
+            log.warning("Vinnytsia GH3 override failed", exc_info=True)
     payload = dict(base)
     payload["regions"] = regions
     if touched:
