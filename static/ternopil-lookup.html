@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тернопіль — пошук черги за адресою</title>
+  <style>
+    :root { --bg:#0f1115; --card:#171a21; --muted:#9aa4b2; --text:#eef2f7; --accent:#ffd166; --ok:#7ddc8b; --bad:#ff8a8a; --line:#2a2f3a; }
+    *{box-sizing:border-box} body{margin:0;font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+    .wrap{max-width:760px;margin:0 auto;padding:24px 16px 40px}
+    h1{font-size:24px;margin:0 0 8px} p{color:var(--muted);margin:0 0 16px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+    label{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px}
+    input{width:100%;padding:12px 12px;border-radius:10px;border:1px solid #3a4150;background:#0f131a;color:var(--text);font-size:16px}
+    button{margin-top:14px;padding:12px 16px;border-radius:10px;border:0;background:var(--accent);color:#1a1a1a;font-weight:700;font-size:15px;cursor:pointer}
+    button:disabled{opacity:.6;cursor:wait}
+    .row{display:grid;grid-template-columns:1fr 1fr 140px;gap:10px}
+    @media (max-width:700px){.row{grid-template-columns:1fr}}
+    .muted{color:var(--muted)} .ok{color:var(--ok)} .bad{color:var(--bad)}
+    .result h2{margin:0 0 10px;font-size:18px}
+    .kv{display:grid;grid-template-columns:180px 1fr;gap:6px 12px}
+    @media (max-width:560px){.kv{grid-template-columns:1fr}}
+    .k{color:var(--muted)} .v{font-weight:600}
+    .pill{display:inline-block;padding:4px 10px;border-radius:999px;background:#2a2412;color:var(--accent);font-weight:700}
+    ul{margin:8px 0 0 18px;padding:0} li{margin:4px 0}
+    .small{font-size:13px;color:var(--muted);margin-top:12px}
+    a{color:#8ecbff}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Тернопільська область: черга за адресою</h1>
+    <p>Пошук черги/підчерги (ГПВ) та графіка відключень за адресою. Джерело: <a href="https://poweron.toe.com.ua/" target="_blank" rel="noopener">АТ «Тернопільобленерго»</a> (відкритий API, безкоштовно).</p>
+
+    <div class="card">
+      <div class="row">
+        <div>
+          <label for="settlement">Населений пункт</label>
+          <input id="settlement" placeholder="Напр. Тернопіль" value="Тернопіль">
+        </div>
+        <div>
+          <label for="street">Вулиця</label>
+          <input id="street" placeholder="Напр. Микулинецька">
+        </div>
+        <div>
+          <label for="house">Будинок</label>
+          <input id="house" placeholder="Напр. 1">
+        </div>
+      </div>
+      <button id="btn" type="button">Знайти графік</button>
+      <div id="status" class="small"></div>
+    </div>
+
+    <div id="out" class="card result" style="display:none"></div>
+  </div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const statusEl = $('status');
+const out = $('out');
+const btn = $('btn');
+
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function fmtStatus(st){
+  if(st === 'off') return '<span class="bad">відключення</span>';
+  if(st === 'maybe') return '<span style="color:#ffd166">можливе відключення</span>';
+  if(st === 'light') return '<span class="ok">світло є</span>';
+  return esc(st);
+}
+
+function renderSchedule(schedule){
+  if(!Array.isArray(schedule) || schedule.length === 0){
+    return '<p class="muted">Активний графік зараз не опубліковано в API.</p>';
+  }
+  return schedule.map(rec => {
+    const date = rec.dateGraph || rec.date || 'дата невідома';
+    const ranges = Array.isArray(rec.ranges) ? rec.ranges : [];
+    const off = ranges.filter(r => r.status !== 'light');
+    let html = `<div style="margin-top:10px"><div><strong>Дата графіка:</strong> ${esc(date)}</div>`;
+    if(!ranges.length){
+      html += '<div class="muted" style="margin-top:6px">Немає погодинних даних у відповіді.</div>';
+    } else if(!off.length){
+      html += '<div class="ok" style="margin-top:6px">Відключень за графіком не вказано (світло є).</div>';
+    } else {
+      html += '<ul>' + off.map(r => `<li>${esc(r.from)}–${esc(r.to)}: ${fmtStatus(r.status)}</li>`).join('') + '</ul>';
+    }
+    html += '</div>';
+    return html;
+  }).join('');
+}
+
+async function lookup(){
+  const settlement = $('settlement').value.trim();
+  const street = $('street').value.trim();
+  const house = $('house').value.trim();
+  if(!settlement || !street || !house){
+    statusEl.textContent = 'Заповніть населений пункт, вулицю і будинок.';
+    statusEl.className = 'small bad';
+    return;
+  }
+  btn.disabled = true;
+  statusEl.textContent = 'Шукаю адресу в API Тернопільобленерго...';
+  statusEl.className = 'small muted';
+  out.style.display = 'none';
+  try{
+    const url = `/api/ternopil/lookup?settlement=${encodeURIComponent(settlement)}&street=${encodeURIComponent(street)}&house=${encodeURIComponent(house)}`;
+    const res = await fetch(url, {headers:{'Accept':'application/json'}});
+    const data = await res.json().catch(() => ({}));
+    if(!res.ok){
+      throw new Error(data.detail || `HTTP ${res.status}`);
+    }
+    const q = data.group || 'не визначено';
+    out.innerHTML = `
+      <h2>Результат</h2>
+      <div class="kv">
+        <div class="k">Область</div><div class="v">${esc(data.region || 'Тернопільська область')}</div>
+        <div class="k">Населений пункт</div><div class="v">${esc(data.settlement)}</div>
+        <div class="k">Вулиця</div><div class="v">${esc(data.street)}</div>
+        <div class="k">Будинок</div><div class="v">${esc(data.house)}</div>
+        <div class="k">Черга/підчерга (ГПВ)</div><div class="v"><span class="pill">${esc(q)}</span></div>
+      </div>
+      <div style="margin-top:14px"><strong>Графік</strong>${renderSchedule(data.schedule)}</div>
+      ${data.scheduleNote ? `<div class="small muted" style="margin-top:8px">${esc(data.scheduleNote)}</div>` : ''}
+      <div class="small">Джерело: <a href="${esc(data.source || 'https://poweron.toe.com.ua/')}" target="_blank" rel="noopener">poweron.toe.com.ua</a></div>
+    `;
+    out.style.display = 'block';
+    statusEl.textContent = 'Готово.';
+    statusEl.className = 'small ok';
+  }catch(err){
+    statusEl.textContent = 'Помилка: ' + (err && err.message ? err.message : err);
+    statusEl.className = 'small bad';
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+btn.addEventListener('click', lookup);
+for(const id of ['settlement','street','house']){
+  $(id).addEventListener('keydown', (e)=>{ if(e.key === 'Enter') lookup(); });
+}
+</script>
+</body>
+</html>

@@ -31,7 +31,7 @@ from fastapi.staticfiles import StaticFiles
 
 import bezsvitla_api as api
 
-from . import events, firebase_sync, gitupdate, lansync, readstate, services
+from . import events, firebase_sync, gitupdate, lansync, readstate, services, ternopil_toe
 from .config import (
     CEK_STALE_SECONDS,
     CORE_REFRESH_MINUTES,
@@ -233,6 +233,12 @@ def manifest() -> FileResponse:
 def icon() -> FileResponse:
     return FileResponse(_static("icon.svg"), media_type="image/svg+xml",
                         headers=NO_CACHE)
+
+
+@app.get("/ternopil-lookup", include_in_schema=False)
+@app.get("/ternopil-lookup.html", include_in_schema=False)
+def ternopil_lookup_page() -> FileResponse:
+    return FileResponse(_static("ternopil-lookup.html"), media_type="text/html", headers=NO_CACHE)
 
 
 @app.get("/Grand-Theft-Auto-VI-Logo-PNG-Cutout.png", include_in_schema=False)
@@ -592,6 +598,44 @@ def api_stats(days: int = Query(7, ge=1, le=90)) -> dict[str, Any]:
 def forecast_queues(slug: str = Query(...)) -> dict[str, Any]:
     """Черги області, для яких уже накопичена історія."""
     return {"slug": slug, "queues": services.outage_queues(slug)}
+
+
+# --------------------------------------------------------------------------
+# Тернопільобленерго: пошук черги/графіка за адресою (відкритий API TOE)
+# --------------------------------------------------------------------------
+@app.get("/api/ternopil/lookup")
+def ternopil_lookup(
+    settlement: str = Query(..., min_length=2, description="Населений пункт"),
+    street: str = Query(..., min_length=2, description="Вулиця"),
+    house: str = Query(..., min_length=1, description="Будинок"),
+    include_schedule: bool = Query(True, description="Підтягувати графік"),
+) -> dict[str, Any]:
+    """Пошук черги/підчерги та графіка відключень за адресою (Тернопільська обл.)."""
+    try:
+        return ternopil_toe.lookup_address(settlement, street, house, include_schedule=include_schedule)
+    except ternopil_toe.ToeApiError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+    except Exception as e:  # noqa: BLE001
+        log.warning("ternopil lookup failed: %s", e, exc_info=True)
+        raise HTTPException(status_code=502, detail="Сервіс Тернопільобленерго тимчасово недоступний.") from e
+
+
+@app.get("/api/ternopil/schedule")
+def ternopil_schedule(group: str = Query(..., min_length=1, description="Черга/підчерга, напр. 1.2")) -> dict[str, Any]:
+    """Графік відключень для черги/підчерги (Тернопільська обл.)."""
+    try:
+        members = ternopil_toe.get_schedule_for_group(group.strip())
+        return {
+            "ok": True,
+            "group": group.strip(),
+            "schedule": [ternopil_toe._simplify_schedule_record(r, group.strip()) for r in members[-2:]],
+            "source": ternopil_toe.SITE_URL,
+        }
+    except ternopil_toe.ToeApiError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+    except Exception as e:  # noqa: BLE001
+        log.warning("ternopil schedule failed: %s", e, exc_info=True)
+        raise HTTPException(status_code=502, detail="Сервіс Тернопільобленерго тимчасово недоступний.") from e
 
 
 # --------------------------------------------------------------------------
