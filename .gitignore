@@ -38,6 +38,9 @@ server.log
 .server.pid
 svitlo.local.env
 
+# Локальний Node runtime для svitlo-watcher (не комітимо)
+svitlo-watcher/node/
+
 # Windows bundled runtime / build artifacts
 windows/resources/python/
 windows/node_modules/
