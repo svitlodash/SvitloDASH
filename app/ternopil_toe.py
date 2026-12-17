@@ -7,6 +7,7 @@ from __future__ import annotations
 import base64
 import json
 import re
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -17,6 +18,30 @@ BASE_URL = "https://api-poweron.toe.com.ua/api"
 SITE_URL = "https://poweron.toe.com.ua/"
 USER_AGENT = "SvitloDash/1.0 (+https://poweron.toe.com.ua/)"
 TIMEOUT = 20
+
+# Простий in-memory TTL-кеш, щоб не бити по TOE API на кожен запит.
+_CACHE: dict[str, tuple[float, Any]] = {}
+_CACHE_TTL = 10 * 60  # 10 хв
+_CACHE_MAX = 256
+
+
+def _cache_get(key: str) -> Any | None:
+    item = _CACHE.get(key)
+    if not item:
+        return None
+    ts, value = item
+    if time.time() - ts > _CACHE_TTL:
+        _CACHE.pop(key, None)
+        return None
+    return value
+
+
+def _cache_set(key: str, value: Any) -> None:
+    if len(_CACHE) >= _CACHE_MAX:
+        # прибираємо найстаріші
+        for k in sorted(_CACHE.keys(), key=lambda x: _CACHE[x][0])[:64]:
+            _CACHE.pop(k, None)
+    _CACHE[key] = (time.time(), value)
 
 
 class ToeApiError(RuntimeError):
@@ -95,28 +120,42 @@ def _best_matches(query: str, items: list[dict[str, Any]], name_key: str, limit:
 
 
 def get_cities() -> list[dict[str, Any]]:
+    cached = _cache_get("cities")
+    if isinstance(cached, list):
+        return cached
     data = _http_get_json("/pw_cities", {"pagination": "false"})
     members = data.get("hydra:member", data) if isinstance(data, dict) else data
     if not isinstance(members, list):
         raise ToeApiError("Несподіваний формат списку населених пунктів.")
+    _cache_set("cities", members)
     return members
 
 
 def get_streets(city_id: int) -> list[dict[str, Any]]:
+    key = f"streets:{city_id}"
+    cached = _cache_get(key)
+    if isinstance(cached, list):
+        return cached
     data = _http_get_json("/pw_streets", {"pagination": "false", "city.id": city_id})
     members = data.get("hydra:member", data) if isinstance(data, dict) else data
     if not isinstance(members, list):
         raise ToeApiError("Несподіваний формат списку вулиць.")
+    _cache_set(key, members)
     return members
 
 
 def get_buildings(city_id: int, street_id: int) -> list[dict[str, Any]]:
+    key = f"buildings:{city_id}:{street_id}"
+    cached = _cache_get(key)
+    if isinstance(cached, list):
+        return cached
     data = _http_get_json("/pw-accounts/building-names", {"cityId": city_id, "streetId": street_id})
     if not isinstance(data, dict):
         raise ToeApiError("Несподіваний формат списку будинків.")
     buildings = data.get("buildingNames", [])
     if not isinstance(buildings, list):
         raise ToeApiError("Несподіваний формат buildingNames.")
+    _cache_set(key, buildings)
     return buildings
 
 
