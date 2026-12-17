@@ -8851,9 +8851,12 @@ function setRowLabelUpdated(slug){
       unit.textContent = 'оновлено';
     }
     const badge = row.querySelector('.rs-upd');
-    if(badge && badge.textContent.trim().toLowerCase() === 'новий'){
-      badge.textContent = 'оновлено';
-      badge.classList.remove('rs-upd-new');
+    if(badge){
+      const txt = badge.textContent.trim().toLowerCase();
+      if(txt === 'нова' || txt === 'новий' || txt === 'новая' || txt === 'new'){
+        badge.textContent = 'оновлено';
+        badge.classList.remove('rs-upd-new');
+      }
     }
   });
 }
