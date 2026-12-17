@@ -631,26 +631,32 @@ def ternopil_lookup(
 
 
 @app.get("/api/ternopil/schedule")
-def ternopil_schedule(group: str = Query(..., min_length=1, description="Черга/підчерга, напр. 1.2")) -> dict[str, Any]:
-    """Графік відключень для черги/підчерги (Тернопільська обл.)."""
+async def ternopil_schedule(group: str = Query(..., min_length=1, description="Черга/підчерга, напр. 1.2")) -> dict[str, Any]:
+    """Графік для Тернопільської області (джерело: OE_OUTAGE_DATA GitHub JSON)."""
+    import subprocess, json as _json
+    script = ROOT / "svitlo-watcher" / "fetch.mjs"
+    if not script.is_file():
+        return JSONResponse(status_code=404, content={"ok": False, "error": "svitlo-watcher/fetch.mjs not found"})
+    def _run():
+        return subprocess.run(["node", str(script), "--region", "ternopilRegionGroups"], cwd=str(ROOT), capture_output=True, text=True, timeout=120)
+    r = await asyncio.to_thread(_run)
+    if r.returncode != 0:
+        return JSONResponse(status_code=502, content={"ok": False, "error": (r.stderr or r.stdout or "").strip()})
     try:
-        members = ternopil_toe.get_schedule_for_group(group.strip())
-        return {
-            "ok": True,
-            "group": group.strip(),
-            "schedule": [ternopil_toe._simplify_schedule_record(r, group.strip()) for r in members[-2:]],
-            "source": ternopil_toe.SITE_URL,
-        }
-    except ternopil_toe.ToeApiError as e:
-        raise HTTPException(status_code=400, detail=str(e)) from e
-    except Exception as e:  # noqa: BLE001
-        log.warning("ternopil schedule failed: %s", e, exc_info=True)
-        raise HTTPException(status_code=502, detail="Сервіс Тернопільобленерго тимчасово недоступний.") from e
-
-
-# --------------------------------------------------------------------------
-# Підписки на «мою чергу» — нагадування про відключення
-# --------------------------------------------------------------------------
+        data = _json.loads(r.stdout)
+    except Exception as e:
+        return JSONResponse(status_code=502, content={"ok": False, "error": f"Invalid JSON: {e}"})
+    groups = data.get("groups") or []
+    g = str(group).strip()
+    match = next((x for x in groups if str(x.get("n")) == g), None)
+    return {
+        "ok": True,
+        "group": g,
+        "days": data.get("days"),
+        "source": data.get("url") or "https://raw.githubusercontent.com/yaroslav2901/OE_OUTAGE_DATA/main/data/Ternopiloblenerho.json",
+        "schedule": match,
+        "groups": groups,
+    }
 @app.get("/api/subscriptions")
 def get_subscriptions() -> dict[str, Any]:
     """Наявні підписки + довідник областей/черг для форми."""
