@@ -4431,37 +4431,9 @@ function addScheduleLog(day, novelty, data){
 /* Перше відкриття журналу — заповнюємо історію з уже наявних графіків,
    щоб вона не була порожньою до моменту наступної публікації. */
 function seedUpdateLog(){
-  // Користувач явно очистив журнал — не засіваємо знову з тих самих даних.
-  if(localStorage.getItem('bz_update_log_cleared') === '1') return;
-  if(loadUpdateLog().length) return;
-  const entries = [];
-  const collect = (day, data) => {
-    ((data && data.regions) || []).forEach(r=>{
-      if(!r || !r.published || !r.slug) return;
-      let ts = 0;
-      ((r.queues) || []).forEach(q=>{
-        const v = parseSchedSourceTime(q && q.updated);
-        if(v && v > ts) ts = v;
-      });
-      if(!ts) return;
-      const name = logDisplayName(r.slug, REGION_NAME_FALLBACK[r.slug] || r.name || '');
-      entries.push({
-        ts:ts, kind:'updated', day:day, slug:r.slug, single:true,
-        text:(day === 'tomorrow' ? 'Оновлено графік на завтра: ' : 'Оновлено графік на сьогодні: ') + name
-      });
-    });
-  };
-  collect('today', todayData());
-  collect('tomorrow', DATA_TOMORROW);
-  entries.sort((a,b)=>b.ts - a.ts);
-  if(entries.length) saveUpdateLog(entries);
-  updateLogBtnVisibility();
+  // Історія має показувати тільки реальні зміни в реальному часі, не авто-заповнюватися при запуску.
+  return;
 }
-
-/* === Третя картка: «Історія змін по областях» ===
-   Дані — той самий журнал bz_update_log, що його показує модалка
-   showUpdateLog(); тут він завжди на екрані третьою карткою поруч
-   із «на сьогодні» і «на завтра». */
 let _historyPanelCache = '';
 
 function _historyPlural(n){
