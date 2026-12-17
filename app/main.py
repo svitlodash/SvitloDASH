@@ -921,16 +921,48 @@ def git_update_progress(job_id: str) -> dict[str, Any]:
 def git_update_push() -> dict[str, Any]:
     """Завантажити (push) локальні коміти на GitHub origin/main."""
     import subprocess
+    # Визначаємо git-репозиторій: у dev це ROOT; у packaged режимі ROOT = userData/server (не git).
+    candidates = []
+    env_dir = (os.environ.get("SVITLO_GIT_REPO_DIR") or "").strip()
+    if not env_dir:
+        # fallback: read from svitlo.local.env
+        for env_path in (Path(ROOT) / "svitlo.local.env", Path(__file__).resolve().parent.parent / "svitlo.local.env"):
+            try:
+                for line in env_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+                    if line.strip().startswith("SVITLO_GIT_REPO_DIR="):
+                        env_dir = line.split("=", 1)[1].strip().strip('"').strip("'")
+                        break
+            except Exception:
+                pass
+            if env_dir:
+                break
+    if env_dir:
+        candidates.append(Path(env_dir))
+    candidates.append(Path(__file__).resolve().parent.parent)
+    candidates.append(Path(ROOT))
+    repo_dir = None
+    for c in candidates:
+        try:
+            if (c / ".git").exists():
+                repo_dir = c
+                break
+        except Exception:
+            pass
+    if repo_dir is None:
+        return JSONResponse(status_code=400, content={
+            "ok": False,
+            "error": "Не знайдено git-репозиторій. Запустіть сервер із вихідного репозиторію або задайте SVITLO_GIT_REPO_DIR.",
+        })
     try:
         r = subprocess.run(
             ["git", "push", "origin", "main"],
-            cwd=str(ROOT),
+            cwd=str(repo_dir),
             capture_output=True,
             text=True,
             timeout=90,
         )
         out = ((r.stdout or "") + ("\n" + (r.stderr or ""))).strip()
-        return {"ok": r.returncode == 0, "code": r.returncode, "output": out}
+        return {"ok": r.returncode == 0, "code": r.returncode, "output": out, "repoDir": str(repo_dir)}
     except Exception as e:
         return JSONResponse(status_code=500, content={"ok": False, "error": str(e)})
 
