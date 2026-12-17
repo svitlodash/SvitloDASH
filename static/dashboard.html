@@ -4358,22 +4358,24 @@ function logRegionKey(e){
 }
 function visibleLogEntries(log){
   try {
-    /* Одна область+день = один актуальний запис: якщо графік області
-       оновлюється знову, новіший за часом запис поглинає старіші записи
-       тієї самої області цього дня (панель не плодить дублі). Дати
-       записів цим не відсікаємо — старі дні лишаються, якщо це єдиний
-       запис своєї області+дня. */
+    const todayIso = kyivISOOffset(0);
     const bestByKey = new Map();
     for(const e of (log || [])){
       if(!e || typeof e !== 'object') continue;
-      const key = (e.day === 'tomorrow' ? 'tomorrow' : 'today') + '|' + logRegionKey(e);
       const ts = +e.ts || 0;
+      if(ts){
+        const iso = kyivISODate(ts);
+        // показуємо лише сьогоднішні записи (реальний час), вчорашні ховаємо
+        if(iso !== todayIso) continue;
+      }
+      const key = (e.day === 'tomorrow' ? 'tomorrow' : 'today') + '|' + logRegionKey(e);
       const prev = bestByKey.get(key);
       if(!prev || ts > (+prev.ts || 0)) bestByKey.set(key, e);
     }
     return [...bestByKey.values()].sort((a, b) => (+b.ts || 0) - (+a.ts || 0));
   } catch(e){ return log || []; }
 }
+
 function saveUpdateLog(log){
   try { localStorage.setItem(UPDATE_LOG_KEY, JSON.stringify(visibleLogEntries(log || []).slice(0,80))); } catch(e){}
   /* Інлайн-панель історії нижче має перемалюватись при наступному рендері. */
