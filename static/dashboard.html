@@ -7793,6 +7793,9 @@ async function refresh(silent=false){
     // Дані за обома днями. Ручне оновлення — перевірка Telegram-каналів
     // областей, авто — останній знімок із SQLite (свіжість у фоні забезпечує
     // планувальник на сервері).
+    if(!silent){
+      try { localStorage.removeItem(UPDATE_LOG_KEY); _historyPanelCache=''; renderChangeHistory(); } catch(e){}
+    }
     let todayData = null, tomorrowData = null;
     if(silent){
       [todayData, tomorrowData] = await Promise.all([fetchFile(), fetchTomorrowData()]);
