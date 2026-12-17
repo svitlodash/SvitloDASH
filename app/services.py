@@ -819,6 +819,41 @@ async def refresh_telegram(day: str = "today") -> dict[str, Any]:
         except Exception:
             log.warning("GitHub GPV overrides failed", exc_info=True)
 
+    # Kirovohrad (Telegram "Світло Кропивницький") parser from svitlo-watcher logic
+    if "kirovohradska-oblast" in idx and want:
+        try:
+            from .kirovohrad_tg import fetch_kirovohrad_schedule
+            tomorrow_want = (datetime.fromisoformat(want) + timedelta(days=1)).date().isoformat()
+            kr = await asyncio.to_thread(fetch_kirovohrad_schedule, want, tomorrow_want)
+            kr_q = (kr or {}).get("queues") or {}
+            if kr_q:
+                slug = "kirovohradska-oblast"
+                before = regions[idx[slug]]
+                merged = dict(before)
+                day_key = "tomorrow" if day == "tomorrow" else "today"
+                by_q = {q.get("queue"): dict(q) for q in (before.get("queues") or []) if isinstance(q, dict) and q.get("queue")}
+                changed_any = False
+                for qn, qdays in kr_q.items():
+                    slots = qdays.get(day_key)
+                    if slots is None:
+                        continue
+                    qq = dict(by_q.get(qn, {"queue": qn}))
+                    qq["queue"] = qn
+                    qq["slots"] = slots
+                    by_q[qn] = qq
+                    changed_any = True
+                if changed_any:
+                    merged["queues"] = list(by_q.values())
+                    merged["date"] = want
+                    merged["published"] = True
+                    if _schedule_content_key(merged) != _schedule_content_key(before) or _schedule_time_key(merged) != _schedule_time_key(before):
+                        if slug not in updated:
+                            updated.append(slug)
+                    regions[idx[slug]] = merged
+                    touched = True
+        except Exception:
+            log.warning("Kirovohrad Telegram override failed", exc_info=True)
+
     # Mykolaiv (MKOE API) direct parser from svitlo-watcher logic
     if "mykolaivska-oblast" in idx and want:
         try:
