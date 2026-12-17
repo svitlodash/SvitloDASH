@@ -732,6 +732,44 @@ async def refresh_telegram(day: str = "today") -> dict[str, Any]:
         if content_changed:
             updated.append(slug)
 
+
+    # LOE (Львівобленерго) direct parser from svitlo-watcher logic
+    if "lvivska-oblast" in idx and want:
+        try:
+            from .lviv_loe import fetch_loe_schedule
+            tomorrow_want = (datetime.fromisoformat(want) + timedelta(days=1)).date().isoformat()
+            loe = await asyncio.to_thread(fetch_loe_schedule, want, tomorrow_want)
+            loe_q = (loe or {}).get("queues") or {}
+            if loe_q:
+                slug = "lvivska-oblast"
+                before = regions[idx[slug]]
+                merged = dict(before)
+                day_key = "tomorrow" if day == "tomorrow" else "today"
+                by_q = {q.get("queue"): dict(q) for q in (before.get("queues") or []) if isinstance(q, dict) and q.get("queue")}
+                for qn, qdays in loe_q.items():
+                    slots = qdays.get(day_key) or []
+                    qq = by_q.get(qn, {"queue": qn})
+                    qq = dict(qq)
+                    qq["queue"] = qn
+                    qq["slots"] = slots
+                    by_q[qn] = qq
+                merged["queues"] = list(by_q.values())
+                merged["date"] = want
+                merged["published"] = True
+                if _schedule_content_key(merged) != _schedule_content_key(before):
+                    if slug not in updated:
+                        updated.append(slug)
+                    touched = True
+                    regions[idx[slug]] = merged
+                elif _schedule_time_key(merged) != _schedule_time_key(before):
+                    touched = True
+                    regions[idx[slug]] = merged
+                else:
+                    # still apply LOE as source of truth for Lviv when it has data
+                    regions[idx[slug]] = merged
+                    touched = True
+        except Exception:
+            log.warning("LOE Lviv override failed", exc_info=True)
     payload = dict(base)
     payload["regions"] = regions
     if touched:
