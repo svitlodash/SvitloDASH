@@ -5662,11 +5662,12 @@ function buildChartStats(regions, mode){
     const regionDate = today && today.date ? String(today.date) : '';
     const todayFallback = (todaySource && regionDate && regionDate >= kyivTodayISO())
       ? todaySource : null;
-    // Якщо для області прийшло оновлення — час беремо 100% з сайту
-    // (q.updated), а не з локального часу виявлення змін.
+    // Час беремо з джерела (q.updated) — це реальний час оновлення.
+    // Локальний час виявлення (getSchedTime) — лише fallback, бо він може бути
+    // «сьогодні», навіть коли саме оновлення було вчора (хибний підйом угору).
     const todayTime = (todaySource && (todayUpdated || todayNew))
       ? todaySource
-      : (getSchedTime('today', r.slug, todayDate, schedTimes) || todayFallback);
+      : (todayFallback || getSchedTime('today', r.slug, todayDate, schedTimes));
 
     let tomorrowSource = null;
     // Для завтра беремо черги саме завтрашнього регіону (tm), а не сьогоднішні.
@@ -5685,7 +5686,7 @@ function buildChartStats(regions, mode){
     const tomorrowTime = !tm ? null
       : (tomorrowSource && (tomorrowUpdated || tomorrowNew))
       ? tomorrowSource
-      : (getSchedTime('tomorrow', r.slug, tomorrowDate, schedTimes) || tomorrowSource);
+      : (tomorrowSource || getSchedTime('tomorrow', r.slug, tomorrowDate, schedTimes));
     const bh = Math.round(regionBH(r)*10)/10;
     const bhTomorrow = (tm && tm.published && tm.queues && tm.queues.length)
       ? Math.round(regionBH(tm)*10)/10 : 0;
