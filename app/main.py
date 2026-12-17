@@ -194,10 +194,10 @@ if not FONTS_DIR.is_dir():
 if FONTS_DIR.is_dir():
     app.mount("/fonts", StaticFiles(directory=FONTS_DIR), name="fonts")
 
-# Герби областей (static/gerby/*.png, джерело: inside-ua.com/regions/symbols)
-GERBY_DIR = STATIC_DIR / "gerby"
-if GERBY_DIR.is_dir():
-    app.mount("/gerby", StaticFiles(directory=GERBY_DIR), name="gerby")
+# Прапори/герби областей (static/flag/*.png)
+FLAG_DIR = STATIC_DIR / "flag"
+if FLAG_DIR.is_dir():
+    app.mount("/flag", StaticFiles(directory=FLAG_DIR), name="flag")
 
 # React-фронтенд (/app) видалено — використовується лише dashboard.html.
 
