@@ -26,7 +26,18 @@ const serverSrc = isPackaged
 const pythonDir = isPackaged
   ? path.join(resourcesDir, 'python')
   : path.join(__dirname, 'resources', 'python');
-const pythonExe = path.join(pythonDir, process.platform === 'win32' ? 'python.exe' : 'python');
+const bundledPython = path.join(pythonDir, process.platform === 'win32' ? 'python.exe' : 'python');
+function resolvePython() {
+  if (fs.existsSync(bundledPython)) return bundledPython;
+  for (const cmd of process.platform === 'win32' ? ['python', 'python3', 'py'] : ['python3', 'python']) {
+    try {
+      const r = spawnSync(cmd, ['--version'], { windowsHide: true, timeout: 10000 });
+      if (r.status === 0 || (r.stdout && String(r.stdout).trim())) return cmd;
+    } catch {}
+  }
+  return bundledPython; // поверне зрозумілу помилку ENOENT
+}
+const pythonExe = resolvePython();
 
 const userData = app.getPath('userData');
 const userServer = path.join(userData, 'server');
@@ -117,14 +128,25 @@ function runPy(args, onLine) {
 }
 
 async function ensureDeps(setStatus) {
-  logStartup(`ensureDeps: python=${pythonExe} exists=${fs.existsSync(pythonExe)}`);
+  logStartup(`ensureDeps: python=${pythonExe} exists=${fs.existsSync(pythonExe)} resolvedAsCmd=${!path.isAbsolute(pythonExe)}`);
   const test = spawnSync(pythonExe, ['-c', 'import fastapi, uvicorn, apscheduler'], { env: pyEnv(), windowsHide: true, timeout: 60000 });
   if (test.status === 0) { logStartup('ensureDeps: deps OK'); return true; }
   logStartup(`ensureDeps: deps missing (status=${test.status} error=${test.error ? test.error.message : ''})`);
   setStatus('Перший запуск: встановлюю залежності сервера… (потрібен інтернет)');
+  const getPip = path.join(pythonDir, 'get-pip.py');
   if (!fs.existsSync(path.join(vendorDir, 'pip'))) {
-    const code = await runPy([path.join(pythonDir, 'get-pip.py'), '--target', vendorDir, '--no-warn-script-location'], setStatus);
-    if (code !== 0) { logStartup(`get-pip failed code=${code}`); return false; }
+    if (fs.existsSync(getPip)) {
+      const code = await runPy([getPip, '--target', vendorDir, '--no-warn-script-location'], setStatus);
+      if (code !== 0) { logStartup(`get-pip failed code=${code}`); return false; }
+    } else {
+      // Немає bundled get-pip.py — пробуємо системний pip.
+      const pipCheck = spawnSync(pythonExe, ['-m', 'pip', '--version'], { env: pyEnv(), windowsHide: true, timeout: 30000 });
+      logStartup(`system pip check status=${pipCheck.status}`);
+      if (pipCheck.status !== 0) {
+        logStartup('pip unavailable and get-pip.py missing');
+        return false;
+      }
+    }
   }
   setStatus('Встановлюю FastAPI, uvicorn, APScheduler…');
   const code = await runPy(['-m', 'pip', 'install', '-r', path.join(userServer, 'requirements.txt'), '--target', vendorDir, '--no-warn-script-location'], setStatus);

@@ -3410,6 +3410,7 @@ body > header .meta{ position:absolute; right:16px; top:50% !important; transfor
   <button class="icon-btn" id="soundBtn" title="Звук при змінах: увімкнено" aria-label="Звук при змінах: увімкнено"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" style="display:block"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c3.95-.49 7-3.85 7-8.77s-3.05-8.28-7-8.77z"/></svg></button>
   
   <button class="icon-btn" id="lanBtn" title="Підключення по LAN" aria-label="Підключення по LAN"><svg class="icon-lan" viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true" style="display:block"><path d="M6.5 1h3v2h-1v2h3.25c.69 0 1.25.56 1.25 1.25V9h1v4h-4V9h1V7H9v2h1v4H6V9h1V7H4v2h1v4H1V9h1V6.25C2 5.56 2.56 5 3.25 5H6.5V3h-1V1h1zm-4.5 9v2h2v-2H2zm5 0v2h2v-2H7zm5 0v2h2v-2h-2z"/></svg></button>
+  <button class="icon-btn" id="lanUpdateBtn" title="Оновити дані з іншого ПК по LAN" aria-label="Оновити дані з іншого ПК по LAN"><svg class="icon-lan-update" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" style="display:block"><path d="M12 2a1 1 0 0 1 1 1v8.59l2.3-2.3a1 1 0 1 1 1.4 1.42l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.42L11 11.59V3a1 1 0 0 1 1-1z"/><path d="M5 17a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"/><path d="M7 7a5 5 0 0 1 10 0 1 1 0 1 1-2 0 3 3 0 0 0-6 0 1 1 0 0 1-2 0z" opacity=".55"/></svg></button>
   <div class="meta" id="meta"></div>
 </header>
 <!-- Перемикач теми GTA SA прибрано: панель завжди в стилі SA -->
@@ -16210,7 +16211,27 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
   var docStatus = document.getElementById('lanDocStatus');
   var docsAckBtn = document.getElementById('lanDocsAckBtn');
   var DOCS_NOTIFICATION = 'Виявлено зміни в коді на іншому комп\'ютері. Необхідно перевірити та оновити документацію проєкту';
-  var lanBtnTitle = btn.getAttribute('title') || '';
+  var isWindows = /win/i.test((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || '');
+  var isMac = !isWindows && /mac/i.test((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || '');
+  var peerPlatformName = isWindows ? 'Mac' : (isMac ? 'Windows' : 'іншому ПК');
+  var peerDirectionNote = isWindows
+    ? 'Покаже, які файли змінилися на Mac, і дасть завантажити та замінити їх на цьому ПК.'
+    : (isMac
+      ? 'Покаже, які файли змінилися на Windows, і дасть завантажити та замінити їх на цьому Mac.'
+      : 'Покаже, які файли змінилися на іншому ПК, і дасть завантажити та замінити їх тут.');
+  var lanBtnTitle = isWindows
+    ? 'Оновити дані з Mac (LAN): показати зміни та завантажити'
+    : (isMac ? 'Оновити дані з Windows (LAN): показати зміни та завантажити' : (btn.getAttribute('title') || 'Оновити дані з іншого ПК по LAN'));
+  btn.setAttribute('title', lanBtnTitle);
+  btn.setAttribute('aria-label', lanBtnTitle);
+  try {
+    var lanUpdTitle = document.getElementById('lanUpdTitle');
+    if (lanUpdTitle) lanUpdTitle.textContent = isWindows ? 'Оновлення з Mac по LAN' : (isMac ? 'Оновлення з Windows по LAN' : 'Оновлення по локальній мережі');
+    var lanNote = modal.querySelector('.lan-note');
+    if (lanNote) {
+      lanNote.textContent = peerDirectionNote + ' Натисніть «Пошук», щоб знайти інший ПК у мережі, підключіться до нього, потім натисніть «Перевірити оновлення». Завантаження змін — окремою кнопкою. Дані, база й налаштування не чіпаються.';
+    }
+  } catch (e) {}
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
