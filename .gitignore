@@ -27,8 +27,8 @@ iOS/DerivedData/
 # Великі бінарники/дистрибутиви (не комітимо)
 SvitloDash.dmg
 windows.zip
-MAC/dist/
-MAC/build/
+mac/dist/
+mac/build/
 
 # Локальний знімок (дублікат проєкту)
 ShOnY/

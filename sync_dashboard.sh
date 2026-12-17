@@ -3,7 +3,7 @@
 #
 # Джерело істини: static/dashboard.html
 # Копії: cordova www (dashboard.html, index.html з <base href>, app/assets),
-#        static/app/assets, MAC/dist (Resources + Resources/static, app/assets).
+#        static/app/assets, mac/dist (Resources + Resources/static, app/assets).
 # Наприкінці піднімає версію кешу в усіх sw.js, щоб клієнти не тримали стару сторінку.
 #
 #   ./sync_dashboard.sh            # синхронізувати
@@ -15,7 +15,7 @@ cd "$(dirname "$0")"
 SRC="static/dashboard.html"
 CORDOVA_BASE="${CORDOVA_BASE:-http://192.168.31.91:5678/}"
 CORDOVA="cordova-app/SvitloDash/www"
-MAC="MAC/dist/Svitlo 2.3.app/Contents/Resources"
+MAC="mac/dist/Svitlo 2.3.app/Contents/Resources"
 
 [ -f "$SRC" ] || { echo "Немає $SRC" >&2; exit 1; }
 

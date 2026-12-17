@@ -5,7 +5,7 @@
 #   ARCHS=arm64 ./build_app.sh  # швидше, лише для Apple Silicon
 #
 # Джерела (dashboard.html, serve.py, app/) беруться з кореня проєкту,
-# щоб не тримати копії в MAC/.
+# щоб не тримати копії в mac/.
 set -euo pipefail
 
 cd "$(dirname "$0")"
