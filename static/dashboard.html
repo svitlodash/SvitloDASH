@@ -4390,20 +4390,37 @@ function addScheduleLog(day, novelty, data){
   if(!fresh.length && !updated.length) return;
   const nameOf = slug => logDisplayName(slug, ((data && data.regions) || []).find(x=>x.slug===slug)?.name);
   const label = day === 'tomorrow' ? 'на завтра' : 'на сьогодні';
-  const ts = Date.now();
+  // Час запису — реальний час оновлення з джерела (як у seedUpdateLog),
+  // а не момент виявлення. Інакше вчорашнє оновлення, виявлене сьогодні,
+  // підстрибує нагору журналу.
+  const sourceTs = slug => {
+    const r = ((data && data.regions) || []).find(x => x && x.slug === slug);
+    let best = 0;
+    for(const q of ((r && r.queues) || [])){
+      const v = parseSchedSourceTime(q && q.updated);
+      if(v && v > best) best = v;
+    }
+    return best || Date.now();
+  };
   const log = loadUpdateLog();
   // Реальне оновлення скасовує попереднє очищення — журнал знову може засіватись.
   localStorage.removeItem('bz_update_log_cleared');
-  const isRecentDup = slug => {
+  const isRecentDup = (slug, ts) => {
     const name = normalizeDniproName(String(nameOf(slug) || ''), slug).toLowerCase();
     return log.some(e => e && (e.day || 'today') === day
       && (String(e.slug || '') === slug || logRegionKey(e) === name)
       && Math.abs(ts - (+e.ts || 0)) < LOG_DEDUPE_WINDOW_MS);
   };
-  fresh.forEach(x=>{ if(!isRecentDup(x.slug)) log.unshift({ts:ts, kind:'new', day:day, slug:x.slug, single:true,
-    text:'З’явився графік ' + label + ': ' + nameOf(x.slug)}); });
-  updated.forEach(x=>{ if(!isRecentDup(x.slug)) log.unshift({ts:ts, kind:'updated', day:day, slug:x.slug, single:true,
-    text:'Оновлено графік ' + label + ': ' + nameOf(x.slug)}); });
+  fresh.forEach(x=>{
+    const ts = sourceTs(x.slug);
+    if(!isRecentDup(x.slug, ts)) log.unshift({ts:ts, kind:'new', day:day, slug:x.slug, single:true,
+      text:'З’явився графік ' + label + ': ' + nameOf(x.slug)});
+  });
+  updated.forEach(x=>{
+    const ts = sourceTs(x.slug);
+    if(!isRecentDup(x.slug, ts)) log.unshift({ts:ts, kind:'updated', day:day, slug:x.slug, single:true,
+      text:'Оновлено графік ' + label + ': ' + nameOf(x.slug)});
+  });
   saveUpdateLog(log);
   updateLogBtnVisibility();
   try { renderChangeHistory(); } catch(e){}
@@ -4992,7 +5009,7 @@ function pruneNewMarks(){
   /* Одноразове очищення позначок, які створював старий Telegram-парсер:
      він викидав черги без відключень і через це кожен refresh виглядав
      як «оновлено». Нові позначки ставляться лише при реальній зміні. */
-  const FIX_KEY = 'bz_false_update_cleanup_v3';
+  const FIX_KEY = 'bz_false_update_cleanup_v4';
   try {
     if(!localStorage.getItem(FIX_KEY)){
       // Старий парсер ставив одночасно NEW і UPDATED; прибираємо обидва,
@@ -5001,6 +5018,12 @@ function pruneNewMarks(){
       localStorage.setItem(SCHED_UPDATED_KEY, '{}');
       localStorage.setItem('bz_today_change_dots',
         JSON.stringify({date: kyivTodayISO(), slugs: []}));
+      // Журнал оновлень: старі записи могли зберегти час виявлення (Date.now())
+      // замість реального часу оновлення джерела — через це вчорашнє оновлення
+      // підстрибувало нагору. Очищаємо, щоб seedUpdateLog() відновив з реальних дат.
+      if(localStorage.getItem('bz_update_log_cleared') !== '1'){
+        localStorage.setItem(UPDATE_LOG_KEY, '[]');
+      }
       localStorage.setItem(FIX_KEY, '1');
     }
   } catch(e){}
@@ -14249,7 +14272,18 @@ function deliverServerEvent(data){
         || '';
       if(slug === 'dnipropetrovska-oblast') slug = 'dnipropetrovska-oblast-dtek';
       const log = loadUpdateLog();
-      const ts = Date.now();
+      // Використовуємо реальний час оновлення з джерела, а не момент виявлення,
+      // щоб вчорашні оновлення не підстрибували нагору журналу.
+      let ts = Date.now();
+      try {
+        const r = (typeof dataForDay === 'function' ? (dataForDay(day).regions || []) : []).find(x => x && x.slug === slug);
+        let best = 0;
+        for(const q of ((r && r.queues) || [])){
+          const v = parseSchedSourceTime(q && q.updated);
+          if(v && v > best) best = v;
+        }
+        if(best) ts = best;
+      } catch(e){}
       const nameKey = normalizeDniproName(String(regionName || ''), slug).toLowerCase();
       const dup = log.some(e => e && (e.day || 'today') === day
         && ((slug && String(e.slug || '') === slug) || logRegionKey(e) === nameKey)
