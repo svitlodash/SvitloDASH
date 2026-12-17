@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Графіки</title>
+<style>
+  :root { --white:#fff; --white-100:#f0f0f0; --white-200:#dcdcdc; --white-400:#989898;
+          --black:#000; --black-950:#262626; --black-900:#3d3d3d;
+          --accent:#ff9724; --accent-200:#ffe1a8;
+          --text:var(--black-950); --muted:#7a7a7a; --line:var(--white-200);
+          --red:#c62828; --redbg:#ffe3e3; --green:#1f7a45; --greenbg:#e3f5ea; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--white); color:var(--text); }
+  header { display:flex; align-items:center; gap:16px; padding:16px 20px; background:var(--black); color:var(--white-100); position:sticky; top:0; z-index:5; }
+  header .brand { display:flex; align-items:center; gap:10px; }
+  header .brand b { font-size:16px; font-weight:600; }
+  header .logo { display:block; width:30px; height:30px; }
+  dialog.help { margin:auto; width:min(720px, calc(100vw - 32px)); max-height:calc(100vh - 64px); border:0; border-radius:12px; padding:0; box-shadow:0 20px 60px rgba(0,0,0,.25); }
+  dialog.help::backdrop { background:rgba(0,0,0,.35); }
+  dialog.help .head { display:flex; align-items:center; justify-content:space-between; padding:16px 20px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--white); }
+  dialog.help .head h2 { margin:0; }
+  dialog.help .body { padding:16px 20px 20px; font-size:13px; }
+  dialog.help h3 { margin:16px 0 8px; }
+  dialog.help h3:first-child { margin-top:0; }
+  dialog.help ul { margin:0; padding:12px 14px 12px 30px; background:var(--white-100); border-radius:8px; display:flex; flex-direction:column; gap:6px; }
+  dialog.help .close { width:32px; height:32px; padding:0; justify-content:center; }
+  header .sub { color:var(--white-400); font-size:13px; }
+  header .right { margin-left:auto; display:flex; gap:12px; align-items:center; color:var(--white-400); font-size:13px; }
+  main { display:grid; grid-template-columns:1fr 320px; gap:24px; padding:24px 20px; max-width:1300px; margin:0 auto; }
+  .card { background:var(--white); border:1px solid var(--line); border-radius:8px; padding:16px; }
+  h2 { font-size:20px; font-weight:600; margin:0 0 4px; }
+  h3 { font-size:14px; font-weight:600; margin:0 0 8px; }
+  .muted { color:var(--muted); }
+  .btn { display:inline-flex; align-items:center; gap:6px; height:36px; font:inherit; font-weight:500; border:0; background:var(--white-100); color:var(--black-950); padding:0 12px; border-radius:8px; cursor:pointer; transition:all .15s ease; white-space:nowrap; }
+  .btn:hover { background:var(--white-200); }
+  .btn.primary { background:var(--black-900); color:var(--white-100); }
+  .btn.primary:hover { background:var(--black-950); }
+  .btn:disabled { color:var(--white-400); background:var(--white-100); cursor:not-allowed; }
+  header .btn { background:var(--black-900); color:var(--white-100); }
+  header .btn:hover { background:var(--black-950); }
+  .btn svg { width:16px; height:16px; }
+  .btn.copy { height:24px; padding:0 10px; gap:4px; font-size:12px; border-radius:30px; }
+  .btn.copy svg { width:12px; height:12px; }
+  .auto { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); cursor:pointer; margin-right:8px; white-space:nowrap; user-select:none; }
+  .auto input { appearance:none; width:28px; height:16px; border-radius:16px; background:var(--white-200); position:relative; cursor:pointer; margin:0; transition:background .15s ease; }
+  .auto input::after { content:''; position:absolute; top:2px; left:2px; width:12px; height:12px; border-radius:50%; background:var(--white); transition:left .15s ease; }
+  .auto input:checked { background:var(--black-900); }
+  .auto input:checked::after { left:14px; }
+  .auto input:disabled { opacity:.4; cursor:not-allowed; }
+  .auto.on { color:var(--black-950); }
+  .task { box-sizing:border-box; max-width:1260px; margin:24px auto -8px; padding:16px 20px; border-radius:16px; background:var(--accent-200); display:grid; gap:10px; }
+  .task.hidden { display:none; }
+  .task h2 { margin:0; font-size:17px; }
+  .task p { margin:0; font-size:13px; }
+  .task .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .task input[type=text] { flex:1 1 260px; height:36px; border:1px solid var(--line); border-radius:8px; padding:0 10px; font:inherit; background:var(--white); }
+  .task.done { background:var(--greenbg); color:var(--green); }
+  .task .err { color:var(--red); font-size:13px; }
+  .task .btn.warn { background:var(--accent); }
+  .task .btn.warn:hover { background:#f08a14; }
+  table { width:100%; border-collapse:collapse; }
+  td, th { text-align:left; padding:10px 8px; border-top:1px solid var(--line); vertical-align:middle; }
+  th { font-weight:500; color:var(--muted); font-size:12px; border-top:0; }
+  td.name { font-weight:500; }
+  td.name small { display:block; font-weight:400; color:var(--muted); }
+  td.act { text-align:right; }
+  td.when { font-size:12px; color:var(--muted); white-space:nowrap; }
+  .name-line { display:flex; align-items:center; gap:6px; }
+  .info-btn { width:20px; height:20px; padding:0; border:0; border-radius:50%; background:transparent; color:var(--white-400); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; transition:all .15s ease; }
+  .info-btn:hover, .info-btn.on { background:var(--white-100); color:var(--black-950); }
+  .info-btn svg { width:14px; height:14px; }
+  tr.info td { border-top:0; padding-top:0; background:inherit; }
+  .about { background:var(--white-100); border-radius:8px; padding:12px 14px; font-size:13px; display:flex; flex-direction:column; gap:10px; }
+  .about .src-title { font-weight:600; }
+  .about .src-title small { font-weight:400; color:var(--muted); margin-left:6px; }
+  .about a { color:var(--black-950); }
+  .about .link { margin-top:2px; }
+  .about .how { color:var(--black-900); }
+  .about .why { color:#8a5a00; }
+  .pub { display:inline-block; margin-top:4px; padding:2px 8px; border-radius:30px; font-size:12px; font-weight:500; }
+  .pub.ok { background:#e3f5e8; color:#1d6b35; }
+  .pick { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .pick .seg { display:inline-flex; background:var(--white-200); border-radius:30px; padding:2px; gap:2px; }
+  .pick .seg button { height:24px; padding:0 10px; border:0; border-radius:30px; background:transparent; font:inherit; font-size:12px; color:var(--black-900); cursor:pointer; transition:all .15s ease; }
+  .pick .seg button:hover { background:var(--white-100); }
+  .pick .seg button.on { background:var(--black-900); color:var(--white-100); }
+  .tag { display:inline-block; font-size:12px; font-weight:500; padding:2px 10px; border-radius:30px; background:var(--white-100); color:var(--muted); white-space:nowrap; }
+  .tag.ok { background:var(--greenbg); color:var(--green); }
+  .tag.wait { background:var(--accent-200); color:var(--black-950); }
+  .tag.err { background:var(--redbg); color:var(--red); }
+  tr.fresh td { background:#fff6e5; }
+  tr.broken td { background:var(--redbg); }
+  tr.broken td.name { box-shadow:inset 3px 0 0 var(--red); }
+  .events .err b, .events .err span { color:var(--red); }
+  .events .ok span { color:var(--green); }
+  .note { font-size:12px; margin-top:4px; }
+  .note.err { color:var(--red); }
+  .note.warn { color:#8a5a00; }
+  .help { margin:0 0 12px; font-size:13px; }
+  .help summary { cursor:pointer; color:var(--black-900); font-weight:500; width:max-content; }
+  .help ul { margin:8px 0 0; padding:12px 14px 12px 30px; background:var(--white-100); border-radius:8px; display:flex; flex-direction:column; gap:6px; }
+  .events { display:flex; flex-direction:column; gap:10px; }
+  .events div { font-size:13px; }
+  .events time { color:var(--muted); display:block; font-size:12px; }
+  .events span.times { display:inline-block; margin-left:6px; font-size:11px; font-weight:500; padding:0 7px; border-radius:30px; background:var(--white-100); color:var(--muted); }
+  .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--black-950); color:#fff; padding:10px 16px; border-radius:8px; opacity:0; transition:opacity .2s; pointer-events:none; }
+  .toast.show { opacity:1; }
+  @media (max-width: 1300px) { .task { margin:24px 20px -8px; } }
+  @media (max-width: 900px) { .task { margin:12px 12px 0; } main { grid-template-columns:1fr; padding:12px; } td.src { display:none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="copy" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.25" y="5.25" width="9" height="9" rx="1.75"/><path d="M10.75 5.25v-1.5A1.75 1.75 0 0 0 9 2H3.75A1.75 1.75 0 0 0 2 3.75V9a1.75 1.75 0 0 0 1.75 1.75h1.5"/></symbol>
+  <symbol id="info" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.25v3.5M8 5.25v.01"/></symbol>
+  <symbol id="refresh" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3"/></symbol>
+</svg>
+<header>
+  <div class="brand"><svg class="logo" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M0 12.18C0 7.92 0 5.79.83 4.16A7.5 7.5 0 0 1 4.16.83C5.79 0 7.92 0 12.18 0h5.64c4.26 0 6.39 0 8.02.83a7.5 7.5 0 0 1 3.33 3.33c.83 1.63.83 3.76.83 8.02v5.64c0 4.26 0 6.39-.83 8.02a7.5 7.5 0 0 1-3.33 3.33c-1.63.83-3.76.83-8.02.83h-5.64c-4.26 0-6.39 0-8.02-.83A7.5 7.5 0 0 1 .83 25.84C0 24.21 0 22.08 0 17.82v-5.64Z" fill="#FF9724"/><path d="M15.01 7.21a.63.63 0 0 0-.44.18l-6.89 5.62a.63.63 0 0 0 .39 1.13h.63v6.92c0 .7.56 1.26 1.26 1.26h10.1c.7 0 1.26-.56 1.26-1.26v-6.92h.63a.63.63 0 0 0 .43-1.09l-1.06-.86V9.73a.63.63 0 0 0-.63-.63h-.63a.63.63 0 0 0-.63.63v.91l-3.99-3.26a.63.63 0 0 0-.43-.17Zm1.89 8.19h2.53v5.03H16.9V15.4Z" fill="#fff"/></svg><b>Графіки</b></div>
+  <div class="right"><span id="clock"></span><button class="btn" id="openHelp"><svg aria-hidden="true"><use href="#info"/></svg>Як це працює</button></div>
+</header>
+<dialog class="help" id="help" aria-labelledby="helpTitle">
+  <div class="head"><h2 id="helpTitle">Як це працює</h2><button class="btn close" id="closeHelp" aria-label="Закрити">✕</button></div>
+  <div class="body">
+    <h3>Коротко</h3>
+    <ul>
+      <li>Програма сама перевіряє джерела. Коли графік з'являється або змінюється, приходить сповіщення.</li>
+      <li><b>«Копіювати»</b> бере одразу все, що є: сьогодні, а коли вийде, то й завтра. В адмінці: «Вставити» → «Перевірити й опублікувати».</li>
+      <li><b>«Авто»</b> — програма сама публікує графік в адмінці, коли він змінився.</li>
+      <li><b>ⓘ біля назви</b> — звідки графік, посилання на джерело й вибір джерела.</li>
+    </ul>
+    <h3>Правила</h3>
+    <ul>
+        <li><b>Коли перевіряє.</b> Офіційні сайти (обленерго, Yasno, ДТЕК, Telegram-канали) — раз на 5 хв, щоб не дратувати їхній захист від ботів; у стовпці «Джерело» видно, коли сайт прочитано й коли буде наступне читання. GitHub — удень (06:00–24:00) щохвилини, уночі раз на 5 хв.</li>
+        <li><b>Джерела.</b> Спершу основне джерело. Якщо воно не відповіло або графіка на сторінці немає, береться запасне (GitHub). Яке взято, видно в стовпці «Джерело». У панелі ⓘ можна вибрати джерело вручну, тоді в стовпці стоїть «(вручну)».</li>
+        <li><b>Жовтий рядок.</b> Графік цієї області змінився або з'явився за останні 30 хв. Через 30 хв підсвітка зникає сама.</li>
+        <li><b>Червоний рядок.</b> Основне джерело не дало графіка 2 перевірки поспіль: сайт змінився, переїхав або відмовив. Графік тоді із запасного. Коли основне знову працює, з'явиться зелений запис.</li>
+        <li><b>Відмова сайту (403/429).</b> Програма лишає це джерело в спокої на годину.</li>
+        <li><b>«Немає в джерелі».</b> Черги з адмінки, яких джерело не має (зараз це старі 1.2–6.2 у Києві й Дніпрі). У JSON вони порожні, у застосунку — «не сформовано».</li>
+        <li><b>«Нові черги в джерелі».</b> Джерело має черги, яких немає в адмінці. Їхній графік у JSON не потрапить, поки не додасте їх в адмінці.</li>
+        <li><b>Копіювання.</b> Один JSON на всі дні: сьогодні, а коли вийде, — і завтра. В адмінці «Вставити» замінює весь JSON області, далі — опублікувати.</li>
+        <li><b>День без відключень</b> (джерело пише, що їх не буде) — у JSON порожній список, світло весь день. <b>День, якого в джерелі ще немає</b>, — у JSON його немає, «не сформовано».</li>
+        <li><b>Точність.</b> Сайти обленерго й Yasno — до пів години. GitHub 2 — до години, пів години округлює.</li>
+        <li><b>«Що змінилося».</b> Лише зміни графіків. Якщо графік опубліковано автоматично, під рядком стоїть «Опубліковано автоматично». Стан джерел і автопублікації — у таблиці регіонів. Біля кожного запису — точний час і скільки тому. Однакові записи підряд стоять одним рядком із «N разів»; час першого й останнього — під мишкою.</li>
+        <li><b>Автопублікація («Авто»).</b> Для будь-якої області, і з GitHub теж; вмикається окремо для кожної. Програма сама публікує в адмінці сьогодні й завтра (інші дні не чіпає), коли графік змінився. Не публікує, а пише сюди й сповіщає, якщо: у джерелі пропала черга (тих, яких не було вже при ввімкненні, це не стосується: вони лишаються як є), нові черги, або адмінка попереджає про щось, крім «змінено більше половини черг». Працює, поки ввімкнений комп'ютер. Ключ зберігається у Зв'язці ключів цього Mac (додати, замінити чи видалити — файл «Ключ для автопублікації.command» у папці програми), тому в скопійованій папці ключа немає і «Авто» там не працює. У кожної людини свій ключ; в «Історії» адмінки видно, чий: «автопублікація (Ім'я)».</li>
+      </ul>
+  </div>
+</dialog>
+<div class="task hidden" id="checkTask" role="region" aria-label="Звірка графіків"></div>
+<main>
+  <section class="card">
+    <h2>Регіони</h2>
+    <table>
+      <thead><tr><th>Регіон</th><th class="src">Джерело</th><th id="hToday">Сьогодні</th><th id="hTomorrow">Завтра</th><th>Змінено</th><th></th></tr></thead>
+      <tbody id="rows"><tr><td colspan="6" class="muted">Перевіряю джерела…</td></tr></tbody>
+    </table>
+    <p class="muted" style="margin:16px 0 0;font-size:12px">Без джерела, лише вручну: Сумська й Волинська (обленерго публікують графік лише картинкою).<br>Немає в застосунку взагалі: Херсонська, Донецька, Луганська, АР Крим.</p>
+  </section>
+  <aside class="card">
+    <h3>Що змінилося</h3>
+    <div class="events" id="events"><span class="muted">Поки нічого. Зміни з'являться тут.</span></div>
+  </aside>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const time = (ms) => ms ? new Date(ms).toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
+// "щойно", "12 хв тому", "2г 7 хв тому"; after a day, "1д 3г тому".
+const ago = (ms) => {
+  if (!ms) return '—';
+  const m = Math.max(0, Math.floor((Date.now() - ms) / 60e3));
+  if (m < 1) return 'щойно';
+  if (m < 60) return `${m} хв тому`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return m % 60 ? `${h}г ${m % 60} хв тому` : `${h}г тому`;
+  return h % 24 ? `${Math.floor(h / 24)}д ${h % 24}г тому` : `${Math.floor(h / 24)}д тому`;
+};
+// "16.12, 12:25 (4 хв тому)".
+const when = (ms) => ms ? `${time(ms)} (${ago(ms)})` : '—';
+// "через 3 хв", "менш ніж за хвилину".
+const left = (ms) => { const m = Math.ceil((ms - Date.now()) / 60e3); return m <= 0 ? 'зараз' : m === 1 ? 'менш ніж за хвилину' : `через ${m} хв`; };
+const short = (ymd) => ymd.slice(8, 10) + '.' + ymd.slice(5, 7);
+let data = { regions: [] };
+const open = new Set(); // regions whose source info is shown
+
+function about(r) {
+  const items = r.sources.map((x, i) => `<div>
+      <div class="src-title">${esc(x.label)}<small>${r.forcedSource ? (r.forcedSource === x.label ? 'вибрано вручну' : 'зараз не використовується') : i === 0 ? (r.sources.length > 1 ? 'основне джерело' : 'єдине джерело') : 'запасне, якщо основне не відповідає'}</small></div>
+      <div class="how">${esc(x.how || '')}</div>
+      ${(x.label === r.source && r.sourceLinks ? r.sourceLinks : []).concat(x.links || []).map((l) => `<div class="link"><a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)}</a></div>`).join('')}
+    </div>`).join('');
+  const pick = r.sources.length > 1 ? `<div class="pick"><span class="muted">Звідки брати графік:</span><span class="seg">${[{ v: '', t: 'Автоматично' }, ...r.sources.map((x) => ({ v: x.label, t: x.label }))].map((o) => `<button data-src-key="${esc(r.key)}" data-src="${esc(o.v)}" class="${(r.forcedSource || '') === o.v ? 'on' : ''}" title="${o.v ? 'Брати лише звідси, без запасного' : 'Основне, а якщо не відповідає — запасне'}">${esc(o.t)}</button>`).join('')}</span></div>` : '';
+  return `<div class="about">${pick}${items}${r.note ? `<div class="why">${esc(r.note)}</div>` : ''}</div>`;
+}
+
+function toast(text) {
+  const t = $('#toast');
+  t.textContent = text;
+  t.classList.add('show');
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function render() {
+  $('#hToday').textContent = 'Сьогодні, ' + short(data.days.today);
+  $('#hTomorrow').textContent = 'Завтра, ' + short(data.days.tomorrow);
+  $('#clock').textContent = data.running ? 'Перевіряю…' : '';
+  const fresh = Date.now() - 30 * 60e3;
+  $('#rows').innerHTML = data.regions.map((r) => {
+    const day = (ok) => r.error && !r.json ? '<span class="tag err">помилка</span>' : ok ? '<span class="tag ok">є</span>' : '<span class="tag wait">чекаємо</span>';
+    const notes = [];
+    if (r.broken) notes.push(`<div class="note err">${esc(r.broken.text)} (з ${esc(time(r.broken.at))})</div>`);
+    else if (r.error) notes.push(`<div class="note err">${esc(r.error)}</div>`);
+    else if (r.warning) notes.push(`<div class="note warn">${esc(r.warning)}</div>`);
+    if (r.missing?.length) notes.push(`<div class="note warn">Немає в джерелі: ${esc(r.missing.join(', '))}</div>`);
+    if (r.autoOn && r.auto?.error) notes.push(`<div class="note err">Автопублікація: ${esc(r.auto.error)}</div>`);
+    else if (r.autoOn && r.auto?.held) notes.push(`<div class="note warn">Автопублікація чекає вас: ${esc(r.auto.held)}</div>`);
+    else if (r.autoOn && r.auto?.at) notes.push(`<div class="note">Автопублікація: ${esc(r.auto.result || '')}, ${esc(ago(r.auto.at))}</div>`);
+    if (r.extra?.length) notes.push(`<div class="note err">Нові черги в джерелі, яких немає в адмінці: ${esc(r.extra.join(', '))}. Додайте їх в адмінці, інакше їх графік не потрапить у JSON</div>`);
+    const cls = r.broken ? 'broken' : r.changedAt > fresh ? 'fresh' : '';
+    const isOpen = open.has(r.key);
+    const what = r.tomorrow ? 'сьогодні + завтра' : 'сьогодні';
+    return `<tr class="${cls}"${cls === 'fresh' ? ` title="Графік змінився ${esc(ago(r.changedAt))}" ` : ''}>
+      <td class="name"><div class="name-line">${esc(r.name)}<button class="info-btn ${isOpen ? 'on' : ''}" data-info="${esc(r.key)}" title="Звідки графік" aria-label="Звідки графік" aria-expanded="${isOpen}"><svg aria-hidden="true"><use href="#info"/></svg></button></div><small>${esc(r.key)}</small>${notes.join('')}</td>
+      <td class="src muted">${esc(r.source || r.sources.map((x) => x.label).join(' → '))}${r.forcedSource ? ' <small style="display:inline">(вручну)</small>' : ''}<br><small title="перевірено ${esc(time(r.checkedAt))}">${r.nextReadAt ? `прочитано з сайту ${esc(ago(r.readAt))}, наступне — ${esc(left(r.nextReadAt))}` : `перевірено ${esc(ago(r.checkedAt))}`}</small></td>
+      <td>${day(r.today)}</td>
+      <td>${day(r.tomorrow)}</td>
+      <td class="when">${esc(when(r.changedAt))}</td>
+      <td class="act">${true ? `<label class="auto ${r.autoOn ? 'on' : ''}" title="${data.robotReady ? 'Публікувати в адмінку самій програмі, коли графік змінився' : 'Немає ключа для адмінки: запустіть «Ключ для автопублікації.command» у папці програми'}"><input type="checkbox" data-auto="${esc(r.key)}" ${r.autoOn ? 'checked' : ''} ${data.robotReady ? '' : 'disabled'}>Авто</label>` : ''}<button class="btn primary copy" data-copy="${esc(r.key)}" ${r.json ? '' : 'disabled'} title="Один JSON для адмінки: у ньому ${what}"><svg aria-hidden="true"><use href="#copy"/></svg>Копіювати ${what}</button></td>
+    </tr>${isOpen ? `<tr class="info ${cls}"><td colspan="6">${about(r)}</td></tr>` : ''}`;
+  }).join('');
+  // The same event for the same region, one after another, becomes one line:
+  // "Київська обл.: Змінився графік на сьогодні ×2", with the time of the first and the last.
+  // Only the schedule changes: the state of the sources and of the auto-publish
+  // is in the table of regions.
+  const isChange = (e) => /^(З'явився графік|Змінився графік)/.test(e.text);
+  const autoPublished = (e) => e.pub?.kind === 'ok';
+  const groups = [];
+  for (const e of data.events.filter(isChange)) {
+    const g = groups[groups.length - 1];
+    if (g && g.key === e.key && g.text === e.text && !autoPublished(e) && !autoPublished(g)) { g.count++; g.first = e.at; }
+    else groups.push({ ...e, count: 1, first: e.at, last: e.at });
+  }
+  const times = (n) => n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'рази' : 'разів';
+  const span = (g) => {
+    if (g.count === 1) return time(g.last);
+    const a = time(g.first), b = time(g.last);
+    return a.slice(0, 5) === b.slice(0, 5) ? `${a} – ${b.slice(7)}` : `${a} – ${b}`;
+  };
+  $('#events').innerHTML = groups.length
+    ? groups.map((g) => `<div class="${esc(g.kind || '')}"><time title="${esc(span(g))}">${esc(when(g.last))}${g.count > 1 ? `<span class="times">${g.count} ${times(g.count)}</span>` : ''}</time><b>${esc(g.name)}</b>: <span>${esc(g.text)}</span>${autoPublished(g) ? '<div class="pub ok">✓ Опубліковано автоматично</div>' : ''}</div>`).join('')
+    : '<span class="muted">Поки нічого. Зміни з\'являться тут.</span>';
+}
+
+// The evening task: compare what is published with the official schedules.
+// Redrawn only when its state changes, so a comment being typed is kept.
+function renderCheck() {
+  const c = data.check, box = $('#checkTask');
+  if (!c) return;
+  const sig = JSON.stringify([c.day, c.due, c.done, c.snoozeUntil, c.snoozedToday, data.robotReady]);
+  if (box.dataset.sig === sig) return;
+  box.dataset.sig = sig;
+  if (c.done) {
+    box.className = 'task done';
+    const what = { done: 'зроблено', skipped: 'пропущено', mismatch: 'зроблено, про розбіжність повідомлено адміністратору' }[c.done.status] || 'зроблено';
+    box.innerHTML = `<p>✓ Звірку за ${esc(short(c.day))} ${what}: ${esc(c.done.by || '')}, ${esc(time(c.done.at))}${c.done.note ? '. ' + esc(c.done.note) : ''}</p>`;
+    return;
+  }
+  if (!c.due) { box.className = 'task hidden'; box.innerHTML = ''; return; }
+  box.className = 'task';
+  box.innerHTML = `
+    <h2>Звірте графіки з офіційними</h2>
+    <p>Відкрийте сайти обленерго й порівняйте з тим, що опубліковано (адмінка або застосунок): сьогодні й завтра, кожну чергу. Якщо якийсь графік не збігається — напишіть у коментарі регіон, чергу й що не так, і натисніть «Є розбіжність»: адміністратор побачить це в адмінці.${data.robotReady ? '' : ' <b>Без ключа відмітка лишиться тільки на цьому комп\'ютері.</b>'}</p>
+    <div class="row"><input type="text" id="checkNote" maxlength="500" placeholder="Напр.: Полтава 3.2 — на сайті 14:00–18:00, у нас 16:00–20:00"></div>
+    <div class="row">
+      <button class="btn primary" data-check="done">☑ Усе збігається</button>
+      <button class="btn warn" data-check="mismatch">⚠️ Є розбіжність</button>
+      <button class="btn" data-check="snooze" data-min="60">Нагадати за годину</button>
+      <button class="btn" data-check="snooze" data-min="tomorrow">Перенести на завтра</button>
+      <button class="btn" data-check="skipped">Пропустити</button>
+      <span class="err" id="checkErr"></span>
+    </div>`;
+}
+
+async function load() {
+  try {
+    data = await (await fetch('/api/state')).json();
+    render();
+    renderCheck();
+  } catch {
+    $('#clock').textContent = 'Програма не відповідає';
+  }
+}
+
+document.addEventListener('change', async (e) => {
+  const c = e.target.closest('[data-auto]');
+  if (!c) return;
+  const r = data.regions.find((x) => x.key === c.dataset.auto);
+  if (c.checked && !confirm(`Увімкнути автопублікацію для «${r.name}»?\n\nКоли графік у джерелі зміниться, програма сама опублікує сьогодні й завтра в адмінці, і його одразу побачать користувачі застосунку.${r.sources.some((x) => /GitHub/.test(x.label)) ? '\n\nСеред джерел є GitHub: це не сайт обленерго, він може відставати чи помилятися (GitHub 2 округлює до години).' : ''}`)) { c.checked = false; return; }
+  await fetch('/api/auto', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Svitlo-Watcher': '1' }, body: JSON.stringify({ key: r.key, on: c.checked }) });
+  toast(`«${r.name}»: автопублікацію ${c.checked ? 'увімкнено' : 'вимкнено'}`);
+  load();
+});
+document.addEventListener('click', async (e) => {
+  const cb = e.target.closest('[data-check]');
+  if (cb) {
+    const action = cb.dataset.check, note = $('#checkNote')?.value || '';
+    if (action === 'skipped' && !note.trim()) { $('#checkErr').textContent = 'Напишіть у коментарі, чому пропускаєте'; $('#checkNote').focus(); return; }
+    if (action === 'mismatch' && !note.trim()) { $('#checkErr').textContent = 'Напишіть у коментарі регіон, чергу й що не збігається'; $('#checkNote').focus(); return; }
+    cb.disabled = true;
+    const r = await (await fetch('/api/check', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Svitlo-Watcher': '1' }, body: JSON.stringify({ action, note, minutes: cb.dataset.min }) })).json().catch(() => ({ ok: false, error: 'Програма не відповідає' }));
+    if (!r.ok) { cb.disabled = false; $('#checkErr').textContent = r.error || 'Не вдалося'; return; }
+    toast(action === 'mismatch' ? 'Адміністратора повідомлено' : action === 'done' ? (r.saved === 'admin' ? 'Звірку відмічено в адмінці' : 'Звірку відмічено (лише тут)') : action === 'skipped' ? 'Звірку пропущено' : cb.dataset.min === 'tomorrow' ? 'Перенесено на завтра' : 'Нагадаю за годину');
+    $('#checkTask').dataset.sig = '';
+    return load();
+  }
+  const i = e.target.closest('[data-info]');
+  if (i) {
+    open.has(i.dataset.info) ? open.delete(i.dataset.info) : open.add(i.dataset.info);
+    return render();
+  }
+  const sb = e.target.closest('[data-src-key]');
+  if (sb) {
+    const r = data.regions.find((x) => x.key === sb.dataset.srcKey);
+    await fetch('/api/source', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Svitlo-Watcher': '1' }, body: JSON.stringify({ key: r.key, label: sb.dataset.src || null }) });
+    toast(`«${r.name}»: ${sb.dataset.src ? 'беру з «' + sb.dataset.src + '»' : 'джерело автоматично'}`);
+    setTimeout(load, 300);
+    setTimeout(load, 4000);
+    return;
+  }
+  const b = e.target.closest('[data-copy]');
+  if (!b) return;
+  const r = data.regions.find((x) => x.key === b.dataset.copy);
+  await navigator.clipboard.writeText(r.json);
+  toast(`«${r.name}»: скопійовано ${r.tomorrow ? 'сьогодні й завтра' : 'сьогодні'}`);
+});
+$('#openHelp').onclick = () => $('#help').showModal();
+$('#closeHelp').onclick = () => $('#help').close();
+$('#help').addEventListener('click', (e) => { if (e.target.id === 'help') $('#help').close(); });
+load();
+setInterval(load, 5000);
+</script>
+</body>
+</html>

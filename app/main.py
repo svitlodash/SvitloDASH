@@ -967,6 +967,43 @@ def git_update_push() -> dict[str, Any]:
         return JSONResponse(status_code=500, content={"ok": False, "error": str(e)})
 
 # --------------------------------------------------------------------------
+# Unified schedule (svitlo-watcher/sources.mjs) - новий JSON формат для всіх областей
+# --------------------------------------------------------------------------
+@app.get("/api/unified-schedule/regions")
+def unified_schedule_regions() -> dict[str, Any]:
+    import subprocess, json as _json
+    script = ROOT / "svitlo-watcher" / "fetch.mjs"
+    if not script.is_file():
+        return JSONResponse(status_code=404, content={"ok": False, "error": "svitlo-watcher/fetch.mjs not found"})
+    r = subprocess.run(["node", str(script), "--list"], cwd=str(ROOT), capture_output=True, text=True, timeout=60)
+    if r.returncode != 0:
+        return JSONResponse(status_code=500, content={"ok": False, "error": (r.stderr or r.stdout or "").strip()})
+    try:
+        return {"ok": True, "regions": _json.loads(r.stdout)}
+    except Exception as e:
+        return JSONResponse(status_code=500, content={"ok": False, "error": str(e), "raw": (r.stdout or "")[:2000]})
+
+
+@app.get("/api/unified-schedule")
+async def unified_schedule(region: str = Query("")) -> dict[str, Any]:
+    import subprocess, json as _json
+    script = ROOT / "svitlo-watcher" / "fetch.mjs"
+    if not script.is_file():
+        return JSONResponse(status_code=404, content={"ok": False, "error": "svitlo-watcher/fetch.mjs not found"})
+    if not region:
+        return JSONResponse(status_code=400, content={"ok": False, "error": "region is required (use /api/unified-schedule/regions for keys)"})
+    def _run():
+        return subprocess.run(["node", str(script), "--region", region], cwd=str(ROOT), capture_output=True, text=True, timeout=120)
+    r = await asyncio.to_thread(_run)
+    if r.returncode != 0:
+        return JSONResponse(status_code=500, content={"ok": False, "error": (r.stderr or r.stdout or "").strip(), "region": region})
+    try:
+        return _json.loads(r.stdout)
+    except Exception as e:
+        return JSONResponse(status_code=500, content={"ok": False, "error": str(e), "raw": (r.stdout or "")[:2000]})
+
+
+# --------------------------------------------------------------------------
 # Оновлення файлів по локальній мережі (LAN) між Mac і Windows
 # --------------------------------------------------------------------------
 _peer_info_cache: dict[str, Any] = {"url": None, "ts": 0.0, "info": None}
