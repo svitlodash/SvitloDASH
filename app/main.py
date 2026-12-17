@@ -916,6 +916,24 @@ def git_update_progress(job_id: str) -> dict[str, Any]:
         return JSONResponse(status_code=404, content={"ok": False, "error": "job not found"})
     return {"ok": True, **job}
 
+
+@app.post("/api/git-update/push")
+def git_update_push() -> dict[str, Any]:
+    """Завантажити (push) локальні коміти на GitHub origin/main."""
+    import subprocess
+    try:
+        r = subprocess.run(
+            ["git", "push", "origin", "main"],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+            timeout=90,
+        )
+        out = ((r.stdout or "") + ("\n" + (r.stderr or ""))).strip()
+        return {"ok": r.returncode == 0, "code": r.returncode, "output": out}
+    except Exception as e:
+        return JSONResponse(status_code=500, content={"ok": False, "error": str(e)})
+
 # --------------------------------------------------------------------------
 # Оновлення файлів по локальній мережі (LAN) між Mac і Windows
 # --------------------------------------------------------------------------

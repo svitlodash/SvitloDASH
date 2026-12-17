@@ -15490,7 +15490,8 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
     </div>
     <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
       <button type="button" class="upd-btn upd-btn-primary" id="lanManualConnectBtn" style="padding:10px 14px;">⬇ Завантажити і застосувати</button>
-      <span id="lanManualHint" style="font-size:11px;opacity:.65;line-height:1.4;">Застосує зміни з GitHub на цьому сервері.</span>
+      <button type="button" class="upd-btn upd-btn-ghost" id="gitPushBtn" style="padding:10px 14px;">⬆ Залити зміни на GitHub</button>
+      <span id="lanManualHint" style="font-size:11px;opacity:.65;line-height:1.4;">Завантажити — з GitHub на сервер. Залити — локальні коміти на GitHub.</span>
     </div>
     <input id="lanManualIp" type="hidden" value="" />
   </div>
@@ -15516,6 +15517,7 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
     var lanDeviceList = elById('lanDeviceList');
     var lanRescanBtn = elById('lanRescanBtn');
     var lanManualConnectBtn = elById('lanManualConnectBtn');
+    var gitPushBtn = elById('gitPushBtn');
     var lanModalClose = elById('lanModalClose');
     var gitChecking = false;
     var gitApplying = false;
@@ -15657,11 +15659,31 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
       }
     }
 
+    async function pushGitUpdates() {
+      if (gitPushBtn) { gitPushBtn.disabled = true; gitPushBtn.textContent = 'Заливаю…'; }
+      setLanStatus('Заливаю локальні коміти на GitHub…', '');
+      try {
+        var r = await fetch('/api/git-update/push', {method:'POST', cache:'no-store'});
+        var d = await r.json();
+        if (d && d.ok) {
+          setLanStatus('Зміни залито на GitHub.' + (d.output ? ' ' + d.output.split('\n').pop() : ''), 'ok');
+          fbToast('Git: зміни залито на GitHub');
+        } else {
+          setLanStatus('Не вдалося залити на GitHub: ' + ((d && (d.error || d.output)) || 'помилка'), 'err');
+        }
+      } catch (e) {
+        setLanStatus('Помилка push: ' + String(e && e.message || e), 'err');
+      } finally {
+        if (gitPushBtn) { gitPushBtn.disabled = false; gitPushBtn.textContent = '⬆ Залити зміни на GitHub'; }
+      }
+    }
+
     // Wiring
     if (lanBtnEarly) lanBtnEarly.addEventListener('click', openLanModal);
     if (lanModalClose) lanModalClose.addEventListener('click', closeLanModal);
     if (lanRescanBtn) lanRescanBtn.addEventListener('click', checkGitUpdates);
     if (lanManualConnectBtn) lanManualConnectBtn.addEventListener('click', applyGitUpdates);
+    if (gitPushBtn) gitPushBtn.addEventListener('click', pushGitUpdates);
     if (lanModal) lanModal.addEventListener('click', function(e){ if (e.target === lanModal) closeLanModal(); });
     document.addEventListener('keydown', function(e){
       if (e.key === 'Escape' && lanModal && !lanModal.hidden) closeLanModal();
