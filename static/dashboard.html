@@ -2458,12 +2458,14 @@ html[data-theme] body > header button:is(#refreshBtn,#refreshSiteBtn,#refreshCek
   transform:translateY(-2px);
   box-shadow:0 0 18px rgba(0,229,255,.50), inset 0 1px 0 rgba(255,255,255,.20) !important;
 }
+html[data-theme] body > header button#refreshBtn,
 html[data-theme] body > header button#refreshSiteBtn,
 header button#refreshCekBtn{
   background:linear-gradient(160deg,rgba(255,45,149,.24),rgba(0,0,0,.45)) !important;
   border-color:rgba(255,45,149,.75) !important;
   box-shadow:0 0 14px rgba(255,45,149,.42), inset 0 1px 0 rgba(255,255,255,.14) !important;
 }
+html[data-theme] body > header button#refreshBtn:hover{ box-shadow:0 0 20px rgba(255,45,149,.65), inset 0 1px 0 rgba(255,255,255,.20) !important; }
 html[data-theme] body > header button#soundBtn{ color:#ff8dc4 !important; border-color:rgba(255,45,149,.55) !important; }
 html[data-theme] body > header button:is(#refreshBtn,#refreshSiteBtn,#refreshCekBtn,#tgReportBtn,#tgChangesBtn,#soundBtn) .material-symbols-rounded,
 html[data-theme] body > header button:is(#refreshBtn,#refreshSiteBtn,#refreshCekBtn,#tgReportBtn,#tgChangesBtn,#soundBtn) svg{ filter:drop-shadow(0 0 6px currentColor); }
@@ -3349,7 +3351,7 @@ body #queues .my-star.on{
   .row-scale .rs-select{ max-width:132px; }
   .row-scale .rs-ticks{ font-size:8px; }
 }
-#tgReportBtn .dt-ico, #tgChangesBtn .dt-ico, #refreshBtn .dt-ico{ background:transparent !important; background-image:none !important; border-color:transparent !important; box-shadow:none !important; white-space:nowrap; font-family:Impact,"Arial Black",sans-serif !important; font-size:14px !important; font-weight:900 !important; font-style:normal !important; letter-spacing:.02em !important; text-transform:uppercase !important; color:#fff !important; font-variant-numeric:tabular-nums; line-height:1; }
+#tgReportBtn .dt-ico, #tgChangesBtn .dt-ico{ background:transparent !important; background-image:none !important; border-color:transparent !important; box-shadow:none !important; white-space:nowrap; font-family:Impact,"Arial Black",sans-serif !important; font-size:14px !important; font-weight:900 !important; font-style:normal !important; letter-spacing:.02em !important; text-transform:uppercase !important; color:#fff !important; font-variant-numeric:tabular-nums; line-height:1; }
 #historyBtn .hb-label{ font-family:Impact,"Arial Black",sans-serif !important; font-size:14px !important; font-weight:900 !important; font-style:normal !important; letter-spacing:.02em !important; text-transform:uppercase !important; color:#fff !important; }
 #refreshBtn > span:nth-of-type(1){ font-size:20px !important; color:#fff !important; }
 body > header .meta .meta-val{ font-size:14px !important; text-shadow:0 0 8px rgba(255,45,149,.45) !important; }
@@ -3380,13 +3382,7 @@ body > header .meta{ position:absolute; right:16px; top:50% !important; transfor
   <span class="gta6-mark" aria-hidden="true">VI</span>
   <span class="gta6-hud" aria-hidden="true"></span>
   <h1><span class="title-ny"><svg class="gta-vi" style="font-style:normal" viewBox="0 0 300 56" role="img" aria-label="SvitloDASH" fill="none"><defs><linearGradient id="svitloBolt2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2d95"/><stop offset="1" stop-color="#00e5ff"/></linearGradient><linearGradient id="svitloTxt2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#bfe9ff"/><stop offset="1" stop-color="#37b6ff"/></linearGradient><linearGradient id="svitloBar2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff2d95"/><stop offset="0.55" stop-color="#a855f7"/><stop offset="1" stop-color="#00e5ff"/></linearGradient></defs><path d="M16 8 L296 8 L286 48 L6 48 Z" fill="#0b0f1e" fill-opacity="0.88" stroke="rgba(255,255,255,0.38)" stroke-width="1.5"/><path d="M40 6 L20 30 L31 30 L25 50 L49 24 L37 24 L45 6 Z" fill="url(#svitloBolt2)"/><g transform="translate(62,0) skewX(-8)"><text x="0" y="37" font-size="27" font-weight="900" letter-spacing="1.5" font-family="ui-monospace,'SF Mono',Menlo,Consolas,monospace"><tspan fill="url(#svitloTxt2)">SVITLO</tspan><tspan fill="#ff2d95">DASH</tspan></text></g><path d="M64 42 L288 42 L284 48 L60 48 Z" fill="url(#svitloBar2)"/><rect x="272" y="12" width="5" height="5" fill="#00e5ff"/><rect x="282" y="12" width="5" height="5" fill="#ff2d95"/></svg><span class="app-ver-stack"><span class="app-ver" id="appVer" hidden></span><span class="app-peer" id="appPeer" hidden></span></span></span></h1>
-<style id="refreshRetroStyle">
-#refreshBtn#refreshBtn#refreshBtn{border:1.5px solid transparent!important;color:#0b0f1e!important;background:linear-gradient(90deg,#ff2d95,#00e5ff)!important;box-shadow:3px 3px 0 rgba(0,229,255,.45)!important;border-radius:4px!important;font-size:12px!important;font-weight:800!important;letter-spacing:.09em!important;text-transform:uppercase!important;padding:10px 18px!important;height:auto!important;min-height:40px!important;transform:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;gap:6px!important}
-#refreshBtn#refreshBtn#refreshBtn:hover{transform:translateY(-1px)!important;filter:brightness(1.03)}
-#refreshBtn#refreshBtn#refreshBtn:active{transform:translateY(0) scale(.98)!important}
-#refreshBtn#refreshBtn#refreshBtn .dt-ico{color:#0b0f1e!important;text-shadow:none!important;background:transparent!important}
-</style>
-  <button class="btn" id="refreshBtn" title="Оновити дані з Telegram-каналів і ЦЕК" aria-label="Оновити дані з Telegram і ЦЕК"><span class="dt-ico">Оновити</span></button>
+  <button class="btn apple-glass-btn" id="refreshBtn" title="Оновити дані з Telegram-каналів і ЦЕК" aria-label="Оновити дані з Telegram і ЦЕК"><span class="material-symbols-rounded" aria-hidden="true">refresh</span> <span>Оновити</span></button>
   <button class="btn" id="tgReportBtn" title="Сьогодні і завтра — звіт для Telegram одним повідомленням" aria-label="Сьогодні і завтра — звіт для Telegram одним повідомленням"><span class="dt-ico" aria-hidden="true">10.12 – 11.12</span></button>
   <button class="btn" id="saveRegionsBtn" title="Зберегти всі дані додатка: області, налаштування й стан." aria-label="Зберегти дані додатка" aria-pressed="false"><svg class="save-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="save-path" d="M5 3h11l3 3v15H5V3zm2 2v6h8V5H7zm0 10v4h10v-4H7z" fill="currentColor"/><path class="lock-path" d="M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h1zm2 0h6V7a3 3 0 0 0-6 0v3z" fill="currentColor"/></svg></button>
 
