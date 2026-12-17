@@ -15482,6 +15482,7 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
       <div style="padding:6px 2px;font-size:12px;opacity:.7;">Тут з’явиться список змін з GitHub (нові коміти/файли).</div>
     </div>
     <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <button type="button" class="upd-btn upd-btn-primary" id="lanUpdateAppBtn" style="padding:10px 14px;">Оновити застосунок</button>
       <button type="button" class="upd-btn upd-btn-primary" id="lanManualConnectBtn" style="padding:10px 14px;">⬇ Завантажити і застосувати</button>
       <button type="button" class="upd-btn upd-btn-ghost" id="gitPushBtn" style="padding:10px 14px;">⬆ Залити зміни на GitHub</button>
       <span id="lanManualHint" style="font-size:11px;opacity:.65;line-height:1.4;">Завантажити — з GitHub на сервер. Залити — локальні коміти на GitHub.</span>
@@ -15510,6 +15511,7 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
     var lanDeviceList = elById('lanDeviceList');
     var lanRescanBtn = elById('lanRescanBtn');
     var lanManualConnectBtn = elById('lanManualConnectBtn');
+    var lanUpdateAppBtn = elById('lanUpdateAppBtn');
     var gitPushBtn = elById('gitPushBtn');
     var lanModalClose = elById('lanModalClose');
     var gitChecking = false;
@@ -15676,6 +15678,7 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
     if (lanModalClose) lanModalClose.addEventListener('click', closeLanModal);
     if (lanRescanBtn) lanRescanBtn.addEventListener('click', checkGitUpdates);
     if (lanManualConnectBtn) lanManualConnectBtn.addEventListener('click', applyGitUpdates);
+    if (lanUpdateAppBtn) lanUpdateAppBtn.addEventListener('click', applyGitUpdates);
     if (gitPushBtn) gitPushBtn.addEventListener('click', pushGitUpdates);
     if (lanModal) lanModal.addEventListener('click', function(e){ if (e.target === lanModal) closeLanModal(); });
     document.addEventListener('keydown', function(e){
