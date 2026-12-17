@@ -756,18 +756,12 @@ async def refresh_telegram(day: str = "today") -> dict[str, Any]:
                 merged["queues"] = list(by_q.values())
                 merged["date"] = want
                 merged["published"] = True
-                if _schedule_content_key(merged) != _schedule_content_key(before):
+                if _schedule_content_key(merged) != _schedule_content_key(before) or _schedule_time_key(merged) != _schedule_time_key(before):
                     if slug not in updated:
                         updated.append(slug)
                     touched = True
                     regions[idx[slug]] = merged
-                elif _schedule_time_key(merged) != _schedule_time_key(before):
-                    touched = True
-                    regions[idx[slug]] = merged
-                else:
-                    # still apply LOE as source of truth for Lviv when it has data
-                    regions[idx[slug]] = merged
-                    touched = True
+                # same content -> do not mark as updated
         except Exception:
             log.warning("LOE Lviv override failed", exc_info=True)
 
@@ -809,13 +803,9 @@ async def refresh_telegram(day: str = "today") -> dict[str, Any]:
                 if _schedule_content_key(merged) != _schedule_content_key(before) or _schedule_time_key(merged) != _schedule_time_key(before):
                     if slug not in updated:
                         updated.append(slug)
+                    regions[idx[slug]] = merged
                     touched = True
-                regions[idx[slug]] = merged
-                if _schedule_content_key(merged) == _schedule_content_key(before):
-                    # still mark touched so payload saved? no, only when changed
-                    pass
-                else:
-                    touched = True
+                # same content -> do not overwrite/mark updated
         except Exception:
             log.warning("GitHub GPV overrides failed", exc_info=True)
 
@@ -849,8 +839,9 @@ async def refresh_telegram(day: str = "today") -> dict[str, Any]:
                     if _schedule_content_key(merged) != _schedule_content_key(before) or _schedule_time_key(merged) != _schedule_time_key(before):
                         if slug not in updated:
                             updated.append(slug)
-                    regions[idx[slug]] = merged
-                    touched = True
+                        regions[idx[slug]] = merged
+                        touched = True
+                    # same content -> do not mark as updated
         except Exception:
             log.warning("Kirovohrad Telegram override failed", exc_info=True)
 
@@ -880,10 +871,9 @@ async def refresh_telegram(day: str = "today") -> dict[str, Any]:
                 if _schedule_content_key(merged) != _schedule_content_key(before) or _schedule_time_key(merged) != _schedule_time_key(before):
                     if slug not in updated:
                         updated.append(slug)
+                    regions[idx[slug]] = merged
                     touched = True
-                regions[idx[slug]] = merged
-                if not touched:
-                    touched = True
+                # same content -> do not mark as updated
         except Exception:
             log.warning("Mykolaiv MKOE override failed", exc_info=True)
     payload = dict(base)
