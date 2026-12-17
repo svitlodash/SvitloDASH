@@ -5828,7 +5828,8 @@ function regionScaleHtml(s, mode){
   /* Будь-яке оновлення (нове або змінене) до перегляду — «новий», рожевий бейдж.
      З 07:00 за Києвом усі опубліковані області позначаються як нові (до перегляду). */
   const hasRealChange = !!(s.todayNew || s.tomorrowNew || s.todayUpdated || s.tomorrowUpdated || s.todayChanged);
-  const isNew = hasRealChange && !viewedToday; // нова = графік оновлено (ще не прочитано)
+  const historyRead = (() => { try { return loadUpdateLog().some(e => e && e.read && String(e.slug||'') === String(s.slug||'') && (e.day||'today') === mode); } catch(e){ return false; } })();
+  const isNew = hasRealChange && !viewedToday && !historyRead; // нова = графік оновлено (ще не прочитано)
   const hasUpdate = hasRealChange || _clickedHold.has(s.slug);
   const updTs = mode === 'tomorrow' ? (s.tomorrowTimeTs || 0) : (s.todayTimeTs || 0);
   const updBadge = s.published && (updTs || isNew || hasUpdate)
