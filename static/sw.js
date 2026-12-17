@@ -1,7 +1,7 @@
 /* Service worker для офлайн-режиму дашборду «Без світла».
    Стратегія: network-first (свіжі дані), з кешем як запасним варіантом офлайн.
    Запити /api/* завжди йдуть у мережу — кешуємо лише статику. */
-const CACHE = 'bezsvitla-v205';
+const CACHE = 'bezsvitla-v206';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
@@ -26,9 +26,9 @@ self.addEventListener('fetch', (event) => {
   event.respondWith((async () => {
     try {
       const res = await fetch(req);
-      if (res && res.ok) {
+      if (res && res.ok && (res.type === 'basic' || res.type === 'default')) {
         const cache = await caches.open(CACHE);
-        cache.put(req, res.clone());
+        try { await cache.put(req, res.clone()); } catch (_) {}
       }
       return res;
     } catch (err) {
