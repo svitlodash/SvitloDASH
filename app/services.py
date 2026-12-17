@@ -771,26 +771,38 @@ async def refresh_telegram(day: str = "today") -> dict[str, Any]:
         except Exception:
             log.warning("LOE Lviv override failed", exc_info=True)
 
-    # Vinnytsia (GH3 OE_OUTAGE_DATA) direct parser from svitlo-watcher logic
-    if "vinnytska-oblast" in idx and want:
+    # GitHub (GH1/GH2/GH3) parsers from svitlo-watcher for all mapped regions
+    if want:
         try:
-            from .vinnytsia_gpv import fetch_vinnytsia_schedule
+            from .github_gpv import GITHUB_SOURCES, fetch_github_schedule
             tomorrow_want = (datetime.fromisoformat(want) + timedelta(days=1)).date().isoformat()
-            voe = await asyncio.to_thread(fetch_vinnytsia_schedule, want, tomorrow_want)
-            voe_q = (voe or {}).get("queues") or {}
-            if voe_q:
-                slug = "vinnytska-oblast"
+            skip = {"lvivska-oblast"}  # has direct LOE parser
+            for slug in list(GITHUB_SOURCES.keys()):
+                if slug not in idx or slug in skip:
+                    continue
+                try:
+                    gh = await asyncio.to_thread(fetch_github_schedule, slug, want, tomorrow_want)
+                except Exception:
+                    continue
+                gh_q = (gh or {}).get("queues") or {}
+                if not gh_q:
+                    continue
                 before = regions[idx[slug]]
                 merged = dict(before)
                 day_key = "tomorrow" if day == "tomorrow" else "today"
                 by_q = {q.get("queue"): dict(q) for q in (before.get("queues") or []) if isinstance(q, dict) and q.get("queue")}
-                for qn, qdays in voe_q.items():
-                    slots = qdays.get(day_key) or []
-                    qq = by_q.get(qn, {"queue": qn})
-                    qq = dict(qq)
+                changed_any = False
+                for qn, qdays in gh_q.items():
+                    slots = qdays.get(day_key)
+                    if slots is None:
+                        continue
+                    qq = dict(by_q.get(qn, {"queue": qn}))
                     qq["queue"] = qn
                     qq["slots"] = slots
                     by_q[qn] = qq
+                    changed_any = True
+                if not changed_any:
+                    continue
                 merged["queues"] = list(by_q.values())
                 merged["date"] = want
                 merged["published"] = True
@@ -798,12 +810,14 @@ async def refresh_telegram(day: str = "today") -> dict[str, Any]:
                     if slug not in updated:
                         updated.append(slug)
                     touched = True
-                    regions[idx[slug]] = merged
+                regions[idx[slug]] = merged
+                if _schedule_content_key(merged) == _schedule_content_key(before):
+                    # still mark touched so payload saved? no, only when changed
+                    pass
                 else:
-                    regions[idx[slug]] = merged
                     touched = True
         except Exception:
-            log.warning("Vinnytsia GH3 override failed", exc_info=True)
+            log.warning("GitHub GPV overrides failed", exc_info=True)
 
     # Mykolaiv (MKOE API) direct parser from svitlo-watcher logic
     if "mykolaivska-oblast" in idx and want:
