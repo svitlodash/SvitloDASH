@@ -296,110 +296,180 @@ header button svg {
   align-self: center !important;
 }
 
-/* Apple Liquid Glass — єдина дизайн-система кнопок */
+/* Єдина дизайн-система кнопок */
 :root {
-  --glass-btn-bg: rgba(255,255,255,0.65);
-  --glass-btn-border: rgba(255,255,255,0.45);
-  --glass-btn-text: rgba(28,28,30,0.92);
-  --glass-btn-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.05);
+  --btn-h: 40px;
+  --btn-px: 14px;
+  --btn-radius: 12px;
+  --btn-gap: 8px;
+  --btn-icon: 20px;
+  --btn-fs: 13px;
+  --btn-fw: 600;
+  --btn-bg: var(--glass-btn-bg, rgba(255,255,255,0.65));
+  --btn-bg-hover: rgba(255,255,255,0.85);
+  --btn-bg-active: rgba(255,255,255,0.72);
+  --btn-border: var(--glass-btn-border, rgba(255,255,255,0.45));
+  --btn-border-hover: rgba(255,255,255,0.7);
+  --btn-text: var(--glass-btn-text, rgba(28,28,30,0.92));
+  --btn-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.05);
+  --btn-shadow-hover: 0 6px 16px rgba(0,0,0,0.12);
+  --btn-shadow-active: 0 1px 2px rgba(0,0,0,0.08);
+  --btn-focus: var(--primary, #4a9eff);
 }
 [data-theme="dark"] {
-  --glass-btn-bg: rgba(28,28,30,0.55);
-  --glass-btn-border: rgba(255,255,255,0.12);
-  --glass-btn-text: rgba(245,245,245,0.92);
-  --glass-btn-shadow: 0 1px 3px rgba(0,0,0,0.25), 0 4px 12px rgba(0,0,0,0.15);
+  --btn-bg: var(--glass-btn-bg, rgba(28,28,30,0.55));
+  --btn-bg-hover: rgba(44,44,48,0.82);
+  --btn-bg-active: rgba(36,36,40,0.9);
+  --btn-border: var(--glass-btn-border, rgba(255,255,255,0.12));
+  --btn-border-hover: rgba(255,255,255,0.25);
+  --btn-text: var(--glass-btn-text, rgba(245,245,245,0.92));
+  --btn-shadow: 0 1px 3px rgba(0,0,0,0.25), 0 4px 12px rgba(0,0,0,0.15);
+  --btn-shadow-hover: 0 6px 16px rgba(0,0,0,0.28);
+  --btn-shadow-active: 0 1px 2px rgba(0,0,0,0.2);
 }
 
-.btn, .icon-btn, .chip, .btn.icon-btn-sm {
-  background: var(--glass-btn-bg) !important;
-  color: var(--glass-btn-text) !important;
-  border: 1px solid var(--glass-btn-border) !important;
-  border-radius: 14px !important;
-  font-weight: 600 !important;
-  font-size: 13px !important;
-  line-height: 1 !important;
-  cursor: pointer !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 8px !important;
-  white-space: nowrap !important;
-  flex-shrink: 0 !important;
-  box-sizing: border-box !important;
-  box-shadow: var(--glass-btn-shadow) !important;
-  transition: background .2s ease, border-color .2s ease, transform .15s ease, box-shadow .2s ease !important;
+:where(
+  .btn, .icon-btn, .chip, .btn.icon-btn-sm,
+  .close, .history-clear-btn, .apply-btn, .day-switch-btn,
+  .theme-tab, .theme-item-actions button, .btn-apply, .sub-del,
+  .h-tab, .clear-log-btn, .upd-btn, .upd-close, .mb-clear,
+  .change-pop-x, .lan-connect-btn, .rs-dd-btn
+) {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  min-height: var(--btn-h);
+  height: var(--btn-h);
+  padding: 0 var(--btn-px);
+  border-radius: var(--btn-radius);
+  border: 1px solid var(--btn-border);
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  font: inherit;
+  font-size: var(--btn-fs);
+  font-weight: var(--btn-fw);
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--btn-gap);
+  white-space: nowrap;
+  vertical-align: middle;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: var(--btn-shadow);
+  text-decoration: none;
+  transition: background .2s ease, border-color .2s ease, color .2s ease, transform .15s ease, box-shadow .2s ease, opacity .2s ease;
   backdrop-filter: blur(12px) saturate(140%);
   -webkit-backdrop-filter: blur(12px) saturate(140%);
 }
 
-.btn:hover, .icon-btn:hover, .chip:hover {
-  background: rgba(255,255,255,0.85) !important;
-  border-color: rgba(255,255,255,0.7) !important;
-  transform: translateY(-1px) !important;
-  box-shadow: 0 6px 16px rgba(0,0,0,0.12) !important;
-}
-[data-theme="dark"] .btn:hover, [data-theme="dark"] .icon-btn:hover, [data-theme="dark"] .chip:hover {
-  background: rgba(28,28,30,0.75) !important;
-  border-color: rgba(255,255,255,0.25) !important;
-}
-
-.btn:active, .icon-btn:active, .chip:active {
-  transform: translateY(0) scale(0.98) !important;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.08) !important;
+:where(
+  .btn, .icon-btn, .chip, .btn.icon-btn-sm,
+  .close, .history-clear-btn, .apply-btn, .day-switch-btn,
+  .theme-tab, .theme-item-actions button, .btn-apply, .sub-del,
+  .h-tab, .clear-log-btn, .upd-btn, .upd-close, .mb-clear,
+  .change-pop-x, .lan-connect-btn, .rs-dd-btn
+):hover {
+  background: var(--btn-bg-hover);
+  border-color: var(--btn-border-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--btn-shadow-hover);
 }
 
-.btn:focus-visible, .icon-btn:focus-visible, .chip:focus-visible {
-  outline: 2px solid var(--primary) !important;
-  outline-offset: 2px !important;
+:where(
+  .btn, .icon-btn, .chip, .btn.icon-btn-sm,
+  .close, .history-clear-btn, .apply-btn, .day-switch-btn,
+  .theme-tab, .theme-item-actions button, .btn-apply, .sub-del,
+  .h-tab, .clear-log-btn, .upd-btn, .upd-close, .mb-clear,
+  .change-pop-x, .lan-connect-btn, .rs-dd-btn
+):active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: var(--btn-shadow-active);
 }
 
-.btn:disabled, .icon-btn:disabled, .chip:disabled, .btn.icon-btn-sm:disabled {
-  opacity: .35 !important;
-  cursor: not-allowed !important;
-  transform: none !important;
-  box-shadow: none !important;
-  background: var(--surface-3) !important;
-  border-color: var(--border) !important;
+:where(
+  .btn, .icon-btn, .chip, .btn.icon-btn-sm,
+  .close, .history-clear-btn, .apply-btn, .day-switch-btn,
+  .theme-tab, .theme-item-actions button, .btn-apply, .sub-del,
+  .h-tab, .clear-log-btn, .upd-btn, .upd-close, .mb-clear,
+  .change-pop-x, .lan-connect-btn, .rs-dd-btn
+):focus-visible {
+  outline: 2px solid var(--btn-focus);
+  outline-offset: 2px;
 }
 
-.btn, .chip {
-  height: 36px !important;
-  padding: 0 14px !important;
-  min-height: 36px !important;
+:where(
+  .btn, .icon-btn, .chip, .btn.icon-btn-sm,
+  .close, .history-clear-btn, .apply-btn, .day-switch-btn,
+  .theme-tab, .theme-item-actions button, .btn-apply, .sub-del,
+  .h-tab, .clear-log-btn, .upd-btn, .upd-close, .mb-clear,
+  .change-pop-x, .lan-connect-btn, .rs-dd-btn
+):disabled,
+:where(.btn, .icon-btn, .chip).is-disabled {
+  opacity: .45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+  pointer-events: none;
 }
 
-.icon-btn, .btn.icon-btn-sm {
-  width: 40px !important;
-  height: 40px !important;
-  padding: 0 !important;
-  min-height: 40px !important;
-  border-radius: 14px !important;
+/* Іконкові кнопки: квадрат, той самий розмір */
+:where(.icon-btn, .btn.icon-btn-sm, .close, .history-clear-btn, .mb-clear, .change-pop-x, .upd-close) {
+  width: var(--btn-h);
+  min-width: var(--btn-h);
+  padding: 0;
 }
 
-.btn .material-symbols-rounded, .icon-btn .material-symbols-rounded, .btn svg, .icon-btn svg,
-.chip .material-symbols-rounded, .chip svg {
-  width: 18px !important; height: 18px !important;
-  flex-shrink: 0 !important;
-  display: block !important;
-  align-self: center !important;
+/* Іконки всередині кнопок: єдиний 20×20 */
+:where(.btn, .icon-btn, .chip, .btn.icon-btn-sm, .close, .history-clear-btn, .apply-btn, .day-switch-btn,
+  .theme-tab, .theme-item-actions button, .btn-apply, .sub-del, .h-tab, .clear-log-btn, .upd-btn, .upd-close, .mb-clear,
+  .change-pop-x, .lan-connect-btn, .rs-dd-btn) svg,
+:where(.btn, .icon-btn, .chip, .btn.icon-btn-sm, .close, .history-clear-btn, .apply-btn, .day-switch-btn,
+  .theme-tab, .theme-item-actions button, .btn-apply, .sub-del, .h-tab, .clear-log-btn, .upd-btn, .upd-close, .mb-clear,
+  .change-pop-x, .lan-connect-btn, .rs-dd-btn) .material-symbols-rounded {
+  width: var(--btn-icon) !important;
+  height: var(--btn-icon) !important;
+  flex: 0 0 var(--btn-icon);
+  display: block;
 }
 
-.chip.active {
-  background: var(--btn-bg) !important;
-  color: var(--btn-text) !important;
-  border-color: var(--btn-bg) !important;
-  font-weight: 700 !important;
+/* Активні/натиснуті стани (зберігаємо існуючу логіку) */
+.icon-btn.active-state,
+.icon-btn[aria-pressed="true"],
+.chip.active,
+.day-switch-btn.is-active,
+.theme-tab.active,
+.h-tab.active {
+  background: var(--primary, #4a9eff);
+  color: #fff;
+  border-color: var(--primary, #4a9eff);
 }
+.chip.active { background: var(--btn-bg-solid, var(--primary, #4a9eff)); border-color: var(--btn-bg-solid, var(--primary, #4a9eff)); }
 
-.icon-btn.active-state, .icon-btn[aria-pressed="true"] {
-  background: var(--primary) !important;
-  color: #fff !important;
-  border-color: var(--primary) !important;
+/* Варіанти, які вже використовуються в розмітці */
+.btn.secondary, .upd-btn.upd-btn-ghost {
+  background: transparent;
+}
+.btn.secondary:hover, .upd-btn.upd-btn-ghost:hover {
+  background: var(--btn-bg-hover);
+}
+.upd-btn.upd-btn-primary {
+  background: var(--primary, #4a9eff);
+  color: #fff;
+  border-color: var(--primary, #4a9eff);
+}
+.upd-btn.upd-btn-primary:hover {
+  filter: brightness(1.06);
+  background: var(--primary, #4a9eff);
 }
 
 .my-star {
-  width: 36px !important; height: 36px !important;
-  border-radius: 12px !important;
+  width: var(--btn-h) !important;
+  min-width: var(--btn-h) !important;
+  height: var(--btn-h) !important;
+  padding: 0 !important;
+  border-radius: var(--btn-radius) !important;
   background: rgba(255,255,255,0.08) !important;
   border: 1px solid rgba(255,255,255,0.12) !important;
   color: rgba(245,245,245,0.85) !important;
@@ -407,53 +477,16 @@ header button svg {
   align-items: center !important;
   justify-content: center !important;
   font-family: var(--font-ui) !important;
-  font-size: 16px !important; line-height: 1 !important; font-weight: 600 !important;
-  letter-spacing: 0.02em !important;
+  font-size: 16px !important;
+  line-height: 1 !important;
+  font-weight: 600 !important;
   box-shadow: 0 1px 3px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.08) !important;
-  backdrop-filter: blur(12px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
-  transition: transform .15s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease, color .2s ease !important;
-  cursor: pointer !important; padding: 0 !important; outline: none !important;
+  transition: background .2s ease, border-color .2s ease, transform .15s ease, box-shadow .2s ease, color .2s ease !important;
 }
-.my-star:hover {
-  transform: translateY(-1px) scale(1.05) !important;
-  background: rgba(255,255,255,0.14) !important;
-  border-color: rgba(255,255,255,0.25) !important;
-  color: rgba(255,255,255,0.95) !important;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.12) !important;
-}
-.my-star:active {
-  transform: translateY(0) scale(0.96) !important;
-  background: rgba(255,255,255,0.1) !important;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.06) !important;
-}
-.my-star:focus-visible {
-  outline: 2px solid rgba(90,200,250,0.55) !important; outline-offset: 2px !important;
-}
-.my-star.on {
-  background: rgba(90,200,250,0.14) !important;
-  border-color: rgba(90,200,250,0.55) !important;
-  color: #5ac8fa !important;
-  box-shadow: 0 0 14px rgba(90,200,250,0.25), 0 1px 3px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.1) !important;
-}
-.my-star.on:hover {
-  background: rgba(90,200,250,0.22) !important;
-  border-color: rgba(90,200,250,0.75) !important;
-  color: #90e0ff !important;
-  box-shadow: 0 0 22px rgba(90,200,250,0.35), 0 4px 12px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.15) !important;
-  transform: translateY(-1px) scale(1.05) !important;
-}
-
-  .icon-btn { background: var(--surface-2, rgba(120,120,128,0.12)); color: var(--btn-text); border:1px solid var(--surface-2, rgba(120,120,128,0.12));
-              width:44px; height:44px; padding:0; border-radius:14px; cursor:pointer;
-              display:inline-flex; align-items:center; justify-content:center; font-size:16px;
-              transition: background .2s ease, border-color .2s ease, transform .15s ease, box-shadow .2s ease;
-              box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
-.icon-btn:hover { background: var(--surface-3, rgba(120,120,128,0.22)); border-color: var(--surface-3, rgba(120,120,128,0.22)); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
-.icon-btn:active { transform: translateY(0) scale(0.97); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
-.icon-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.icon-btn[aria-pressed="true"], .icon-btn.active-state { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .icon-btn:hover { background: var(--surface-3, rgba(120,120,128,0.22)); border-color: var(--surface-3, rgba(120,120,128,0.22)); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+.my-star:hover { transform: translateY(-1px); background: rgba(255,255,255,0.14) !important; border-color: rgba(255,255,255,0.25) !important; color:#fff !important; }
+.my-star:active { transform: translateY(0) scale(0.98); }
+.my-star:focus-visible { outline: 2px solid rgba(90,200,250,0.55); outline-offset: 2px; }
+.my-star.on { background: rgba(90,200,250,0.14) !important; border-color: rgba(90,200,250,0.55) !important; color: #5ac8fa !important; }
   .wrap { max-width:1200px; margin:0 auto; padding:20px; }
   .stats { display:grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:20px; }
   .stat { background: var(--surface); border:2px solid rgba(245,158,11,.55); border-radius:14px; padding:10px 14px;
@@ -1183,9 +1216,7 @@ header button svg {
     border: 1px solid var(--border);
     box-shadow: var(--glass-shadow), var(--glass-inset);
   }
-  .icon-btn, .chip { border-radius: 14px; }
-  .chip { padding: 8px 14px; }
-  .icon-btn:hover { background: var(--surface-3); transform: none; }
+  .chip { padding: 0 14px; }
   .chip:hover { background: var(--glass-bg-strong); }
   .region-select, .search-input, .input-row input, .json-area { border-radius: 14px; }
   .region-select:focus, .search-input:focus, .input-row input:focus {
@@ -1264,13 +1295,10 @@ header button svg {
   }
   .btn:hover { transform: translateY(-1px); }
 
-  /* кнопка-іконка (деталі) — квадратна, з SVG-гліфом */
-  .btn.icon-btn-sm {
-    width:32px; height:32px; padding:0; border-radius:11px;
-    display:inline-flex; align-items:center; justify-content:center; flex:none;
-  }
-  .btn.icon-btn-sm .ic { width:15px; height:15px; fill:currentColor; display:block; transition:transform .18s ease; }
-  .btn.icon-btn-sm:hover .ic { transform:scale(1.12); }
+  /* кнопка-іконка (деталі) — успадковує єдину систему */
+  .btn.icon-btn-sm { padding:0; }
+  .btn.icon-btn-sm .ic { width:20px; height:20px; fill:currentColor; display:block; transition:transform .18s ease; }
+  .btn.icon-btn-sm:hover .ic { transform:scale(1.08); }
 
   /* --- оверлеї: затемнення під склом (HIG: 35% dim для clear-варіанта) --- */
   .overlay { background: rgba(0,0,0,.42); -webkit-backdrop-filter: blur(22px) saturate(140%); backdrop-filter: blur(22px) saturate(140%); }
@@ -1378,8 +1406,8 @@ header button svg {
 
   /* --- доступність: цілі дотику на тач-пристроях --- */
   @media (pointer: coarse) {
-    .chip, .icon-btn, .btn, .view-toggle button, .my-star { min-height: 44px; }
-    .icon-btn { width: 44px; }
+    .chip, .icon-btn, .btn, .view-toggle button, .my-star, .close, .history-clear-btn, .apply-btn, .day-switch-btn, .theme-tab, .upd-btn { min-height: 44px; height: 44px; }
+    .icon-btn, .close, .history-clear-btn, .mb-clear, .change-pop-x, .upd-close, .btn.icon-btn-sm { width: 44px; min-width: 44px; }
     .bar-row { padding: 10px 14px; border-radius: 18px; }
   }
 
@@ -2458,14 +2486,12 @@ html[data-theme] body > header button:is(#refreshBtn,#refreshSiteBtn,#refreshCek
   transform:translateY(-2px);
   box-shadow:0 0 18px rgba(0,229,255,.50), inset 0 1px 0 rgba(255,255,255,.20) !important;
 }
-html[data-theme] body > header button#refreshBtn,
 html[data-theme] body > header button#refreshSiteBtn,
 header button#refreshCekBtn{
   background:linear-gradient(160deg,rgba(255,45,149,.24),rgba(0,0,0,.45)) !important;
   border-color:rgba(255,45,149,.75) !important;
   box-shadow:0 0 14px rgba(255,45,149,.42), inset 0 1px 0 rgba(255,255,255,.14) !important;
 }
-html[data-theme] body > header button#refreshBtn:hover{ box-shadow:0 0 20px rgba(255,45,149,.65), inset 0 1px 0 rgba(255,255,255,.20) !important; }
 html[data-theme] body > header button#soundBtn{ color:#ff8dc4 !important; border-color:rgba(255,45,149,.55) !important; }
 html[data-theme] body > header button:is(#refreshBtn,#refreshSiteBtn,#refreshCekBtn,#tgReportBtn,#tgChangesBtn,#soundBtn) .material-symbols-rounded,
 html[data-theme] body > header button:is(#refreshBtn,#refreshSiteBtn,#refreshCekBtn,#tgReportBtn,#tgChangesBtn,#soundBtn) svg{ filter:drop-shadow(0 0 6px currentColor); }
@@ -3351,18 +3377,12 @@ body #queues .my-star.on{
   .row-scale .rs-select{ max-width:132px; }
   .row-scale .rs-ticks{ font-size:8px; }
 }
-#tgReportBtn .dt-ico, #tgChangesBtn .dt-ico{ background:transparent !important; background-image:none !important; border-color:transparent !important; box-shadow:none !important; white-space:nowrap; font-family:Impact,"Arial Black",sans-serif !important; font-size:14px !important; font-weight:900 !important; font-style:normal !important; letter-spacing:.02em !important; text-transform:uppercase !important; color:#fff !important; font-variant-numeric:tabular-nums; line-height:1; }
+#tgReportBtn .dt-ico, #tgChangesBtn .dt-ico, #refreshBtn .dt-ico{ background:transparent !important; background-image:none !important; border-color:transparent !important; box-shadow:none !important; white-space:nowrap; font-family:Impact,"Arial Black",sans-serif !important; font-size:14px !important; font-weight:900 !important; font-style:normal !important; letter-spacing:.02em !important; text-transform:uppercase !important; color:#fff !important; font-variant-numeric:tabular-nums; line-height:1; }
 #historyBtn .hb-label{ font-family:Impact,"Arial Black",sans-serif !important; font-size:14px !important; font-weight:900 !important; font-style:normal !important; letter-spacing:.02em !important; text-transform:uppercase !important; color:#fff !important; }
 #refreshBtn > span:nth-of-type(1){ font-size:20px !important; color:#fff !important; }
 body > header .meta .meta-val{ font-size:14px !important; text-shadow:0 0 8px rgba(255,45,149,.45) !important; }
 html[data-theme] body > header{ gap:6px !important; }
-html[data-theme] body > header > button#tgReportBtn, html[data-theme] body > header > button#tgChangesBtn{ padding-left:3px !important; padding-right:3px !important; }
-html[data-theme] body > header > button#refreshBtn#refreshBtn{ padding-left:10px !important; padding-right:10px !important; }
 #refreshBtn > span:nth-of-type(2){ font-family:Impact,"Arial Black",sans-serif !important; font-size:14px !important; font-weight:900 !important; font-style:normal !important; letter-spacing:.02em !important; text-transform:uppercase !important; color:#fff !important; }
-html[data-theme] body > header > button#refreshBtn#refreshBtn{ padding-left:12px !important; padding-right:12px !important; }
-html[data-theme] body > header > button#historyBtn#historyBtn{ padding-left:12px !important; padding-right:12px !important; }
-html[data-theme] body > header > button:is(#tgReportBtn,#tgChangesBtn,#saveRegionsBtn){ padding-left:12px !important; padding-right:12px !important; }
-html[data-theme] body > header > button:is(#tgReportBtn,#tgChangesBtn,#saveRegionsBtn):hover{ transform:skewX(-5deg) translateY(-1px) !important; }
 html[data-theme] body > header > button:is(#refreshBtn,#tgReportBtn,#tgChangesBtn,#saveRegionsBtn,#historyBtn):focus-visible{ outline:2px solid #ffb020 !important; outline-offset:2px !important; }
 /* Кнопки шапки — по центру: заголовок і мета фіксуються по краях. */
 body > header{ justify-content:center; }
@@ -3382,13 +3402,14 @@ body > header .meta{ position:absolute; right:16px; top:50% !important; transfor
   <span class="gta6-mark" aria-hidden="true">VI</span>
   <span class="gta6-hud" aria-hidden="true"></span>
   <h1><span class="title-ny"><svg class="gta-vi" style="font-style:normal" viewBox="0 0 300 56" role="img" aria-label="SvitloDASH" fill="none"><defs><linearGradient id="svitloBolt2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2d95"/><stop offset="1" stop-color="#00e5ff"/></linearGradient><linearGradient id="svitloTxt2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#bfe9ff"/><stop offset="1" stop-color="#37b6ff"/></linearGradient><linearGradient id="svitloBar2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff2d95"/><stop offset="0.55" stop-color="#a855f7"/><stop offset="1" stop-color="#00e5ff"/></linearGradient></defs><path d="M16 8 L296 8 L286 48 L6 48 Z" fill="#0b0f1e" fill-opacity="0.88" stroke="rgba(255,255,255,0.38)" stroke-width="1.5"/><path d="M40 6 L20 30 L31 30 L25 50 L49 24 L37 24 L45 6 Z" fill="url(#svitloBolt2)"/><g transform="translate(62,0) skewX(-8)"><text x="0" y="37" font-size="27" font-weight="900" letter-spacing="1.5" font-family="ui-monospace,'SF Mono',Menlo,Consolas,monospace"><tspan fill="url(#svitloTxt2)">SVITLO</tspan><tspan fill="#ff2d95">DASH</tspan></text></g><path d="M64 42 L288 42 L284 48 L60 48 Z" fill="url(#svitloBar2)"/><rect x="272" y="12" width="5" height="5" fill="#00e5ff"/><rect x="282" y="12" width="5" height="5" fill="#ff2d95"/></svg><span class="app-ver-stack"><span class="app-ver" id="appVer" hidden></span><span class="app-peer" id="appPeer" hidden></span></span></span></h1>
-  <button class="btn apple-glass-btn" id="refreshBtn" title="Оновити дані з Telegram-каналів і ЦЕК" aria-label="Оновити дані з Telegram і ЦЕК"><span class="material-symbols-rounded" aria-hidden="true">refresh</span> <span>Оновити</span></button>
-  <button class="btn" id="tgReportBtn" title="Сьогодні і завтра — звіт для Telegram одним повідомленням" aria-label="Сьогодні і завтра — звіт для Telegram одним повідомленням"><span class="dt-ico" aria-hidden="true">10.12 – 11.12</span></button>
-  <button class="btn" id="saveRegionsBtn" title="Зберегти всі дані додатка: області, налаштування й стан." aria-label="Зберегти дані додатка" aria-pressed="false"><svg class="save-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="save-path" d="M5 3h11l3 3v15H5V3zm2 2v6h8V5H7zm0 10v4h10v-4H7z" fill="currentColor"/><path class="lock-path" d="M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h1zm2 0h6V7a3 3 0 0 0-6 0v3z" fill="currentColor"/></svg></button>
+  <style id="refreshRetroStyle">/* unified: refresh uses the shared .icon-btn system */</style>
+<button class="icon-btn" id="refreshBtn" title="Оновити дані з Telegram-каналів і ЦЕК" aria-label="Оновити дані з Telegram і ЦЕК"><svg class="icon-refresh" viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true" style="display:block"><path fill-rule="evenodd" d="M8 1.5A6.5 6.5 0 0 0 1.56 7.25H3.3A4.8 4.8 0 0 1 8 3.2c1.48 0 2.8.67 3.68 1.72L9.8 6.8h5.2V1.6l-1.85 1.85A6.47 6.47 0 0 0 8 1.5zm6.44 7.25H12.7A4.8 4.8 0 0 1 8 12.8c-1.48 0-2.8-.67-3.68-1.72l1.88-1.88H1v5.2l1.85-1.85A6.47 6.47 0 0 0 8 14.5a6.5 6.5 0 0 0 6.44-5.75z"></path></svg></button>
+  <button class="icon-btn" id="tgReportBtn" title="Сьогодні і завтра — звіт для Telegram одним повідомленням" aria-label="Сьогодні і завтра — звіт для Telegram одним повідомленням"><svg class="icon-tg" viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true" style="display:block"><path d="M15.964.686a.5.5 0 0 0-.65-.65L.767 5.855H.766l-.452.18a.5.5 0 0 0-.082.887l.41.26.001.002 4.995 3.178 3.178 4.995.002.002.26.41a.5.5 0 0 0 .886-.083zm-1.833 1.89L6.637 10.07l-.215-.338a.5.5 0 0 0-.154-.154l-.338-.215 7.494-7.494 1.178-.471z"/></svg></button>
+  <button class="icon-btn" id="saveRegionsBtn" title="Зберегти всі дані додатка: області, налаштування й стан." aria-label="Зберегти дані додатка" aria-pressed="false"><svg class="save-ico" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false" style="display:block"><path class="save-path" d="M5 3h11l3 3v15H5V3zm2 2v6h8V5H7zm0 10v4h10v-4H7z" fill="currentColor"/><path class="lock-path" d="M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h1zm2 0h6V7a3 3 0 0 0-6 0v3z" fill="currentColor"/></svg></button>
 
-  <button class="icon-btn" id="soundBtn" title="Звук при змінах: увімкнено" aria-label="Звук при змінах: увімкнено"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c3.95-.49 7-3.85 7-8.77s-3.05-8.28-7-8.77z"/></svg></button>
+  <button class="icon-btn" id="soundBtn" title="Звук при змінах: увімкнено" aria-label="Звук при змінах: увімкнено"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" style="display:block"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c3.95-.49 7-3.85 7-8.77s-3.05-8.28-7-8.77z"/></svg></button>
   
-  <button class="icon-btn" id="updateBtn" title="Оновлення застосунку з GitHub" aria-label="Перевірити оновлення з GitHub"><svg class="icon-github" viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true" style="display:block"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></button>
+  <button class="icon-btn" id="lanBtn" title="Підключення по LAN" aria-label="Підключення по LAN"><svg class="icon-lan" viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true" style="display:block"><path d="M6.5 1h3v2h-1v2h3.25c.69 0 1.25.56 1.25 1.25V9h1v4h-4V9h1V7H9v2h1v4H6V9h1V7H4v2h1v4H1V9h1V6.25C2 5.56 2.56 5 3.25 5H6.5V3h-1V1h1zm-4.5 9v2h2v-2H2zm5 0v2h2v-2H7zm5 0v2h2v-2h-2z"/></svg></button>
   <div class="meta" id="meta"></div>
 </header>
 <!-- Перемикач теми GTA SA прибрано: панель завжди в стилі SA -->
@@ -3436,7 +3457,7 @@ body > header .meta{ position:absolute; right:16px; top:50% !important; transfor
             <h2>Історія змін</h2>
           </div>
           <span class="card-count" id="historyCountChip"></span>
-          <button type="button" class="history-clear-btn" id="clearHistoryBtn" title="Очистити історію змін" aria-label="Очистити історію змін"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9.5 7V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v2"/><path d="M6.2 7l.9 12.1A1.8 1.8 0 0 0 8.9 20.8h6.2a1.8 1.8 0 0 0 1.8-1.7L17.8 7"/><path d="M10 11v5M14 11v5"/></svg></button>
+          <button type="button" class="history-clear-btn" id="clearHistoryBtn" title="Очистити історію змін" aria-label="Очистити історію змін"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M4 7h16"/><path d="M9.5 7V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v2"/><path d="M6.2 7l.9 12.1A1.8 1.8 0 0 0 8.9 20.8h6.2a1.8 1.8 0 0 0 1.8-1.7L17.8 7"/><path d="M10 11v5M14 11v5"/></svg></button>
         </div>
       </div>
       <div class="change-history-wrap">
@@ -3529,7 +3550,7 @@ body > header .meta{ position:absolute; right:16px; top:50% !important; transfor
         <h3 id="modalTitle">Оновлення графіків</h3>
         <div class="sub" id="modalSub"></div>
       </div>
-      <button class="close" id="closeModal" type="button" aria-label="Закрити">×</button>
+      <button class="close" id="closeModal" type="button" aria-label="Закрити"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="display:block"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="modal-body" id="modalBody"></div>
   </div>
@@ -3543,7 +3564,7 @@ body > header .meta{ position:absolute; right:16px; top:50% !important; transfor
         <h3 id="themeModalTitle">Керування темами</h3>
         <div class="sub" id="themeModalSub">Вибір, створення, редагування та імпорт/експорт тем</div>
       </div>
-      <button class="close" id="closeThemeModal" type="button" aria-label="Закрити">×</button>
+      <button class="close" id="closeThemeModal" type="button" aria-label="Закрити"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="display:block"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="modal-body" id="themeModalBody">
       <!-- Tabs -->
@@ -4045,7 +4066,7 @@ function renderMyBar(){
       '</div>' +
     '</div>' +
     '<button class="mb-clear" id="clearMyBtn" title="Прибрати мою чергу" aria-label="Прибрати мою чергу">' +
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>' +
+      '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>' +
     '</button>';
   $('clearMyBtn').addEventListener('click', clearMy);
 }
@@ -4242,6 +4263,8 @@ function registerPWA(){
 const SCHED_STATE_KEY = 'bz_sched_state_v2';
 const SCHED_NEW_KEY = 'bz_sched_new_v2';
 const SCHED_UPDATED_KEY = 'bz_sched_updated_v2';
+const SCHED_NEW_TS_KEY = 'bz_sched_new_ts_v1';
+const SCHED_UPDATED_TS_KEY = 'bz_sched_updated_ts_v1';
 const SCHED_TIMES_KEY = 'bz_sched_times_v2';
 /* Яка саме черга змінилася — окремо від загальної позначки області.
    Час зміни зберігаємо окремо: перегляд області знімає позначку «не прочитано»,
@@ -4743,6 +4766,33 @@ function loadUpdatedMarks(){
 function saveUpdatedMarks(marks){
   try { localStorage.setItem(SCHED_UPDATED_KEY, JSON.stringify(marks)); } catch(e){}
 }
+function loadMarkTsMap(key){
+  try {
+    const o = JSON.parse(localStorage.getItem(key) || 'null');
+    return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+  } catch(e){ return {}; }
+}
+function saveMarkTsMap(key, map){
+  try { localStorage.setItem(key, JSON.stringify(map)); } catch(e){}
+}
+/* Час створення поточної позначки NEW/оновлено для області й дня:
+   потрібен, щоб стара синхронізована «переглянуто» не гасила новішу позначку. */
+function markTsFor(day, slug){
+  const canon = markSlug(day, slug);
+  const prefix = day + '|' + canon + '|';
+  const newMarks = loadNewMarks();
+  const newTs = loadMarkTsMap(SCHED_NEW_TS_KEY);
+  const updMarks = loadUpdatedMarks();
+  const updTs = loadMarkTsMap(SCHED_UPDATED_TS_KEY);
+  let best = 0;
+  for(const k of Object.keys(newMarks)){
+    if(k.startsWith(prefix)){ const t = +newTs[k] || 0; if(t > best) best = t; }
+  }
+  for(const k of Object.keys(updMarks)){
+    if(k.startsWith(prefix)){ const t = +updTs[k] || 0; if(t > best) best = t; }
+  }
+  return best;
+}
 function updatedMarkKey(day, slug, date){
   return day + '|' + markSlug(day, slug) + '|' + (date || '');
 }
@@ -5004,14 +5054,19 @@ function pruneNewMarks(){
 /* Позначка переглянута — прибираємо NEW для цієї області й дня. */
 function clearNewMark(day, slug){
   const marks = loadNewMarks();
-  let dirty = false;
+  const tsMap = loadMarkTsMap(SCHED_NEW_TS_KEY);
+  let dirty = false, tsDirty = false;
   const prefix = day + '|' + markSlug(day, slug) + '|';
   for(const k of Object.keys(marks)){
     if(k.startsWith(prefix)){ delete marks[k]; dirty = true; }
   }
+  for(const k of Object.keys(tsMap)){
+    if(k.startsWith(prefix)){ delete tsMap[k]; tsDirty = true; }
+  }
   if(dirty) saveNewMarks(marks);
+  if(tsDirty) saveMarkTsMap(SCHED_NEW_TS_KEY, tsMap);
   clearQueueChangedMarks(day, slug);
-  return dirty;
+  return dirty || tsDirty;
 }
 /* Переглянули область — знімаємо позначки змін окремих черг. */
 function clearQueueChangedMarks(day, slug){
@@ -5027,14 +5082,19 @@ function clearQueueChangedMarks(day, slug){
 /* Переглянули оновлений графік — блакитний акцент більше не потрібен. */
 function clearUpdatedMark(day, slug){
   const marks = loadUpdatedMarks();
-  let dirty = false;
+  const tsMap = loadMarkTsMap(SCHED_UPDATED_TS_KEY);
+  let dirty = false, tsDirty = false;
   const prefix = day + '|' + markSlug(day, slug) + '|';
   for(const k of Object.keys(marks)){
     if(k.startsWith(prefix)){ delete marks[k]; dirty = true; }
   }
+  for(const k of Object.keys(tsMap)){
+    if(k.startsWith(prefix)){ delete tsMap[k]; tsDirty = true; }
+  }
   if(dirty) saveUpdatedMarks(marks);
+  if(tsDirty) saveMarkTsMap(SCHED_UPDATED_TS_KEY, tsMap);
   clearQueueChangedMarks(day, slug);
-  return dirty;
+  return dirty || tsDirty;
 }
 /* Анімація появи має відтворитися один раз — далі лишається тільки стан. */
 function markNewAnimated(day, slug, date){
@@ -5112,6 +5172,10 @@ function noteScheduleData(day, data){
   let marksDirty = false;
   const updatedMarks = loadUpdatedMarks();
   let updatedMarksDirty = false;
+  const newTsMap = loadMarkTsMap(SCHED_NEW_TS_KEY);
+  let newTsDirty = false;
+  const updTsMap = loadMarkTsMap(SCHED_UPDATED_TS_KEY);
+  let updTsDirty = false;
   const times = loadSchedTimes();
   let timesDirty = false;
   const queueChanged = loadQueueChangedMarks();
@@ -5163,10 +5227,16 @@ function noteScheduleData(day, data){
     if(!seeding && !firstForDay && !todayBaseline && prev && prev.d === date){
       if(pub && !prev.p){
         const mk = newMarkKey(day, r.slug, date);
-        if(!Object.prototype.hasOwnProperty.call(marks, mk)){ marks[mk] = 0; marksDirty = true; }
+        if(!Object.prototype.hasOwnProperty.call(marks, mk)){
+          marks[mk] = 0; marksDirty = true;
+          newTsMap[mk] = Date.now(); newTsDirty = true;
+        }
         // Новий графік — це «новий», а не «оновлено».
         const uk = updatedMarkKey(day, r.slug, date);
-        if(Object.prototype.hasOwnProperty.call(updatedMarks, uk)){ delete updatedMarks[uk]; updatedMarksDirty = true; }
+        if(Object.prototype.hasOwnProperty.call(updatedMarks, uk)){
+          delete updatedMarks[uk]; updatedMarksDirty = true;
+          if(Object.prototype.hasOwnProperty.call(updTsMap, uk)){ delete updTsMap[uk]; updTsDirty = true; }
+        }
         clearQueueChanged(day, r.slug);
         if(day === 'today') unmarkTodayViewed(r.slug);
         recordTime(r, date, sourceTime, prev);
@@ -5174,9 +5244,15 @@ function noteScheduleData(day, data){
       } else if(pub && prev.p && prev.s !== sig){
         // Вміст графіка змінився — статус «оновлено», попередній NEW знімаємо.
         const uk = updatedMarkKey(day, r.slug, date);
-        if(!Object.prototype.hasOwnProperty.call(updatedMarks, uk)){ updatedMarks[uk] = 1; updatedMarksDirty = true; }
+        if(!Object.prototype.hasOwnProperty.call(updatedMarks, uk)){
+          updatedMarks[uk] = 1; updatedMarksDirty = true;
+          updTsMap[uk] = Date.now(); updTsDirty = true;
+        }
         const mk = newMarkKey(day, r.slug, date);
-        if(Object.prototype.hasOwnProperty.call(marks, mk)){ delete marks[mk]; marksDirty = true; }
+        if(Object.prototype.hasOwnProperty.call(marks, mk)){
+          delete marks[mk]; marksDirty = true;
+          if(Object.prototype.hasOwnProperty.call(newTsMap, mk)){ delete newTsMap[mk]; newTsDirty = true; }
+        }
         if(day === 'today') unmarkTodayViewed(r.slug);
         recordTime(r, date, sourceTime, prev);
         out.updated.push({day, slug:r.slug, date});
@@ -5220,9 +5296,15 @@ function noteScheduleData(day, data){
       // Раніше зміна дати (наприклад, 23.11 → 24.11) не вважалася новою,
       // тому рядок одразу показував «оновлено» замість «новий».
       const mk = newMarkKey(day, r.slug, date);
-      if(!Object.prototype.hasOwnProperty.call(marks, mk)){ marks[mk] = 0; marksDirty = true; }
+      if(!Object.prototype.hasOwnProperty.call(marks, mk)){
+        marks[mk] = 0; marksDirty = true;
+        newTsMap[mk] = Date.now(); newTsDirty = true;
+      }
       const uk = updatedMarkKey(day, r.slug, date);
-      if(Object.prototype.hasOwnProperty.call(updatedMarks, uk)){ delete updatedMarks[uk]; updatedMarksDirty = true; }
+      if(Object.prototype.hasOwnProperty.call(updatedMarks, uk)){
+        delete updatedMarks[uk]; updatedMarksDirty = true;
+        if(Object.prototype.hasOwnProperty.call(updTsMap, uk)){ delete updTsMap[uk]; updTsDirty = true; }
+      }
       clearQueueChanged(day, r.slug);
       if(day === 'today') unmarkTodayViewed(r.slug);
       recordTime(r, date, sourceTime, prev);
@@ -5239,8 +5321,14 @@ function noteScheduleData(day, data){
       for(const mk of Object.keys(marks)){
         if(mk.startsWith(prefix)){ delete marks[mk]; marksDirty = true; }
       }
+      for(const mk of Object.keys(newTsMap)){
+        if(mk.startsWith(prefix)){ delete newTsMap[mk]; newTsDirty = true; }
+      }
       for(const uk of Object.keys(updatedMarks)){
         if(uk.startsWith(prefix)){ delete updatedMarks[uk]; updatedMarksDirty = true; }
+      }
+      for(const uk of Object.keys(updTsMap)){
+        if(uk.startsWith(prefix)){ delete updTsMap[uk]; updTsDirty = true; }
       }
       for(const tk of Object.keys(times)){
         if(tk.startsWith(prefix)){ delete times[tk]; timesDirty = true; }
@@ -5254,6 +5342,8 @@ function noteScheduleData(day, data){
   saveSchedState(state);
   if(marksDirty) saveNewMarks(marks);
   if(updatedMarksDirty) saveUpdatedMarks(updatedMarks);
+  if(newTsDirty) saveMarkTsMap(SCHED_NEW_TS_KEY, newTsMap);
+  if(updTsDirty) saveMarkTsMap(SCHED_UPDATED_TS_KEY, updTsMap);
   if(timesDirty) saveSchedTimes(times);
   if(queueChangedDirty) saveQueueChangedMarks(queueChanged);
   if(queueTimesDirty) saveQueueChangeTimes(queueTimes);
@@ -6294,8 +6384,8 @@ $('regionSelect').addEventListener('change', e=>{
   const slug = e.target.value;
   try { localStorage.setItem('bz_region', slug); } catch(err){}
   renderQueues(slug);
-  clearTodayDot(slug);
-  markTomorrowViewed(slug);
+  const _autoMark = !(typeof _skipAutoMarkViewed !== 'undefined' && _skipAutoMarkViewed && _skipAutoMarkViewed === slug);
+  if(_autoMark){ clearTodayDot(slug); markTomorrowViewed(slug); }
   // Швидке перемикання: не перемальовуємо весь список, лише підсвічуємо активний рядок.
   document.querySelectorAll('#chart .bar-row, #chartTomorrow .bar-row').forEach(el=>{
     el.classList.toggle('active', el.dataset.slug === slug);
@@ -6656,7 +6746,7 @@ function paintChangePops(){
       `<span class="change-pop-name">${esc(name)}<span class="change-pop-day">${esc(dayLabel)}</span></span>` +
       lines + more +
       `</span>` +
-      `<button class="change-pop-x" type="button" title="Приховати зміни області" aria-label="Приховати зміни області">×</button>`;
+      `<button class="change-pop-x" type="button" title="Приховати зміни області" aria-label="Приховати зміни області"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="display:block"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
     el.addEventListener('click', ()=>openRegionChanges(g.slug));
     el.addEventListener('keydown', e=>{
       if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openRegionChanges(g.slug); }
@@ -6866,8 +6956,8 @@ function showJsonModal(jsonText){
   $('modalBody').innerHTML =
     `<textarea id="jsonArea" readonly style="width:100%;height:260px;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px;font-family:var(--font-ui);font-size:12px;">${jsonText.replace(/</g,'&lt;')}</textarea>
      <div style="margin-top:10px;display:flex;gap:8px;">
-       <button class="btn" id="copyAreaBtn" title="Скопіювати JSON" aria-label="Скопіювати JSON">📋</button>
-       <button class="btn secondary" id="closeAreaBtn" title="Закрити" aria-label="Закрити">✕</button>
+       <button class="icon-btn" id="copyAreaBtn" title="Скопіювати JSON" aria-label="Скопіювати JSON"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><rect x="9" y="9" width="10" height="10" rx="2"/><path d="M7 15H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v1"/></svg></button>
+       <button class="icon-btn" id="closeAreaBtn" title="Закрити" aria-label="Закрити"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="display:block"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
      </div>`;
   $('overlay').classList.add('show');
   const area = $('jsonArea');
@@ -6933,6 +7023,7 @@ function yesterdayRegionForSlug(slug){
    Синхронна частина завжди показує актуальні дані, що вже є в пам'яті;
    фонова довантажка днів не може перетерти JSON іншої області. */
 let _jsonPreviewSeq = 0;
+let _skipAutoMarkViewed = '';
 // Кнопка JSON у рядку копіює сама — не подвоюємо автоматичне копіювання.
 let _skipAutoCopyJson = false;
 // Покидаємо буфер у спокої під час першого завантаження сторінки.
@@ -8268,18 +8359,23 @@ function syncSelectedRegion(){
   }
 }
 
-function selectRegionInList(slug){
+function selectRegionInList(slug, opts){
+  const o = opts || {};
+  const markViewed = o.markViewed === true;
   const sel = $('regionSelect');
   if(!sel || ![...sel.options].some(o=>o.value===slug)) return false;
   if(sel.value === slug){
     renderQueues(slug);
-    clearTodayDot(slug);
-    markTomorrowViewed(slug);
+    if(markViewed){ clearTodayDot(slug); markTomorrowViewed(slug); }
     renderChartOnly();
     try { localStorage.setItem('bz_region', slug); } catch(e){}
   } else {
+    // change-обробник сам викликає clearTodayDot/markTomorrowViewed для явного вибору користувача.
+    // Для програмних викликів (копіювання JSON, відновлення стану) не позначаємо як переглянуте.
+    if(!markViewed) _skipAutoMarkViewed = slug;
     sel.value = slug;
     sel.dispatchEvent(new Event('change'));
+    if(!markViewed) _skipAutoMarkViewed = '';
   }
   const row = [...document.querySelectorAll('.bar-row')].find(x=>x.dataset.slug===slug);
   if(row) row.scrollIntoView({block:'nearest', behavior:'smooth'});
@@ -8610,6 +8706,34 @@ function markTodayChanges(changes){
 /* Явно пам'ятаємо переглянуті області на сьогодні — як для завтра.
    Це переживає перезапуск додатка й заважає знову показувати «непрочитано». */
 const TODAY_VIEWED_KEY = 'bz_today_viewed';
+const TODAY_CLICKED_KEY = 'bz_today_clicked_v1';
+const TOMORROW_CLICKED_KEY = 'bz_tomorrow_clicked_v1';
+function loadClickedViews(day){
+  const today = kyivTodayISO();
+  const key = day === 'tomorrow' ? TOMORROW_CLICKED_KEY : TODAY_CLICKED_KEY;
+  try {
+    const o = JSON.parse(localStorage.getItem(key) || 'null');
+    if(o && o.date === today && o.items && typeof o.items === 'object' && !Array.isArray(o.items)) return o.items;
+  } catch(e){}
+  return {};
+}
+function saveClickedViews(day, items){
+  const key = day === 'tomorrow' ? TOMORROW_CLICKED_KEY : TODAY_CLICKED_KEY;
+  try { localStorage.setItem(key, JSON.stringify({date: kyivTodayISO(), items: items || {}})); } catch(e){}
+}
+function recordClickedView(day, slug){
+  if(!slug) return;
+  const items = loadClickedViews(day);
+  items[slug] = Date.now();
+  saveClickedViews(day, items);
+}
+function unrecordClickedView(day, slug){
+  if(!slug) return;
+  const items = loadClickedViews(day);
+  if(!Object.prototype.hasOwnProperty.call(items, slug)) return;
+  delete items[slug];
+  saveClickedViews(day, items);
+}
 let _todayViewed = null, _todayViewedDate = '';
 function loadTodayViewed(){
   const today = kyivTodayISO();
@@ -8625,14 +8749,17 @@ function loadTodayViewed(){
 }
 function markTodayViewed(slug){
   if(!slug) return;
+  recordClickedView('today', slug);
   const viewed = loadTodayViewed();
-  if(viewed.has(slug)) return;
-  viewed.add(slug);
-  try { localStorage.setItem(TODAY_VIEWED_KEY, JSON.stringify({date:_todayViewedDate, slugs:[...viewed]})); } catch(e){}
+  if(!viewed.has(slug)){
+    viewed.add(slug);
+    try { localStorage.setItem(TODAY_VIEWED_KEY, JSON.stringify({date:_todayViewedDate, slugs:[...viewed]})); } catch(e){}
+  }
   try { rsPushLocalState(); } catch(e){}
 }
 function unmarkTodayViewed(slug){
   if(!slug) return;
+  unrecordClickedView('today', slug);
   const viewed = loadTodayViewed();
   if(!viewed.has(slug)) return;
   viewed.delete(slug);
@@ -8642,7 +8769,16 @@ function unmarkTodayViewed(slug){
 /* При відкритті дашборду вважаємо вже наявні графіки прочитаними,
    щоб вони не світилися як «непрочитані» одразу після запуску.
    Позначки з'являються лише після реальної публікації/зміни графіка. */
+const TODAY_BASELINE_KEY = 'bz_today_baseline_date';
 function markAllTodayViewed(){
+  /* Baseline застосовуємо рівно один раз на добу — при першому відкритті.
+     Інакше після оновлень (які знімають позначку «переглянуто» для області)
+     наступне перезавантаження знову позначало б усе прочитаним і бейдж
+     «новий» без кліку перетворювався б на «оновлено». */
+  const _today = kyivTodayISO();
+  try {
+    if(localStorage.getItem(TODAY_BASELINE_KEY) === _today) return;
+  } catch(e){}
   const viewed = loadTodayViewed();
   const regions = (todayData().regions || []).filter(r=>r && r.published && r.slug);
   if(!regions.length) return;
@@ -8669,6 +8805,7 @@ function markAllTodayViewed(){
   if(mD) saveNewMarks(marks);
   if(uD) saveUpdatedMarks(updated);
   if(qD) saveQueueChangedMarks(queueChanged);
+  try { localStorage.setItem(TODAY_BASELINE_KEY, _today); } catch(e){}
 }
 
 /* Миттєво міняємо підпис рядка без перемальовування всього списку. */
@@ -8729,6 +8866,7 @@ function loadTomorrowViewed(){
 
 function markTomorrowViewed(slug){
   if(!slug) return;
+  recordClickedView('tomorrow', slug);
   // Переглянули графік на завтра — позначка NEW більше не потрібна.
   if(clearNewMark('tomorrow', slug)){
     document.querySelectorAll('.day-ico[data-day="tomorrow"][data-slug="' + slug + '"]')
@@ -8739,12 +8877,13 @@ function markTomorrowViewed(slug){
       .forEach(btn=>btn.classList.remove('is-updated'));
   }
   const viewed = loadTomorrowViewed();
-  if(viewed.has(slug)) return;
-  viewed.add(slug);
-  try {
-    localStorage.setItem('bz_tomorrow_viewed',
-      JSON.stringify({date: _tomorrowViewedDate, slugs: [...viewed]}));
-  } catch(e){}
+  if(!viewed.has(slug)){
+    viewed.add(slug);
+    try {
+      localStorage.setItem('bz_tomorrow_viewed',
+        JSON.stringify({date: _tomorrowViewedDate, slugs: [...viewed]}));
+    } catch(e){}
+  }
   try { rsPushLocalState(); } catch(e){}
 }
 
@@ -8768,8 +8907,14 @@ function rsCollectLocalMarks(){
   const marks = [];
   const today = kyivTodayISO();
   const now = Date.now();
-  try { for(const slug of loadTodayViewed()) marks.push({kind:'viewed_today', key:slug, date:today, ts:now}); } catch(e){}
-  try { for(const slug of loadTomorrowViewed()) marks.push({kind:'viewed_tomorrow', key:slug, date:today, ts:now}); } catch(e){}
+  try {
+    const tv = loadClickedViews('today');
+    for(const slug of Object.keys(tv)) marks.push({kind:'viewed_today', key:slug, date:today, ts:+tv[slug] || now});
+  } catch(e){}
+  try {
+    const tm = loadClickedViews('tomorrow');
+    for(const slug of Object.keys(tm)) marks.push({kind:'viewed_tomorrow', key:slug, date:today, ts:+tm[slug] || now});
+  } catch(e){}
   try {
     for(const e of loadUpdateLog()){
       if(e && e.read) marks.push({kind:'log', key:rsLogKeyOfEntry(e), date:'', ts:(+e.readTs || +e.ts || now)});
@@ -8797,6 +8942,10 @@ function rsApplyMarks(marks){
     for(const m of marks){
       try {
         if(m.kind === 'viewed_today' && m.date === today && m.key){
+          // Стара позначка «переглянуто» (напр. з іншого пристрою до появи
+          // нового графіка) не має гасити свіжішу позначку NEW/оновлено.
+          const localTs = markTsFor('today', m.key);
+          if(localTs > 0 && (+m.ts || 0) < localTs) continue;
           const v = loadTodayViewed();
           if(!v.has(m.key)){
             v.add(m.key);
@@ -8808,6 +8957,8 @@ function rsApplyMarks(marks){
           if(clearNewMark('today', m.key)) changed = true;
           if(clearUpdatedMark('today', m.key)) changed = true;
         } else if(m.kind === 'viewed_tomorrow' && m.date === today && m.key){
+          const localTs = markTsFor('tomorrow', m.key);
+          if(localTs > 0 && (+m.ts || 0) < localTs) continue;
           const v = loadTomorrowViewed();
           if(!v.has(m.key)){
             v.add(m.key);
@@ -10137,8 +10288,9 @@ if(location.protocol === 'http:' || location.protocol === 'https:'){
     DATA = getShanderData();
     supplierFilter = null;
     pendingViewMode = null;
-    // При першому відкритті вважаємо вже наявні графіки прочитаними.
-    if(!loadTodayViewed().size) markAllTodayViewed();
+    // При першому відкритті за добу вважаємо вже наявні графіки прочитаними.
+    // Повторні перезавантаження не мають скидати бейдж «новий» на «оновлено».
+    markAllTodayViewed();
     seedUpdateLog();
     updateLogBtnVisibility();
     renderAll();
@@ -12765,7 +12917,7 @@ body > header .meta .meta-lbl{ font-size:10px !important; }
 
 /* 4. Accessible name починається з видимого підпису «Зберегти». */
 #saveRegionsBtn .save-ico{
-  width:18px !important; height:18px !important; flex:none !important; display:block !important;
+  width:20px !important; height:20px !important; flex:none !important; display:block !important;
   color:inherit !important;
 }
 #saveRegionsBtn .save-ico .lock-path{ display:none; }
@@ -13685,7 +13837,7 @@ header button#historyBtn .hb-label{
 </style>
 <style id="retro-header-btns">
 /* Ретро-кнопки шапки: моноширинний шрифт, сканлайни, хроматична тінь, жорсткі тіні. */
-html[data-theme] body > header > button#refreshBtn#refreshBtn#refreshBtn.apple-glass-btn,
+html[data-theme] body > header button#refreshBtn,
 html[data-theme] body > header button#tgReportBtn,
 html[data-theme] body > header button#saveRegionsBtn,
 html[data-theme] body > header > button#historyBtn#historyBtn#historyBtn{
@@ -13703,18 +13855,18 @@ html[data-theme] body > header > button#historyBtn#historyBtn#historyBtn{
 html[data-theme] body > header button#refreshBtn .dt-ico,
 html[data-theme] body > header button#tgReportBtn .dt-ico,
 html[data-theme] body > header > button#historyBtn#historyBtn#historyBtn .hb-label,
-html[data-theme] body > header > button#refreshBtn#refreshBtn#refreshBtn.apple-glass-btn > span:last-child{
+html[data-theme] body > header button#refreshBtn > span:last-child{
   font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace !important;
   letter-spacing:.07em !important;
 }
-html[data-theme] body > header > button#refreshBtn#refreshBtn#refreshBtn.apple-glass-btn:hover,
+html[data-theme] body > header button#refreshBtn:hover,
 html[data-theme] body > header button#tgReportBtn:hover,
 html[data-theme] body > header button#saveRegionsBtn:hover,
 html[data-theme] body > header > button#historyBtn#historyBtn#historyBtn:hover{
   transform:translate(-1px,-1px) !important;
   box-shadow:4px 4px 0 rgba(255,45,149,.45), -3px -3px 0 rgba(0,229,255,.35), inset 0 1px 0 rgba(255,255,255,.22) !important;
 }
-html[data-theme] body > header > button#refreshBtn#refreshBtn#refreshBtn.apple-glass-btn:active,
+html[data-theme] body > header button#refreshBtn:active,
 html[data-theme] body > header button#tgReportBtn:active,
 html[data-theme] body > header button#saveRegionsBtn:active,
 html[data-theme] body > header > button#historyBtn#historyBtn#historyBtn:active{
@@ -13722,13 +13874,13 @@ html[data-theme] body > header > button#historyBtn#historyBtn#historyBtn:active{
   box-shadow:1px 1px 0 rgba(255,45,149,.35), -1px -1px 0 rgba(0,229,255,.25), inset 0 2px 6px rgba(0,0,0,.45) !important;
 }
 @media (prefers-reduced-motion: reduce){
-  html[data-theme] body > header > button#refreshBtn#refreshBtn#refreshBtn.apple-glass-btn,
+  html[data-theme] body > header button#refreshBtn,
   html[data-theme] body > header button#tgReportBtn,
   html[data-theme] body > header button#saveRegionsBtn,
   html[data-theme] body > header > button#historyBtn#historyBtn#historyBtn{ transition:none !important; }
 }
 /* Кнопка звуку — та сама ретро LED-кнопка, що й решта шапки. */
-html[data-theme] body > header > button#updateBtn#updateBtn#updateBtn,
+html[data-theme] body > header > button#lanBtn#lanBtn#lanBtn,
 html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn{
   width:42px !important; height:42px !important; min-width:42px !important;
   padding:0 !important;
@@ -13743,22 +13895,22 @@ html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn{
   color:#ffb020 !important;
   transition:transform .12s ease, box-shadow .12s ease, opacity .15s ease !important;
 }
-html[data-theme] body > header > button#updateBtn#updateBtn#updateBtn svg,
+html[data-theme] body > header > button#lanBtn#lanBtn#lanBtn svg,
 html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn svg{
   width:20px !important; height:20px !important;
   filter:drop-shadow(2px 2px 0 rgba(255,45,149,.45)) drop-shadow(-1.5px -1.5px 0 rgba(0,229,255,.40)) !important;
 }
-html[data-theme] body > header > button#updateBtn#updateBtn#updateBtn:hover,
+html[data-theme] body > header > button#lanBtn#lanBtn#lanBtn:hover,
 html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn:hover{
   transform:translate(-1px,-1px) !important;
   box-shadow:4px 4px 0 rgba(255,45,149,.45), -3px -3px 0 rgba(0,229,255,.35), inset 0 1px 0 rgba(255,255,255,.22) !important;
 }
-html[data-theme] body > header > button#updateBtn#updateBtn#updateBtn:active,
+html[data-theme] body > header > button#lanBtn#lanBtn#lanBtn:active,
 html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn:active{
   transform:translate(2px,2px) !important;
   box-shadow:1px 1px 0 rgba(255,45,149,.35), -1px -1px 0 rgba(0,229,255,.25), inset 0 2px 6px rgba(0,0,0,.45) !important;
 }
-html[data-theme] body > header > button#updateBtn#updateBtn#updateBtn:focus-visible,
+html[data-theme] body > header > button#lanBtn#lanBtn#lanBtn:focus-visible,
 html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn:focus-visible{
   outline:2px solid #ffb020 !important; outline-offset:2px !important;
 }
@@ -13770,7 +13922,7 @@ html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn[aria-label*="
 html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn[aria-label*="вимкнено"] svg{
   filter:none !important;
 }
-[data-theme="light"] body > header > button#updateBtn#updateBtn#updateBtn,
+[data-theme="light"] body > header > button#lanBtn#lanBtn#lanBtn,
 [data-theme="light"] body > header > button#soundBtn#soundBtn#soundBtn{
   color:#b45309 !important;
 }
@@ -13778,11 +13930,11 @@ html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn[aria-label*="
   color:rgba(15,23,42,.45) !important;
 }
 @media (max-width:640px){
-  html[data-theme] body > header > button#updateBtn#updateBtn#updateBtn,
+  html[data-theme] body > header > button#lanBtn#lanBtn#lanBtn,
   html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn{ width:38px !important; height:38px !important; min-width:38px !important; }
 }
 @media (prefers-reduced-motion: reduce){
-  html[data-theme] body > header > button#updateBtn#updateBtn#updateBtn,
+  html[data-theme] body > header > button#lanBtn#lanBtn#lanBtn,
   html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn{ transition:none !important; }
 }
 /* Лічильник областей — LED-табличка в тому самому ретро-стилі. */
@@ -14572,7 +14724,7 @@ if(document.readyState === 'loading'){
 </script>
 <style id="hdr-icon-fix">
 html[data-theme] body > header button#historyBtn .hb-ico .material-symbols-rounded{ width:22px !important; height:22px !important; font-size:20px !important; color:#fff !important; }
-#saveRegionsBtn .save-ico{ width:22px !important; height:22px !important; color:#fff !important; }
+#saveRegionsBtn .save-ico{ width:20px !important; height:20px !important; color:inherit !important; }
 :is(#chart,#chartTomorrow) .bar-row .name .nm{ overflow:hidden !important; white-space:nowrap !important; }
 #refreshBtn:active .material-symbols-rounded{ animation:appleSpin .45s linear; }
 @keyframes appleSpin{ to{ transform:rotate(360deg); } }
@@ -14606,24 +14758,24 @@ html[data-theme] body > header > button#refreshBtn#refreshBtn.apple-glass-btn:di
 /* Іконки шапки — один дизайн, як у третьої кнопки (збереження):
    ширина 48, біла іконка 22px, сильніша хроматична тінь. */
 html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn,
-html[data-theme] body > header > button#updateBtn#updateBtn#updateBtn{ width:48px !important; min-width:48px !important; }
+html[data-theme] body > header > button#lanBtn#lanBtn#lanBtn{ width:48px !important; min-width:48px !important; }
 html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn{ color:#eafcff !important; }
 html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn svg,
-html[data-theme] body > header > button#updateBtn#updateBtn#updateBtn .material-symbols-rounded,
-html[data-theme] body > header > button#updateBtn#updateBtn#updateBtn .icon-github{
+html[data-theme] body > header > button#lanBtn#lanBtn#lanBtn .material-symbols-rounded,
+html[data-theme] body > header > button#lanBtn#lanBtn#lanBtn .icon-lan{
   width:22px !important; height:22px !important; font-size:22px !important; color:#fff !important;
   filter:drop-shadow(2px 2px 0 rgba(255,45,149,.55)) drop-shadow(-1.5px -1.5px 0 rgba(0,229,255,.45)) !important;
 }
-html[data-theme] body > header > button#updateBtn#updateBtn#updateBtn.is-available .material-symbols-rounded,
-html[data-theme] body > header > button#updateBtn#updateBtn#updateBtn.is-available .icon-github{ color:#ff2d95 !important; fill:#ff2d95 !important; }
+html[data-theme] body > header > button#lanBtn#lanBtn#lanBtn.is-available .material-symbols-rounded,
+html[data-theme] body > header > button#lanBtn#lanBtn#lanBtn.is-available .icon-lan{ color:#ff2d95 !important; fill:#ff2d95 !important; }
 /* Той самий нахил, як у третьої кнопки (збереження): skewX(-5deg),
    на hover/active — разом із ретро-зсувом, щоб нахил не зникав. */
 html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn,
-html[data-theme] body > header > button#updateBtn#updateBtn#updateBtn{ transform:skewX(-5deg) !important; }
+html[data-theme] body > header > button#lanBtn#lanBtn#lanBtn{ transform:skewX(-5deg) !important; }
 html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn:hover,
-html[data-theme] body > header > button#updateBtn#updateBtn#updateBtn:hover{ transform:translate(-1px,-1px) skewX(-5deg) !important; }
+html[data-theme] body > header > button#lanBtn#lanBtn#lanBtn:hover{ transform:translate(-1px,-1px) skewX(-5deg) !important; }
 html[data-theme] body > header > button#soundBtn#soundBtn#soundBtn:active,
-html[data-theme] body > header > button#updateBtn#updateBtn#updateBtn:active{ transform:translate(2px,2px) skewX(-5deg) !important; }
+html[data-theme] body > header > button#lanBtn#lanBtn#lanBtn:active{ transform:translate(2px,2px) skewX(-5deg) !important; }
 /* Панель GTA SA прибрано: кнопки повернуто в шапку. */
 </style>
 <style id="day-fullwidth">
@@ -14776,14 +14928,14 @@ body::before{animation-duration:44s;animation-timing-function:var(--ease-inout)}
 
 /* Кнопка оновлення з GitHub у шапці: базу (LED, неон, сканлайни) дає
    ретро-блок кнопки звуку нижче; тут — лише 3D-тіінь іконки та стани. */
-html[data-theme] body > header > button#updateBtn .material-symbols-rounded,
-html[data-theme] body > header > button#updateBtn .icon-github{
+html[data-theme] body > header > button#lanBtn .material-symbols-rounded,
+html[data-theme] body > header > button#lanBtn .icon-lan{
   font-size:20px !important;
   filter:drop-shadow(2px 2px 0 rgba(255,45,149,.45)) drop-shadow(-1.5px -1.5px 0 rgba(0,229,255,.40)) !important;
 }
-body > header > button#updateBtn#updateBtn#updateBtn.is-available{color:#ff2d95 !important}
-header button#updateBtn.is-available::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#ff2d95;box-shadow:0 0 6px #ff2d95}
-header button#updateBtn.is-busy{opacity:.55;pointer-events:none}
+body > header > button#lanBtn#lanBtn#lanBtn.is-available{color:#ff2d95 !important}
+header button#lanBtn.is-available::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#ff2d95;box-shadow:0 0 6px #ff2d95}
+header button#lanBtn.is-busy{opacity:.55;pointer-events:none}
 
 /* Reduce Motion — одним місцем: декоративний рух вимкнено повністю,
    лишається лише миттєва зміна кольору/прозорості контролів. */
@@ -14794,6 +14946,58 @@ header button#updateBtn.is-busy{opacity:.55;pointer-events:none}
   :is(.btn,.icon-btn,.chip,.my-star,.bar-row,.pub-item,.change-pop,.modal .close,.view-toggle button):hover,
   :is(.btn,.icon-btn,.chip,.my-star,.bar-row,.pub-item,.change-pop,.modal .close,.view-toggle button):active{transform:none !important}
   :is(.btn,.icon-btn,.chip,.my-star,.bar-row,.pub-item,.pub-hide,.change-pop,.modal .close,header button){transition-timing-function:linear !important}
+}
+</style>
+<style id="refresh-btn-lan-motion">
+/* Анімація #refreshBtn, #tgReportBtn і #saveRegionsBtn — така сама,
+   як у кнопки LAN (#lanBtn): нахил skewX(-5deg) зберігається на
+   hover/active/disabled, зсув (-1px,-1px) / (2px,2px), ті самі
+   ретро-тіні, той самий фон і transition transform .12s +
+   box-shadow .12s + opacity .15s. */
+html[data-theme] body > header > button#refreshBtn#refreshBtn,
+html[data-theme] body > header > button#tgReportBtn#tgReportBtn,
+html[data-theme] body > header > button#saveRegionsBtn#saveRegionsBtn {
+  transform: skewX(-5deg) !important;
+  transition: transform .12s ease, box-shadow .12s ease, opacity .15s ease !important;
+}
+html[data-theme] body > header > button#refreshBtn#refreshBtn:hover,
+html[data-theme] body > header > button#tgReportBtn#tgReportBtn:hover,
+html[data-theme] body > header > button#saveRegionsBtn#saveRegionsBtn:hover {
+  transform: translate(-1px,-1px) skewX(-5deg) !important;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.03)) !important;
+  border-color: rgba(255,255,255,.28) !important;
+  box-shadow: 4px 4px 0 rgba(255,45,149,.45), -3px -3px 0 rgba(0,229,255,.35), inset 0 1px 0 rgba(255,255,255,.22) !important;
+}
+html[data-theme] body > header > button#refreshBtn#refreshBtn:active,
+html[data-theme] body > header > button#tgReportBtn#tgReportBtn:active,
+html[data-theme] body > header > button#saveRegionsBtn#saveRegionsBtn:active {
+  transform: translate(2px,2px) skewX(-5deg) !important;
+  box-shadow: 1px 1px 0 rgba(255,45,149,.35), -1px -1px 0 rgba(0,229,255,.25), inset 0 2px 6px rgba(0,0,0,.45) !important;
+}
+html[data-theme] body > header > button#refreshBtn#refreshBtn:disabled,
+html[data-theme] body > header > button#tgReportBtn#tgReportBtn:disabled,
+html[data-theme] body > header > button#saveRegionsBtn#saveRegionsBtn:disabled {
+  opacity: .55 !important;
+  transform: skewX(-5deg) !important;
+  cursor: wait !important;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.03)) !important;
+  border-color: rgba(255,255,255,.28) !important;
+  box-shadow: 3px 3px 0 rgba(255,45,149,.38), -2px -2px 0 rgba(0,229,255,.28), inset 0 1px 0 rgba(255,255,255,.18) !important;
+}
+@media (prefers-reduced-motion: reduce){
+  html[data-theme] body > header > button#refreshBtn#refreshBtn,
+  html[data-theme] body > header > button#tgReportBtn#tgReportBtn,
+  html[data-theme] body > header > button#saveRegionsBtn#saveRegionsBtn { transition: none !important; }
+  html[data-theme] body > header > button#refreshBtn#refreshBtn:hover,
+  html[data-theme] body > header > button#refreshBtn#refreshBtn:active,
+  html[data-theme] body > header > button#tgReportBtn#tgReportBtn:hover,
+  html[data-theme] body > header > button#tgReportBtn#tgReportBtn:active,
+  html[data-theme] body > header > button#saveRegionsBtn#saveRegionsBtn:hover,
+  html[data-theme] body > header > button#saveRegionsBtn#saveRegionsBtn:active { transform: none !important; }
 }
 </style>
 <style id="retro-dropdown">
@@ -15201,7 +15405,7 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
     <button type="button" class="upd-btn upd-btn-primary" id="updPrimaryBtn">Оновити</button>
     <button type="button" class="upd-btn upd-btn-ghost" id="updSecondaryBtn">Пізніше</button>
   </div>
-  <button type="button" class="upd-close" id="updCloseBtn" aria-label="Закрити сповіщення про оновлення">×</button>
+  <button type="button" class="upd-close" id="updCloseBtn" aria-label="Закрити сповіщення про оновлення"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="display:block"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 </div>
 <div class="upd-overlay" id="updOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="updOvTitle">
   <div class="upd-panel">
@@ -15230,6 +15434,29 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
     </div>
   </div>
 </div>
+
+<div class="upd-overlay" id="lanModal" hidden role="dialog" aria-modal="true" aria-labelledby="lanModalTitle">
+  <div class="upd-panel upd-cl-panel" style="max-width:520px;width:min(520px,calc(100vw - 32px));padding:18px 18px 16px;">
+    <button type="button" class="upd-close" id="lanModalClose" aria-label="Закрити" style="position:absolute;top:10px;right:10px;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="display:block"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="upd-ov-sub" id="lanModalTitle" style="margin-bottom:10px;">Мережа LAN</div>
+    <div id="lanStatus" style="font-size:12px;line-height:1.5;color:rgba(255,255,255,.78);padding:10px 12px;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:rgba(255,255,255,.04);margin-bottom:10px;">Готово до пошуку.</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+      <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.72;">Пристрої в мережі</div>
+      <button type="button" class="upd-btn upd-btn-ghost" id="lanRescanBtn" style="padding:7px 10px;font-size:11px;">Сканувати ще раз</button>
+    </div>
+    <div id="lanDeviceList" style="max-height:220px;overflow:auto;border:1px solid rgba(255,255,255,.1);border-radius:8px;background:rgba(0,0,0,.18);padding:6px;min-height:56px;">
+      <div style="padding:10px 8px;font-size:12px;opacity:.7;">Натисніть «Сканувати ще раз», щоб знайти пристрої.</div>
+    </div>
+    <div style="margin-top:12px;">
+      <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.72;margin-bottom:6px;">Ручне підключення (IP)</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input id="lanManualIp" type="text" inputmode="decimal" placeholder="192.168.1.50:5678" style="flex:1;min-width:0;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:#fff;font:inherit;font-size:13px;outline:none;" />
+        <button type="button" class="upd-btn upd-btn-primary" id="lanManualConnectBtn" style="padding:10px 14px;">Ок</button>
+      </div>
+      <div style="margin-top:6px;font-size:11px;opacity:.6;line-height:1.4;">Якщо автовиявлення заблоковане фаєрволом, введіть IP пристрою вручну.</div>
+    </div>
+  </div>
+</div>
 <script id="retro-update">
 /* Ретро-оновлення застосунку: банер нової версії та екран встановлення.
    Працює лише в Electron (preload-міст window.svitloUpdate у main.js);
@@ -15239,231 +15466,191 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
 (function () {
   'use strict';
   var api = window.svitloUpdate;
-  var updateBtnEarly = document.getElementById('updateBtn');
+  var lanBtnEarly = document.getElementById('lanBtn');
   if (!api) {
-    // Без Electron-містка (браузер / Swift WKWebView): серверна перевірка GitHub
-    // (порівняння файлів по git blob SHA1) + завантаження лише змінених файлів.
-    var REPO = 'svitlodash/SvitloDASH';
-    var BRANCH = 'main';
-    var SHA_KEY = 'bz_app_gitsha';
+    // LAN-підключення: пошук пристроїв у локальній мережі та підключення до піра.
     function elById(id) { return document.getElementById(id); }
     function fbToast(t) { try { if (window.showToast) window.showToast(t); } catch (e) {} }
-    function storedSha() { try { return localStorage.getItem(SHA_KEY) || ''; } catch (e) { return ''; } }
-    function storeSha(s) { try { if (s) localStorage.setItem(SHA_KEY, s); } catch (e) {} }
-    var pendingPlan = null, applying = false, pollTimer = null;
+    function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
 
-    function fmtBytes(n) {
-      n = Number(n) || 0;
-      if (n >= 1048576) return (n / 1048576).toFixed(1).replace('.', ',') + ' МБ';
-      if (n >= 1024) return Math.round(n / 1024) + ' КБ';
-      return n + ' Б';
+    var lanModal = elById('lanModal');
+    var lanStatus = elById('lanStatus');
+    var lanDeviceList = elById('lanDeviceList');
+    var lanRescanBtn = elById('lanRescanBtn');
+    var lanManualIp = elById('lanManualIp');
+    var lanManualConnectBtn = elById('lanManualConnectBtn');
+    var lanModalClose = elById('lanModalClose');
+    var lanScanning = false;
+    var lanPairTimer = null;
+    var lanPairCode = null;
+    var lanPairPeer = null;
+
+    function setLanStatus(text, tone) {
+      if (!lanStatus) return;
+      lanStatus.textContent = text;
+      lanStatus.style.borderColor = tone === 'ok' ? 'rgba(52,211,153,.45)' : (tone === 'err' ? 'rgba(251,113,133,.45)' : 'rgba(255,255,255,.12)');
+      lanStatus.style.color = tone === 'ok' ? '#b7f7d8' : (tone === 'err' ? '#fecaca' : 'rgba(255,255,255,.78)');
     }
-    function esc(s){ return String(s).replace(/[&<>\"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'})[c]; }); }
 
-    var clModal = elById('updChangelog'), clBody = elById('updClBody'), clTitle = elById('updClTitle');
-    var clDownloadBtn = elById('updClDownloadBtn'), clCloseBtn = elById('updClCloseBtn');
-    var overlay = elById('updOverlay'), ovSub = elById('updOvSub'), ovTitle = elById('updOvTitle');
-    var barFill = elById('updBarFill'), pctEl = elById('updPct');
-
-    function setClButtons(primaryText, primaryDisabled, secondaryText) {
-      if (clDownloadBtn) { clDownloadBtn.textContent = primaryText; clDownloadBtn.disabled = !!primaryDisabled; clDownloadBtn.hidden = false; }
-      if (clCloseBtn) { clCloseBtn.textContent = secondaryText || 'Закрити'; clCloseBtn.disabled = false; }
+    function openLanModal() {
+      if (!lanModal) return;
+      lanModal.hidden = false;
+      refreshLanStatus();
+      scanLanDevices();
     }
-    function showModal(title, html) {
-      if (!clModal || !clBody) return;
-      if (clTitle) clTitle.textContent = title;
-      clBody.innerHTML = html;
-      clModal.hidden = false;
+    function closeLanModal() {
+      if (lanPairTimer) { clearTimeout(lanPairTimer); lanPairTimer = null; }
+      lanPairCode = null; lanPairPeer = null;
+      if (lanModal) lanModal.hidden = true;
     }
-    function closeModal() { if (clModal) clModal.hidden = true; }
 
-    function renderPlan(plan) {
-      var cur = plan.localVersion || '—';
-      var next = plan.remoteVersion || (plan.remoteShort || '—');
-      var files = [].concat(plan.changed || [], plan.added || [], (plan.removed || []).map(function(p){ return {path:p, removed:true}; }));
-      var total = (plan.changed||[]).length + (plan.added||[]).length + (plan.removed||[]).length;
-      var list = files.slice(0, 30).map(function(f){
-        var tag = f.removed ? 'видалення' : ((plan.added||[]).indexOf(f) >= 0 ? 'новий' : 'зміна');
-        var sz = f.removed ? '' : (' · ' + fmtBytes(f.size));
-        return '<div style="padding:4px 0;border-bottom:1px solid rgba(255,255,255,.08);font-family:ui-monospace,monospace;font-size:12px">' +
-          '<span style="opacity:.7">['+esc(tag)+']</span> ' + esc(f.path) + '<span style="opacity:.6">'+esc(sz)+'</span></div>';
+    async function refreshLanStatus() {
+      try {
+        var r = await fetch('/api/lan-update/status', {cache:'no-store'});
+        var d = await r.json();
+        if (d && d.ok && d.peerUrl) {
+          var name = d.peerName || d.peerUrl;
+          var online = d.peerOnline ? 'онлайн' : 'офлайн';
+          setLanStatus('Підключено до: ' + name + ' (' + online + ')', d.peerOnline ? 'ok' : '');
+        } else {
+          setLanStatus('Пристрій не підключено. Виконайте пошук або введіть IP.', '');
+        }
+      } catch (e) {
+        setLanStatus('Не вдалося отримати стан LAN.', 'err');
+      }
+    }
+
+    function renderLanDevices(devices) {
+      if (!lanDeviceList) return;
+      if (!devices || !devices.length) {
+        lanDeviceList.innerHTML = '<div style="padding:10px 8px;font-size:12px;opacity:.72;line-height:1.5;">Пристрої не знайдено. Переконайтеся, що інший ПК у тій самій мережі та застосунок запущено, або введіть IP вручну.</div>';
+        return;
+      }
+      lanDeviceList.innerHTML = devices.map(function(dev){
+        var name = esc(dev.hostname || dev.ip || 'Пристрій');
+        var ip = esc(dev.ip || '');
+        var port = esc(String(dev.port || 5678));
+        var url = esc(dev.url || ('http://' + (dev.ip||'') + ':' + (dev.port||5678)));
+        var ver = dev.version ? (' · v' + esc(String(dev.version))) : '';
+        return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.07);">' +
+          '<div style="min-width:0;">' +
+            '<div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+name+'</div>' +
+            '<div style="font-size:11px;opacity:.68;margin-top:2px;">'+ip+':'+port+ver+'</div>' +
+          '</div>' +
+          '<button type="button" class="upd-btn upd-btn-primary lan-connect-btn" data-url="'+url+'" data-name="'+name+'" style="padding:8px 10px;font-size:11px;flex:none;">Підключитися</button>' +
+        '</div>';
       }).join('');
-      if (files.length > 30) list += '<div style="padding:6px 0;opacity:.7">…та ще ' + (files.length-30) + '</div>';
-      return '' +
-        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">' +
-          '<div><div style="opacity:.7;font-size:12px">Поточна версія</div><div style="font-weight:800">'+esc(cur)+'</div></div>' +
-          '<div><div style="opacity:.7;font-size:12px">Нова версія</div><div style="font-weight:800;color:#00e5ff">'+esc(next)+'</div></div>' +
-          '<div><div style="opacity:.7;font-size:12px">Файлів до оновлення</div><div style="font-weight:800">'+total+'</div></div>' +
-          '<div><div style="opacity:.7;font-size:12px">Розмір завантаження</div><div style="font-weight:800">'+esc(fmtBytes(plan.downloadBytes||0))+'</div></div>' +
-        '</div>' +
-        '<div style="opacity:.75;font-size:12px;margin-bottom:6px">Коміт: '+esc(plan.remoteShort||'')+' · гілка '+esc(plan.branch||'main')+'</div>' +
-        '<div style="max-height:220px;overflow:auto;padding-right:4px">'+(list || '<div style="opacity:.7">Немає змін</div>')+'</div>';
-    }
-
-    function renderProgress(job) {
-      var pct = Math.max(0, Math.min(100, Number(job.percent)||0));
-      var phaseMap = {prepare:'Підготовка…', download:'Завантаження файлів…', verify:'Перевірка цілісності…', backup:'Резервне копіювання…', apply:'Застосування оновлення…', cleanup:'Завершення…', done:'Готово', error:'Помилка'};
-      var phase = phaseMap[job.phase] || job.phase || '';
-      var file = job.currentFile ? ('<div style="margin-top:8px;font-family:ui-monospace,monospace;font-size:12px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Файл: '+esc(job.currentFile)+'</div>') : '';
-      var counts = (job.totalFiles ? ('<div style="margin-top:6px;font-size:12px;opacity:.8">Файли: '+(Number(job.doneFiles)||0)+' / '+(Number(job.totalFiles)||0)+' · '+fmtBytes(job.downloadedBytes||0)+' / '+fmtBytes(job.totalBytes||0)+'</div>') : '');
-      return '' +
-        '<div style="font-weight:800;margin-bottom:8px">'+esc(phase)+'</div>' +
-        '<div style="height:12px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;border:1px solid rgba(255,255,255,.18)">' +
-          '<div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#00e5ff,#ff2d95);transition:width .25s ease"></div>' +
-        '</div>' +
-        '<div style="margin-top:6px;font-size:12px;opacity:.85">'+pct+'% · '+esc(job.message||'')+'</div>' +
-        counts + file;
-    }
-
-    async function apiJson(url, opts) {
-      var r = await fetch(url, Object.assign({cache:'no-store', headers:{'Accept':'application/json','Content-Type':'application/json'}}, opts||{}));
-      var data = null;
-      try { data = await r.json(); } catch(e) { data = {ok:false,error:'Некоректна відповідь сервера'}; }
-      if (!r.ok || (data && data.ok === false)) {
-        var err = new Error((data && data.error) || ('HTTP '+r.status));
-        err.retryable = !!(data && data.retryable);
-        throw err;
-      }
-      return data;
-    }
-
-    async function checkForUpdate(manual) {
-      if (updateBtnEarly) { updateBtnEarly.classList.add('is-busy'); updateBtnEarly.disabled = true; updateBtnEarly.title = 'Перевіряю оновлення…'; }
-      try {
-        var plan = await apiJson('/api/git-update/check', {method:'POST', body:'{}'});
-        pendingPlan = plan;
-        // синхронізуємо локальний SHA-маркер з серверним
-        try { var hs = await (await fetch('/api/health',{cache:'no-store'})).json(); if (hs && hs.gitSha) storeSha(String(hs.gitSha)); } catch(e) {}
-        if (plan.upToDate) {
-          if (manual) {
-            showModal('Дані актуальні', '<div style="font-size:14px;line-height:1.6">У вас встановлена остання версія.' +
-              '<div style="margin-top:8px;opacity:.75;font-size:12px">Версія: '+esc(plan.localVersion||plan.remoteVersion||'—')+' · коміт '+esc(plan.remoteShort||'')+'</div></div>');
-            setClButtons('Перевірити ще раз', false, 'Закрити');
-            clDownloadBtn.onclick = function(){ checkForUpdate(true); };
-            clCloseBtn.onclick = closeModal;
-          }
-          return;
-        }
-        showModal('Доступне оновлення', renderPlan(plan));
-        setClButtons('⬇ Завантажити оновлення', false, 'Пізніше');
-        clDownloadBtn.onclick = function(){ startInstall(); };
-        clCloseBtn.onclick = closeModal;
-      } catch (e) {
-        if (manual) {
-          showModal('Помилка перевірки', '<div style="line-height:1.6">Не вдалося перевірити оновлення: '+esc(e && e.message || e) +
-            '<div style="margin-top:8px;opacity:.75;font-size:12px">Перевірте інтернет-зʼєднання до GitHub і спробуйте ще раз.</div></div>');
-          setClButtons('Спробувати ще раз', false, 'Закрити');
-          clDownloadBtn.onclick = function(){ checkForUpdate(true); };
-          clCloseBtn.onclick = closeModal;
-        }
-      } finally {
-        if (updateBtnEarly) { updateBtnEarly.classList.remove('is-busy'); updateBtnEarly.disabled = false; updateBtnEarly.title = 'Оновлення застосунку з GitHub'; }
-      }
-    }
-
-    async function startInstall() {
-      if (applying || !pendingPlan) return;
-      applying = true;
-      setClButtons('Завантаження…', true, 'Зачекайте');
-      if (clCloseBtn) clCloseBtn.disabled = true;
-      try {
-        var start = await apiJson('/api/git-update/apply', {method:'POST', body:'{}'});
-        if (start.upToDate) { applying = false; await checkForUpdate(true); return; }
-        var jobId = start.jobId;
-        if (!jobId) throw new Error('Не отримано ідентифікатор завдання');
-        await pollJob(jobId);
-      } catch (e) {
-        applying = false;
-        showModal('Помилка оновлення', '<div style="line-height:1.6">'+esc(e && e.message || e) +
-          '<div style="margin-top:8px;opacity:.75;font-size:12px">Файли застосунку не повинні бути пошкоджені: застосовується резервна копія при збої.</div></div>');
-        setClButtons('Спробувати ще раз', false, 'Закрити');
-        if (clCloseBtn) clCloseBtn.disabled = false;
-        clDownloadBtn.onclick = function(){ startInstall(); };
-        clCloseBtn.onclick = closeModal;
-      }
-    }
-
-    function pollJob(jobId) {
-      return new Promise(function(resolve, reject){
-        var tries = 0;
-        function tick() {
-          fetch('/api/git-update/progress/' + encodeURIComponent(jobId), {cache:'no-store'})
-            .then(function(r){ return r.json(); })
-            .then(function(job){
-              if (!job || job.ok === false) throw new Error((job && job.error) || 'Втрачено статус завдання');
-              showModal('Встановлення оновлення', renderProgress(job));
-              setClButtons('Встановлюється…', true, 'Зачекайте');
-              if (clCloseBtn) clCloseBtn.disabled = true;
-              if (job.state === 'done') {
-                applying = false;
-                var res = job.result || {};
-                try { if (res.remoteSha) storeSha(String(res.remoteSha)); try{localStorage.setItem('bz_git_updated','1');}catch(e){} } catch(e) {}
-                showModal('Оновлення встановлено', '<div style="line-height:1.6;font-size:14px">Оновлення успішно встановлено.' +
-                  '<div style="margin-top:10px;opacity:.8;font-size:12px">Версія: '+esc(res.version||'—')+' · коміт '+esc(res.remoteShort||'')+
-                  '<br>Оновлено файлів: '+esc(String((res.applied||[]).length))+' · видалено: '+esc(String((res.removed||[]).length))+'</div>' +
-                  '<div style="margin-top:10px">Для застосування змін необхідно перезапустити застосунок.</div></div>');
-                setClButtons('Перезапустити застосунок', false, 'Пізніше');
-                if (clCloseBtn) { clCloseBtn.disabled = false; clCloseBtn.textContent = 'Пізніше'; clCloseBtn.onclick = closeModal; }
-                clDownloadBtn.onclick = function(){ doRelaunchAfterUpdate(); };
-                resolve(job);
-                return;
-              }
-              if (job.state === 'error') {
-                applying = false;
-                reject(new Error(job.error || job.message || 'Помилка встановлення'));
-                return;
-              }
-              setTimeout(tick, 800);
-            })
-            .catch(function(e){
-              tries++;
-              if (tries < 5) { setTimeout(tick, 1500); return; }
-              applying = false;
-              reject(e);
-            });
-        }
-        tick();
+      Array.prototype.forEach.call(lanDeviceList.querySelectorAll('.lan-connect-btn'), function(btn){
+        btn.addEventListener('click', function(){
+          var url = btn.getAttribute('data-url') || '';
+          var name = btn.getAttribute('data-name') || url;
+          connectLanPeer(url, name);
+        });
       });
     }
 
-    function doRelaunchAfterUpdate() {
-      fbToast('Перезапуск застосунку…');
+    async function scanLanDevices() {
+      if (lanScanning) return;
+      lanScanning = true;
+      if (lanRescanBtn) { lanRescanBtn.disabled = true; lanRescanBtn.textContent = 'Пошук…'; }
+      setLanStatus('Пошук пристроїв у локальній мережі…', '');
+      if (lanDeviceList) lanDeviceList.innerHTML = '<div style="padding:10px 8px;font-size:12px;opacity:.72;">Пошук пристроїв…</div>';
       try {
-        if (window.svitloDesktop && typeof window.svitloDesktop.relaunch === 'function') { window.svitloDesktop.relaunch(); return; }
-        if (window.svitloLan && typeof window.svitloLan.relaunch === 'function') { window.svitloLan.relaunch(); return; }
-        if (window.svitloLan && typeof window.svitloLan.restartServer === 'function') {
-          // нативний серверний рестарт + перезавантаження сторінки
-          window.svitloLan.restartServer();
-          setTimeout(function(){ try{ location.reload(); }catch(e){} }, 2500);
+        var r = await fetch('/api/lan-update/discover', {method:'POST', cache:'no-store'});
+        var d = await r.json();
+        var devices = (d && d.devices) ? d.devices : [];
+        renderLanDevices(devices);
+        if (devices.length) setLanStatus('Знайдено: ' + devices.length + '. Оберіть пристрій для підключення.', '');
+        else setLanStatus('Пристрої не знайдено. Можна ввести IP вручну.', '');
+      } catch (e) {
+        if (lanDeviceList) lanDeviceList.innerHTML = '<div style="padding:10px 8px;font-size:12px;color:#fecaca;">Помилка пошуку: '+esc(String(e && e.message || e))+'</div>';
+        setLanStatus('Помилка пошуку пристроїв.', 'err');
+      } finally {
+        lanScanning = false;
+        if (lanRescanBtn) { lanRescanBtn.disabled = false; lanRescanBtn.textContent = 'Сканувати ще раз'; }
+      }
+    }
+
+    function normalizePeerUrl(raw) {
+      var v = String(raw || '').trim();
+      if (!v) return '';
+      if (!/^https?:\/\//i.test(v)) v = 'http://' + v;
+      v = v.replace(/\/+$/, '');
+      return v;
+    }
+
+    async function connectLanPeer(peerUrl, peerName) {
+      peerUrl = normalizePeerUrl(peerUrl);
+      if (!peerUrl) { setLanStatus('Вкажіть IP-адресу пристрою.', 'err'); return; }
+      if (lanPairTimer) { clearTimeout(lanPairTimer); lanPairTimer = null; }
+      setLanStatus('Підключення до ' + (peerName || peerUrl) + '…', '');
+      try {
+        // Спочатку перевіримо доступність
+        try {
+          await fetch('/api/lan-update/ping', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({peer_url: peerUrl})});
+        } catch (e) { /* ping необовʼязковий; продовжимо pair */ }
+
+        var r = await fetch('/api/lan-update/pair', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({peer_url: peerUrl})});
+        var d = await r.json().catch(function(){ return {}; });
+        if (!r.ok || d.ok === false) throw new Error(d.detail || d.error || ('HTTP ' + r.status));
+        lanPairCode = d.code;
+        lanPairPeer = peerUrl;
+        setLanStatus('Запит надіслано до ' + (peerName || peerUrl) + '. Підтвердіть підключення на іншому пристрої…', '');
+        pollLanPair();
+      } catch (e) {
+        // Фолбек: просто зберегти peer URL напряму (корисно коли pair endpoint недоступний)
+        try {
+          var r2 = await fetch('/api/lan-update/check', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({peer_url: peerUrl})});
+          if (r2.ok) {
+            setLanStatus('Підключено до ' + (peerName || peerUrl) + '.', 'ok');
+            fbToast('LAN: пір збережено');
+            return;
+          }
+        } catch (e2) {}
+        setLanStatus('Не вдалося підключитися: ' + String(e && e.message || e), 'err');
+      }
+    }
+
+    async function pollLanPair() {
+      if (!lanPairCode || !lanPairPeer) return;
+      try {
+        var r = await fetch('/api/lan-update/pair-check', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({peer_url: lanPairPeer, code: lanPairCode})});
+        var d = await r.json().catch(function(){ return {}; });
+        if (d && d.status === 'connected') {
+          lanPairCode = null;
+          var name = d.peerHostname || d.peerUrl || lanPairPeer;
+          setLanStatus('Підключено до ' + name + '.', 'ok');
+          fbToast('LAN: підключено до ' + name);
+          lanPairPeer = null;
+          refreshLanStatus();
           return;
         }
-      } catch(e) {}
-      try { location.reload(); } catch(e) { location.href = location.href; }
-    }
-
-    // Post-update toast
-    try {
-      if (localStorage.getItem('bz_git_updated') === '1') {
-        localStorage.removeItem('bz_git_updated');
-        setTimeout(function(){ fbToast('Оновлень більше немає — дані актуальні'); }, 800);
+        if (d && (d.status === 'rejected' || d.status === 'expired')) {
+          setLanStatus('Підключення ' + (d.status === 'rejected' ? 'відхилено' : 'прострочено') + '.', 'err');
+          lanPairCode = null; lanPairPeer = null;
+          return;
+        }
+      } catch (e) {
+        // тиха помилка — повторимо
       }
-    } catch (e) {}
-
-    // Button wiring
-    if (clCloseBtn) clCloseBtn.onclick = closeModal;
-    if (clDownloadBtn) clDownloadBtn.onclick = function(){ checkForUpdate(true); };
-    if (updateBtnEarly) updateBtnEarly.addEventListener('click', function () { checkForUpdate(true); });
-
-    // Auto-check (тихо) — не частіше ніж раз на 30 хв
-    var lastAuto = 0;
-    async function autoCheck() {
-      var now = Date.now();
-      if (now - lastAuto < 30*60*1000) return;
-      lastAuto = now;
-      try { await checkForUpdate(false); } catch(e) {}
+      lanPairTimer = setTimeout(pollLanPair, 2000);
     }
-    setTimeout(autoCheck, 15000);
-    setInterval(autoCheck, 30 * 60 * 1000);
+
+    // Wiring
+    if (lanBtnEarly) lanBtnEarly.addEventListener('click', openLanModal);
+    if (lanModalClose) lanModalClose.addEventListener('click', closeLanModal);
+    if (lanRescanBtn) lanRescanBtn.addEventListener('click', scanLanDevices);
+    if (lanManualConnectBtn) lanManualConnectBtn.addEventListener('click', function(){
+      connectLanPeer(lanManualIp ? lanManualIp.value : '', (lanManualIp ? lanManualIp.value : ''));
+    });
+    if (lanManualIp) lanManualIp.addEventListener('keydown', function(e){
+      if (e.key === 'Enter') { e.preventDefault(); connectLanPeer(lanManualIp.value, lanManualIp.value); }
+    });
+    if (lanModal) lanModal.addEventListener('click', function(e){ if (e.target === lanModal) closeLanModal(); });
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' && lanModal && !lanModal.hidden) closeLanModal();
+    });
+
     return;
   }
   function $(id) { return document.getElementById(id); }
@@ -15476,7 +15663,7 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
   var STEP_ORDER = ['download', 'verify', 'install'];
   var mode = null, modeLatest = null;
   var lastPctText = null;
-  var updateBtn = $('updateBtn'), lastState = null;
+  var lanBtn = $('lanBtn'), lastState = null;
   var clModal = $('updChangelog'), clTitle = $('updClTitle'), clBody = $('updClBody');
   var clDownloadBtn = $('updClDownloadBtn'), clCloseBtn = $('updClCloseBtn');
   var toastTimer = null, hideTimer = null;
@@ -15566,13 +15753,13 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
   function render(s, live) {
     if (!s || !s.status) return;
     lastState = s;
-    if (updateBtn) {
-      updateBtn.classList.toggle('is-available', (s.status === 'available' && !s.suppressed) || s.status === 'ready');
-      updateBtn.classList.toggle('is-busy', s.status === 'checking' || s.status === 'downloading' || s.status === 'installing');
-      if (s.status === 'ready' && s.latest) updateBtn.title = 'Версію v' + s.latest + ' завантажено — натисніть, щоб перезавантажити додаток';
-      else if (s.status === 'available' && s.latest && !s.suppressed) updateBtn.title = s.source === 'git' ? 'Доступне оновлення з GitHub (новий коміт main) — натисніть, щоб встановити' : 'Доступна версія v' + s.latest + ' — натисніть, щоб встановити';
-      else if (s.status === 'uptodate') updateBtn.title = 'Встановлено останню версію (v' + s.current + ')';
-      else updateBtn.title = 'Оновлення застосунку з GitHub';
+    if (lanBtn) {
+      lanBtn.classList.toggle('is-available', (s.status === 'available' && !s.suppressed) || s.status === 'ready');
+      lanBtn.classList.toggle('is-busy', s.status === 'checking' || s.status === 'downloading' || s.status === 'installing');
+      if (s.status === 'ready' && s.latest) lanBtn.title = 'Версію v' + s.latest + ' завантажено — натисніть, щоб перезавантажити додаток';
+      else if (s.status === 'available' && s.latest && !s.suppressed) lanBtn.title = s.source === 'git' ? 'Доступне оновлення з GitHub (новий коміт main) — натисніть, щоб встановити' : 'Доступна версія v' + s.latest + ' — натисніть, щоб встановити';
+      else if (s.status === 'uptodate') lanBtn.title = 'Встановлено останню версію (v' + s.current + ')';
+      else lanBtn.title = 'Оновлення застосунку з GitHub';
     }
     switch (s.status) {
       case 'checking':
@@ -15691,7 +15878,7 @@ html[data-theme] .row-scale .rs-dd-btn:active{transform:translate(1px,1px) scale
     hideBanner();
   });
 
-  if (updateBtn) updateBtn.addEventListener('click', function () {
+  if (lanBtn) lanBtn.addEventListener('click', function () {
     if (lastState && lastState.status === 'ready') {
       api.restart().catch(function () {});
     } else if (lastState && lastState.status === 'available' && lastState.latest && !lastState.suppressed) {
