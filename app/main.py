@@ -156,6 +156,16 @@ app.add_middleware(
 )
 
 
+@app.middleware("http")
+async def cache_static_assets(request: Request, call_next):
+    """Кешування статичних ресурсів (герби/шрифти) для швидшого повторного завантаження."""
+    response = await call_next(request)
+    path = request.url.path
+    if path.startswith("/flag/") or path.startswith("/fonts/"):
+        response.headers.setdefault("Cache-Control", "public, max-age=604800, immutable")
+    return response
+
+
 # Публічні шляхи пошуку/підключення по LAN: токена на новому пристрої ще
 # немає — саме його й узгоджує pairing після підтвердження користувачем.
 _LAN_PUBLIC_PATHS = {
