@@ -4418,13 +4418,17 @@ function addScheduleLog(day, novelty, data){
         || (kyivISODate(+e.ts || 0) === kyivISODate(ts) && Math.abs(ts - (+e.ts || 0)) < 6*60*60*1000)
       ));
   };
+  const nowTs = Date.now();
+  const isActual = (ts) => !_manualRefreshLogMode || (Math.abs(nowTs - (+ts||0)) < 30*60*1000);
   fresh.forEach(x=>{
     const ts = sourceTs(x.slug);
+    if(!isActual(ts)) return;
     if(!isRecentDup(x.slug, ts, 'new')) log.unshift({ts:ts, kind:'new', day:day, slug:x.slug, single:true,
-      text:'З’явився графік ' + label + ': ' + nameOf(x.slug)});
+      text:'Зʼявився графік ' + label + ': ' + nameOf(x.slug)});
   });
   updated.forEach(x=>{
     const ts = sourceTs(x.slug);
+    if(!isActual(ts)) return;
     if(!isRecentDup(x.slug, ts, 'updated')) log.unshift({ts:ts, kind:'updated', day:day, slug:x.slug, single:true,
       text:'Оновлено графік ' + label + ': ' + nameOf(x.slug)});
   });
@@ -7780,9 +7784,11 @@ function applyCore(j){
 
 let refreshing = false;
 
+let _manualRefreshLogMode = false;
 async function refresh(silent=false){
   if(refreshing) return;
   refreshing = true;
+  _manualRefreshLogMode = !silent;
   const btn = $('refreshBtn');
   btn.disabled = true;
   btn.classList.add('is-refreshing');
@@ -7861,6 +7867,7 @@ async function refresh(silent=false){
     // Дані на екрані лишаються актуальними — це лише сповіщення.
     showToast('Не вдалося оновити: ' + (e && e.message ? e.message : e));
   } finally {
+    _manualRefreshLogMode = false;
     btn.disabled = false;
     btn.classList.remove('is-refreshing');
     btn.removeAttribute('aria-busy');
