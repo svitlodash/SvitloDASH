@@ -5853,11 +5853,12 @@ function regionScaleHtml(s, mode){
   const viewedToday = loadTodayViewed().has(s.slug);
   /* Будь-яке оновлення (нове або змінене) до перегляду — «новий», рожевий бейдж.
      З 07:00 за Києвом усі опубліковані області позначаються як нові (до перегляду). */
-  const isNew = !!((s.todayNew && !viewedToday) || (s.tomorrowNew && !viewedToday));
-  const hasUpdate = !!(s.todayUpdated || s.tomorrowUpdated || s.todayChanged || _clickedHold.has(s.slug));
+  const hasRealChange = !!(s.todayNew || s.tomorrowNew || s.todayUpdated || s.tomorrowUpdated || s.todayChanged);
+  const isNew = hasRealChange && !viewedToday; // нова = графік оновлено (ще не прочитано)
+  const hasUpdate = hasRealChange || _clickedHold.has(s.slug);
   const updTs = mode === 'tomorrow' ? (s.tomorrowTimeTs || 0) : (s.todayTimeTs || 0);
   const updBadge = s.published && (updTs || isNew || hasUpdate)
-    ? `<span class="rs-upd${isNew ? ' rs-upd-new' : ''}">${isNew ? 'новий' : 'оновлено'}</span>` : '';
+    ? `<span class="rs-upd${isNew ? ' rs-upd-new' : ''}">${isNew ? 'НОВА' : 'оновлено'}</span>` : '';
   return `<div class="row-scale"><div class="rs-head">${updBadge}<span class="rs-head-right"><span class="rs-pick">Черга <span class="rs-dd" data-mode="${mode}"><button type="button" class="rs-select rs-dd-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Черга для шкали відключень"><span class="rs-dd-btn-txt">${selTxt}</span><span class="rs-dd-arrow" aria-hidden="true">⌄</span></button><span class="rs-dd-list" role="listbox" aria-label="Черга для шкали відключень" hidden>${ddOpts}</span><select class="rs-native" data-mode="${mode}" aria-hidden="true" tabindex="-1" hidden>${opts}</select></span></span></span></div><div class="rs-body">${rowScaleBodyHtml(region, sel, mode)}</div></div>`;
 }
 
