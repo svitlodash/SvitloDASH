@@ -5250,7 +5250,7 @@ function noteScheduleData(day, data){
           delete marks[mk]; marksDirty = true;
           if(Object.prototype.hasOwnProperty.call(newTsMap, mk)){ delete newTsMap[mk]; newTsDirty = true; }
         }
-        if(day === 'today') unmarkTodayViewed(r.slug);
+        // Не скидаємо "прочитано" при кожному refresh-порівнянні, щоб старі прочитані не ставали "НОВА".
         recordTime(r, date, sourceTime, prev);
         out.updated.push({day, slug:r.slug, date});
         // Позначаємо лише ті черги, у яких справді змінився графік.
