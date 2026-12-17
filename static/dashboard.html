@@ -4407,20 +4407,25 @@ function addScheduleLog(day, novelty, data){
   const log = loadUpdateLog();
   // Реальне оновлення скасовує попереднє очищення — журнал знову може засіватись.
   localStorage.removeItem('bz_update_log_cleared');
-  const isRecentDup = (slug, ts) => {
+  const isRecentDup = (slug, ts, kind) => {
     const name = normalizeDniproName(String(nameOf(slug) || ''), slug).toLowerCase();
     return log.some(e => e && (e.day || 'today') === day
+      && (String(e.kind || 'updated') === String(kind || 'updated'))
       && (String(e.slug || '') === slug || logRegionKey(e) === name)
-      && Math.abs(ts - (+e.ts || 0)) < LOG_DEDUPE_WINDOW_MS);
+      && (
+        Math.abs(ts - (+e.ts || 0)) < LOG_DEDUPE_WINDOW_MS
+        || (+e.ts || 0) === ts
+        || (kyivISODate(+e.ts || 0) === kyivISODate(ts) && Math.abs(ts - (+e.ts || 0)) < 6*60*60*1000)
+      ));
   };
   fresh.forEach(x=>{
     const ts = sourceTs(x.slug);
-    if(!isRecentDup(x.slug, ts)) log.unshift({ts:ts, kind:'new', day:day, slug:x.slug, single:true,
+    if(!isRecentDup(x.slug, ts, 'new')) log.unshift({ts:ts, kind:'new', day:day, slug:x.slug, single:true,
       text:'З’явився графік ' + label + ': ' + nameOf(x.slug)});
   });
   updated.forEach(x=>{
     const ts = sourceTs(x.slug);
-    if(!isRecentDup(x.slug, ts)) log.unshift({ts:ts, kind:'updated', day:day, slug:x.slug, single:true,
+    if(!isRecentDup(x.slug, ts, 'updated')) log.unshift({ts:ts, kind:'updated', day:day, slug:x.slug, single:true,
       text:'Оновлено графік ' + label + ': ' + nameOf(x.slug)});
   });
   saveUpdateLog(log);
