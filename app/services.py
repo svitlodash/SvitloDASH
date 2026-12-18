@@ -586,8 +586,13 @@ def last_updated(source: str, day: str = "today") -> str | None:
 
 async def refresh_ua_outages(day: str = "today") -> dict[str, Any]:
     """Refresh schedules using only ua_outages (ukraine-energy-monitor) providers."""
-    base = latest_snapshot("core", day) or {"regions": []}
+    base = latest_snapshot("core", day) or latest("core", day) or {"regions": []}
     regions = list(base.get("regions") or [])
+    if len(regions) < 5:
+        full = latest("core", day)
+        if isinstance(full, dict) and len(list(full.get("regions") or [])) > len(regions):
+            base = full
+            regions = list(base.get("regions") or [])
     idx = {r.get("slug"): i for i, r in enumerate(regions) if isinstance(r, dict) and r.get("slug")}
     want = kyiv_now().strftime("%Y-%m-%d")
     if day == "tomorrow":
@@ -635,7 +640,7 @@ async def refresh_ua_outages(day: str = "today") -> dict[str, Any]:
         log.warning("refresh_ua_outages failed", exc_info=True)
     payload = dict(base)
     payload["regions"] = regions
-    if touched:
+    if touched and len(regions) >= 5:
         _save_snapshot("core", day, payload)
     payload["_uaOk"] = True
     payload["_uaUpdated"] = updated
