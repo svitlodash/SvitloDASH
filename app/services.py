@@ -809,6 +809,50 @@ async def refresh_telegram(day: str = "today") -> dict[str, Any]:
         except Exception:
             log.warning("GitHub GPV overrides failed", exc_info=True)
 
+    # ua_outages (fastiuk/ukraine-energy-monitor) providers as extra source
+    if want:
+        try:
+            from .ua_monitor import SLUG_TO_OPERATOR, fetch_for_slug as fetch_ua_slug
+            tomorrow_want = (datetime.fromisoformat(want) + timedelta(days=1)).date().isoformat()
+            # skip slugs already handled by dedicated direct parsers above
+            skip_ua = {"lvivska-oblast", "mykolaivska-oblast", "kirovohradska-oblast"}
+            for slug in list(SLUG_TO_OPERATOR.keys()):
+                if slug not in idx or slug in skip_ua:
+                    continue
+                try:
+                    ua = await fetch_ua_slug(slug, want, tomorrow_want)
+                except Exception:
+                    continue
+                ua_q = (ua or {}).get("queues") or {}
+                if not ua_q:
+                    continue
+                before = regions[idx[slug]]
+                merged = dict(before)
+                day_key = "tomorrow" if day == "tomorrow" else "today"
+                by_q = {q.get("queue"): dict(q) for q in (before.get("queues") or []) if isinstance(q, dict) and q.get("queue")}
+                changed_any = False
+                for qn, qdays in ua_q.items():
+                    slots = qdays.get(day_key)
+                    if slots is None:
+                        continue
+                    qq = dict(by_q.get(qn, {"queue": qn}))
+                    qq["queue"] = qn
+                    qq["slots"] = slots
+                    by_q[qn] = qq
+                    changed_any = True
+                if not changed_any:
+                    continue
+                merged["queues"] = list(by_q.values())
+                merged["date"] = want
+                merged["published"] = True
+                if _schedule_content_key(merged) != _schedule_content_key(before) or _schedule_time_key(merged) != _schedule_time_key(before):
+                    if slug not in updated:
+                        updated.append(slug)
+                    regions[idx[slug]] = merged
+                    touched = True
+        except Exception:
+            log.warning("ua_outages override failed", exc_info=True)
+
     # Kirovohrad (Telegram "Світло Кропивницький") parser from svitlo-watcher logic
     if "kirovohradska-oblast" in idx and want:
         try:
