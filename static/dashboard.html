@@ -5712,13 +5712,13 @@ function buildChartStats(regions, mode){
      // датою, навіть якщо сьогоднішній графік не змінювався.
      // Будь-яка зміна — сьогодні чи завтра — піднімає область угору
       // в обох режимах перегляду.
+      // Свіжі оновлення/зміни — вгору.
+      const aCh = (a.todayNew || a.todayUpdated || a.tomorrowNew || a.tomorrowUpdated || a.todayChanged) ? 1 : 0;
+      const bCh = (b.todayNew || b.todayUpdated || b.tomorrowNew || b.tomorrowUpdated || b.todayChanged) ? 1 : 0;
+      if(aCh !== bCh) return bCh - aCh;
       const aTs = Math.max(a.todayTimeTs || 0, a.tomorrowTimeTs || 0);
       const bTs = Math.max(b.todayTimeTs || 0, b.tomorrowTimeTs || 0);
-     if(aTs !== bTs) return bTs - aTs;
-     // Далі — області зі змінами.
-     const aCh = (a.todayNew || a.todayUpdated || a.tomorrowNew || a.tomorrowUpdated || a.todayChanged) ? 1 : 0;
-     const bCh = (b.todayNew || b.todayUpdated || b.tomorrowNew || b.tomorrowUpdated || b.todayChanged) ? 1 : 0;
-     if(aCh !== bCh) return bCh - aCh;
+      if(aTs !== bTs) return bTs - aTs;
      // Далі за годинами без світла. Якщо графіка на сьогодні немає,
      // враховуємо години завтрашнього — щоб область не падала на дно.
      return b.bhEff - a.bhEff;

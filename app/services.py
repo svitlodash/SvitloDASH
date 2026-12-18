@@ -852,6 +852,8 @@ async def refresh_telegram(day: str = "today") -> dict[str, Any]:
                     qq = dict(by_q.get(qn, {"queue": qn}))
                     qq["queue"] = qn
                     qq["slots"] = slots
+                    if ua.get("updated"):
+                        qq["updated"] = ua.get("updated")
                     by_q[qn] = qq
                     changed_any = True
                 if not changed_any:
@@ -897,6 +899,8 @@ async def refresh_telegram(day: str = "today") -> dict[str, Any]:
                     qq = dict(by_q.get(qn, {"queue": qn}))
                     qq["queue"] = qn
                     qq["slots"] = slots
+                    if ua.get("updated"):
+                        qq["updated"] = ua.get("updated")
                     by_q[qn] = qq
                     changed_any = True
                 if not changed_any:
@@ -933,6 +937,8 @@ async def refresh_telegram(day: str = "today") -> dict[str, Any]:
                     qq = dict(by_q.get(qn, {"queue": qn}))
                     qq["queue"] = qn
                     qq["slots"] = slots
+                    if ua.get("updated"):
+                        qq["updated"] = ua.get("updated")
                     by_q[qn] = qq
                     changed_any = True
                 if changed_any:
