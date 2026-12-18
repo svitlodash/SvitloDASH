@@ -7818,29 +7818,27 @@ async function refresh(silent=false){
       if(cachedToday) applyData('today', cachedToday);
       if(cachedTomorrow) applyData('tomorrow', cachedTomorrow);
       result = {data:cachedToday, source:'з бази', _tgShown:true};
-      showToast('Оновлюю всі графіки…');
+      showToast('Оновлюю тільки з ua_outages парсерів…');
 
-      Promise.all([fetchFreshTG('today'), fetchFreshTG('tomorrow'), fetchFreshSite('today'), fetchFreshSite('tomorrow')])
-        .then(([tgToday, tgTomorrow, siteToday, siteTomorrow]) => {
-          // Core/site refresh включає GitHub JSON (Тернопільщина) + Telegram-оверрайди на сервері.
-          const todayData2 = siteToday || tgToday;
-          const tomorrowData2 = siteTomorrow || tgTomorrow;
-          if(todayData2) applyData('today', todayData2);
-          if(tomorrowData2) applyData('tomorrow', tomorrowData2);
-          if(todayData2 || tomorrowData2){
+      Promise.all([
+        fetch('/api/refresh-ua?day=today', {cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
+        fetch('/api/refresh-ua?day=tomorrow', {cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
+      ])
+        .then(([uaToday, uaTomorrow]) => {
+          if(uaToday && uaToday.regions) applyData('today', uaToday);
+          if(uaTomorrow && uaTomorrow.regions) applyData('tomorrow', uaTomorrow);
+          if((uaToday && uaToday.regions) || (uaTomorrow && uaTomorrow.regions)){
             liveStamp = new Date();
             updateMeta();
           }
-          const siteOk = !!(siteToday && siteToday._siteOk) || !!(siteTomorrow && siteTomorrow._siteOk);
-          const tgOk = !!(tgToday && tgToday._tgOk) || !!(tgTomorrow && tgTomorrow._tgOk);
-          const n = ((tgToday && tgToday._tgUpdated) || []).length
-                  + ((tgTomorrow && tgTomorrow._tgUpdated) || []).length;
-          if(siteOk && tgOk) showToast(n ? `Оновлено всі графіки (Telegram ${n} обл. + інші джерела)` : 'Оновлено всі графіки');
-          else if(siteOk) showToast('Оновлено графіки (сайт/інші джерела; Telegram недоступний)');
-          else if(tgOk) showToast(n ? `Оновлено графіки з Telegram (${n} обл.)` : 'Telegram: дані актуальні');
-          else showToast('Не вдалося оновити — показано дані з бази');
+          const n = ((uaToday && uaToday._uaUpdated) || []).length + ((uaTomorrow && uaTomorrow._uaUpdated) || []).length;
+          if((uaToday && uaToday._uaOk) || (uaTomorrow && uaTomorrow._uaOk)) {
+            showToast(n ? `Оновлено (ua_outages): ${n} обл.` : 'Оновлено з ua_outages (без змін)');
+          } else {
+            showToast('Не вдалося оновити з ua_outages');
+          }
         })
-        .catch(() => showToast('Не вдалося оновити — показано дані з бази'));
+        .catch(() => showToast('Не вдалося оновити з ua_outages'));
     }
 
     if(todayData){

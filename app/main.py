@@ -456,6 +456,12 @@ async def refresh_tg(day: str = Query("both")) -> dict[str, Any]:
     return {"today": today, "tomorrow": tomorrow}
 
 
+@app.get("/api/refresh-ua")
+async def refresh_ua(day: str = Query("today")) -> dict[str, Any]:
+    """Оновлення тільки з ua_outages (ukraine-energy-monitor) парсерів."""
+    return await services.refresh_ua_outages(day)
+
+
 @app.get("/api/refresh")
 async def refresh(tomorrow: int = Query(0, ge=0, le=1)) -> dict[str, Any]:
     """Примусовий скрейп bezsvitla.

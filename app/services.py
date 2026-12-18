@@ -584,6 +584,64 @@ def last_updated(source: str, day: str = "today") -> str | None:
     return latest_saved_at(source, day)
 
 
+async def refresh_ua_outages(day: str = "today") -> dict[str, Any]:
+    """Refresh schedules using only ua_outages (ukraine-energy-monitor) providers."""
+    base = latest_snapshot("core", day) or {"regions": []}
+    regions = list(base.get("regions") or [])
+    idx = {r.get("slug"): i for i, r in enumerate(regions) if isinstance(r, dict) and r.get("slug")}
+    want = kyiv_now().strftime("%Y-%m-%d")
+    if day == "tomorrow":
+        want = (kyiv_now() + timedelta(days=1)).strftime("%Y-%m-%d")
+    tomorrow_want = (datetime.fromisoformat(want) + timedelta(days=1)).date().isoformat()
+    updated = []
+    touched = False
+    try:
+        from .ua_monitor import SLUG_TO_OPERATOR, fetch_for_slug as fetch_ua_slug
+        for slug in list(SLUG_TO_OPERATOR.keys()):
+            if slug not in idx:
+                continue
+            try:
+                ua = await fetch_ua_slug(slug, want, tomorrow_want)
+            except Exception:
+                continue
+            ua_q = (ua or {}).get("queues") or {}
+            if not ua_q:
+                continue
+            before = regions[idx[slug]]
+            merged = dict(before)
+            day_key = "tomorrow" if day == "tomorrow" else "today"
+            by_q = {q.get("queue"): dict(q) for q in (before.get("queues") or []) if isinstance(q, dict) and q.get("queue")}
+            changed_any = False
+            for qn, qdays in ua_q.items():
+                slots = qdays.get(day_key)
+                if slots is None:
+                    continue
+                qq = dict(by_q.get(qn, {"queue": qn}))
+                qq["queue"] = qn
+                qq["slots"] = slots
+                by_q[qn] = qq
+                changed_any = True
+            if not changed_any:
+                continue
+            merged["queues"] = list(by_q.values())
+            merged["date"] = want
+            merged["published"] = True
+            if _schedule_content_key(merged) != _schedule_content_key(before) or _schedule_time_key(merged) != _schedule_time_key(before):
+                if slug not in updated:
+                    updated.append(slug)
+                regions[idx[slug]] = merged
+                touched = True
+    except Exception:
+        log.warning("refresh_ua_outages failed", exc_info=True)
+    payload = dict(base)
+    payload["regions"] = regions
+    if touched:
+        _save_snapshot("core", day, payload)
+    payload["_uaOk"] = True
+    payload["_uaUpdated"] = updated
+    return payload
+
+
 async def refresh_source(source: str, day: str = "today",
                          wait: bool = False, force: bool = False,
                          min_interval: float = 0.0) -> dict[str, Any] | None:
@@ -734,7 +792,7 @@ async def refresh_telegram(day: str = "today") -> dict[str, Any]:
 
 
     # LOE (Львівобленерго) direct parser from svitlo-watcher logic
-    if "lvivska-oblast" in idx and want:
+    if False and "lvivska-oblast" in idx and want:
         try:
             from .lviv_loe import fetch_loe_schedule
             tomorrow_want = (datetime.fromisoformat(want) + timedelta(days=1)).date().isoformat()
@@ -770,7 +828,8 @@ async def refresh_telegram(day: str = "today") -> dict[str, Any]:
         try:
             from .github_gpv import GITHUB_SOURCES, fetch_github_schedule
             tomorrow_want = (datetime.fromisoformat(want) + timedelta(days=1)).date().isoformat()
-            skip = {"lvivska-oblast"}  # has direct LOE parser
+            from .ua_monitor import SLUG_TO_OPERATOR as _UA_SLUGS
+            skip = set(_UA_SLUGS.keys()) | {"lvivska-oblast"}  # ua_outages parsers preferred
             for slug in list(GITHUB_SOURCES.keys()):
                 if slug not in idx or slug in skip:
                     continue
@@ -815,7 +874,7 @@ async def refresh_telegram(day: str = "today") -> dict[str, Any]:
             from .ua_monitor import SLUG_TO_OPERATOR, fetch_for_slug as fetch_ua_slug
             tomorrow_want = (datetime.fromisoformat(want) + timedelta(days=1)).date().isoformat()
             # skip slugs already handled by dedicated direct parsers above
-            skip_ua = {"lvivska-oblast", "mykolaivska-oblast", "kirovohradska-oblast"}
+            skip_ua = set()  # use ua_outages for all mapped regions
             for slug in list(SLUG_TO_OPERATOR.keys()):
                 if slug not in idx or slug in skip_ua:
                     continue
@@ -854,7 +913,7 @@ async def refresh_telegram(day: str = "today") -> dict[str, Any]:
             log.warning("ua_outages override failed", exc_info=True)
 
     # Kirovohrad (Telegram "Світло Кропивницький") parser from svitlo-watcher logic
-    if "kirovohradska-oblast" in idx and want:
+    if False and "kirovohradska-oblast" in idx and want:
         try:
             from .kirovohrad_tg import fetch_kirovohrad_schedule
             tomorrow_want = (datetime.fromisoformat(want) + timedelta(days=1)).date().isoformat()
@@ -890,7 +949,7 @@ async def refresh_telegram(day: str = "today") -> dict[str, Any]:
             log.warning("Kirovohrad Telegram override failed", exc_info=True)
 
     # Mykolaiv (MKOE API) direct parser from svitlo-watcher logic
-    if "mykolaivska-oblast" in idx and want:
+    if False and "mykolaivska-oblast" in idx and want:
         try:
             from .mykolaiv_mkoe import fetch_mykolaiv_schedule
             tomorrow_want = (datetime.fromisoformat(want) + timedelta(days=1)).date().isoformat()
