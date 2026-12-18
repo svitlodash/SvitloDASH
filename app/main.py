@@ -975,6 +975,31 @@ def git_update_push() -> dict[str, Any]:
 # --------------------------------------------------------------------------
 # Unified schedule (svitlo-watcher/sources.mjs) - новий JSON формат для всіх областей
 # --------------------------------------------------------------------------
+@app.get("/api/regions-json")
+def regions_json_list() -> dict[str, Any]:
+    """Список JSON файлів з папки regions."""
+    d = ROOT / "svitlo-watcher" / "regions"
+    if not d.is_dir():
+        return {"ok": False, "files": [], "error": "regions dir not found"}
+    files = sorted([p.name for p in d.glob("*.json")])
+    return {"ok": True, "files": files}
+
+
+@app.get("/api/regions-json/{name}")
+def regions_json_file(name: str) -> Any:
+    """Повертає JSON з папки svitlo-watcher/regions."""
+    safe = Path(name).name
+    if not safe.endswith('.json'):
+        safe += '.json'
+    p = ROOT / "svitlo-watcher" / "regions" / safe
+    if not p.is_file():
+        return JSONResponse(status_code=404, content={"ok": False, "error": "not found"})
+    try:
+        return JSONResponse(content=json.loads(p.read_text(encoding="utf-8")))
+    except Exception as e:
+        return JSONResponse(status_code=500, content={"ok": False, "error": str(e)})
+
+
 @app.get("/api/unified-schedule/regions")
 def unified_schedule_regions() -> dict[str, Any]:
     import subprocess, json as _json

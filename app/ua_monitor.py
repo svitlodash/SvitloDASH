@@ -40,16 +40,14 @@ def _fmt_minutes(m: int) -> str:
 
 
 def outages_to_slots(outages: list[dict[str, Any]], day_iso: str) -> list[dict[str, Any]]:
-    """Convert outage intervals [{start,end,possible}] into SvitloDASH slots."""
+    "Convert outage intervals [{start,end,possible}] into SvitloDASH slots."
     off = []
     for o in outages:
         s = o.get("start")
         e = o.get("end")
         if not isinstance(s, str) or not isinstance(e, str):
             continue
-        # ISO datetimes; compare by HH:MM in local time string
         try:
-            # keep local wall-clock part
             ss = s[11:16]
             ee = e[11:16]
             sh, sm = map(int, ss.split(":"))
@@ -62,25 +60,24 @@ def outages_to_slots(outages: list[dict[str, Any]], day_iso: str) -> list[dict[s
             emin = 1440
         if smin == 0 and emin == 0:
             continue
-        # handle midnight end
         if emin <= smin and ee in ("00:00",):
             emin = 1440
         if 0 <= smin < emin <= 1440:
-            off.append((smin, emin))
-    # merge
+            off.append((smin, emin, bool(o.get("possible"))))
     off.sort()
     merged = []
-    for a,b in off:
+    for a,b,p in off:
         if not merged or a > merged[-1][1]:
-            merged.append([a,b])
+            merged.append([a,b,p])
         else:
             merged[-1][1] = max(merged[-1][1], b)
+            merged[-1][2] = merged[-1][2] and p
     slots = []
     cur = 0
-    for a,b in merged:
+    for a,b,p in merged:
         if a > cur:
             slots.append({"time": f"{_fmt_minutes(cur)} - {_fmt_minutes(a)}", "power": True, "from": _fmt_minutes(cur), "to": _fmt_minutes(a)})
-        slots.append({"time": f"{_fmt_minutes(a)} - {_fmt_minutes(b)}", "power": False, "from": _fmt_minutes(a), "to": _fmt_minutes(b)})
+        slots.append({"time": f"{_fmt_minutes(a)} - {_fmt_minutes(b)}", "power": False, "possible": p, "type": "P" if p else "D", "from": _fmt_minutes(a), "to": _fmt_minutes(b)})
         cur = b
     if cur < 1440:
         slots.append({"time": f"{_fmt_minutes(cur)} - 24:00", "power": True, "from": _fmt_minutes(cur), "to": "24:00"})

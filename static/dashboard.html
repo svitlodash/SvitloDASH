@@ -3962,7 +3962,7 @@ function slotRanges(q){
     const st=toMinutes(s.from);
     let en = s.to==='24:00' ? 1440 : toMinutes(s.to);
     if(en<=st) en+=1440;
-    return {st,en,power:!!s.power,time:s.time};
+    return {st,en,power:!!s.power,possible:!!s.possible || s.type==='P' || s.status==='P',time:s.time};
   }).sort((a,b)=>a.st-b.st);
 }
 /* Чи є зараз (за київським часом) активне відключення хоч в одній черзі області. */
@@ -5765,22 +5765,34 @@ function rowScaleBodyHtml(region, queueKey, mode){
       };
       const offIntervals = intervalsOf(false);
       const onIntervals = intervalsOf(true);
-      const intervalTip = (fromMin, toMin, off) => {
+      const ranges = slotRanges(q);
+      const stateAt = (fromMin,toMin)=>{
+        for(const rg of ranges){
+          if(rg.st < toMin && rg.en > fromMin){
+            if(rg.power) return 'on';
+            if(rg.possible) return 'P';
+            return 'D';
+          }
+        }
+        return 'on';
+      };
+      const labelFor = (st)=> st==='D' ? 'відключення (D)' : st==='P' ? 'можливе (P)' : 'світло є';
+      const intervalTip = (fromMin, toMin, st) => {
+        const off = st !== 'on';
         const iv = (off ? offIntervals : onIntervals).find(([a,b]) => a < toMin && b > fromMin);
-        const range = iv ? `${fmtMin(iv[0])}–${fmtMin(iv[1])}` : `${fmtMin(fromMin)}–${fmtMin(toMin)}`;
-        return `${range} · черга ${qLabel}: ${off ? 'без світла' : 'світло є'}`;
+        const range = iv ? `${fmtMin(iv[0])}-${fmtMin(iv[1])}` : `${fmtMin(fromMin)}-${fmtMin(toMin)}`;
+        return `${range} — черга ${qLabel}: ${labelFor(st)}`;
       };
       for(let h=0;h<24;h++){
-        /* Половинки години: відключення лише 30 хв фарбує тільки свою половину. */
-        const off1 = heatShareWindow({queues:[q]}, h*60, h*60+30) > 0;
-        const off2 = heatShareWindow({queues:[q]}, h*60+30, h*60+60) > 0;
-        const c1 = off1 ? 'rgba(239,68,68,.95)' : 'rgba(0,229,255,.16)';
-        const c2 = off2 ? 'rgba(239,68,68,.95)' : 'rgba(0,229,255,.16)';
-        const bg = (off1||off2) ? `background:linear-gradient(90deg, ${c1} 0 50%, ${c2} 50% 100%)` : '';
+        const s1 = stateAt(h*60, h*60+30);
+        const s2 = stateAt(h*60+30, h*60+60);
+        const col = (st)=> st==='D' ? 'rgba(220,38,38,.95)' : st==='P' ? 'rgba(156,163,175,.95)' : 'rgba(0,229,255,.16)';
+        const c1 = col(s1), c2 = col(s2);
+        const bg = (s1!=='on'||s2!=='on') ? `background:linear-gradient(90deg, ${c1} 0 50%, ${c2} 50% 100%)` : '';
         const hh = String(h).padStart(2,'0'), hh1 = String(h+1).padStart(2,'0');
-        const tipA = intervalTip(h*60, h*60+30, off1);
-        const tipB = intervalTip(h*60+30, h*60+60, off2);
-        const tip = off1 ? tipA : off2 ? tipB : `${hh}:00–${hh1}:00 · черга ${qLabel}: світло є`;
+        const tipA = intervalTip(h*60, h*60+30, s1);
+        const tipB = intervalTip(h*60+30, h*60+60, s2);
+        const tip = s1!=='on' ? tipA : s2!=='on' ? tipB : `${hh}:00-${hh1}:00 — черга ${qLabel}: світло є`;
         segs += `<span class="rs-seg" style="${bg}" data-tip="${tip}" data-tip-a="${tipA}" data-tip-b="${tipB}"></span>`;
       }
       return `<div class="rs-bar">${segs}</div><div class="rs-ticks">${ticks}</div>${nowHtml}`;
